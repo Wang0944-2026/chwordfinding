@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v10.4</title>
+    <title>國語找字遊戲 v10.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -305,7 +305,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 10.4 (v10.4)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 10.5 (v10.5)</div>
 
     <div id="init-loader">
         <i class="fas fa-circle-notch fa-spin text-5xl mb-4" style="color: var(--btn-blue)"></i>
@@ -513,6 +513,27 @@
         </div>
     </div>
 
+    <!-- 登出防誤按確認 Modal -->
+    <div id="logout-confirm-modal" class="modal-overlay" style="z-index: 200;">
+        <div class="modal-content" style="width: min(calc(100vw - 40px), 400px); padding: 32px 24px 24px 24px;">
+            <div class="modal-header-bar" style="background: #E74C3C;"></div>
+            <button type="button" onclick="closeLogoutConfirmModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            <i class="fas fa-exclamation-triangle text-5xl mb-3 mt-1 text-red-400"></i>
+            <h2 class="text-xl font-black mb-2 text-gray-700">確定要登出嗎？</h2>
+            <p class="text-sm font-bold text-gray-500 mb-6 justify-text leading-relaxed">
+                登出將會清除目前尚未完成的暫存進度與計時紀錄，<span class="no-orphan">確定要登出嗎？</span>
+            </p>
+            <div class="flex gap-3 w-full">
+                <button type="button" onclick="closeLogoutConfirmModal()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: var(--grid-border); box-shadow: 0 4px 0 #9B9895;">
+                    取消
+                </button>
+                <button type="button" onclick="performLogout()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: #E74C3C; box-shadow: 0 4px 0 #C0392B;">
+                    <i class="fas fa-sign-out-alt"></i> 確定登出
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- 排行榜 Modal -->
     <div id="leaderboard-modal" class="modal-overlay">
         <div class="modal-content" style="width: 500px; padding: 25px; max-height: 85vh; overflow: hidden;">
@@ -603,10 +624,11 @@
     <script>
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
         
-        // localStorage 儲存鍵值 (綁定版本與日期防呆保護)
-        const LS_KEY_AUTH = "chword_auth_v104";
-        const LS_KEY_SAVES = "chword_saves_v104";
-        const LS_KEY_RECORDS = "chword_records_v104";
+        // localStorage 儲存鍵值（v10.5：作答進度與故事題庫分離 + 4 小時閒置自動過期）
+        const LS_KEY_AUTH = "chword_auth_v105";
+        const LS_KEY_SAVES = "chword_saves_v105";
+        const LS_KEY_RECORDS = "chword_records_v105";
+        const IDLE_TTL_MS = 4 * 60 * 60 * 1000; // 閒置有效保留時間：4 小時
 
         let unitList = []; 
         let allWordData = []; 
@@ -676,47 +698,47 @@
         };
 
         // =========================================================
-        // 防孤字與防孤立標點成行處理函式：
-        // 將每個段落結尾的最後 2~3 個字（含可能的 <u> 專名號）與句尾標點綁定為不可分割群組，
-        // 搭配 CSS text-align: justify 確保左右對齊且絕不出現單一文字或單一標點成行。
+        // localStorage 持久化讀寫輔助函式（4 小時閒置過期 TTL + 題庫指紋比對）
         // =========================================================
-        function preventOrphanText(htmlStr) {
-            if (!htmlStr) return '';
-            return String(htmlStr)
-                .split(/<br\s*\/?>|\r?\n/)
-                .map(line => {
-                    return line.replace(
-                        /((?:<u[^>]*>[^<>]+<\/u>|[^<\s>　，。、！？；：「」『』（）《》〈〉”’…—.!?;:)]){2,3}[，。、！？；：）」』》〉”’…—.!?;:)]*)$/i,
-                        '<span class="no-orphan">$1</span>'
-                    );
-                })
-                .join('<br>');
+        function isCacheExpired(timestamp) {
+            if (!timestamp || isNaN(Number(timestamp))) return true;
+            return (Date.now() - Number(timestamp)) > IDLE_TTL_MS;
         }
 
-        // =========================================================
-        // localStorage 持久化讀寫輔助函式（防誤觸重新整理遺失登入與暫存進度）
-        // =========================================================
-        function getTodayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        function getWordListFingerprint(lessonData) {
+            if (!Array.isArray(lessonData) || lessonData.length === 0) return '';
+            return lessonData.map(item => String(item.word || '').trim()).sort().join('|');
+        }
+
+        function pruneExpiredSaves() {
+            let changed = false;
+            for (const key in savedGameStates) {
+                const st = savedGameStates[key];
+                if (!st || isCacheExpired(st.lastActiveAt)) {
+                    delete savedGameStates[key];
+                    changed = true;
+                }
+            }
+            if (changed) saveStateToLocalStorage();
         }
 
         function saveStateToLocalStorage() {
             try {
+                const now = Date.now();
                 if (currentUser) {
                     localStorage.setItem(LS_KEY_AUTH, JSON.stringify({
                         user: currentUser,
-                        date: getTodayStr()
+                        isAdmin: isAdmin,
+                        lastActiveAt: now
                     }));
                 } else {
                     localStorage.removeItem(LS_KEY_AUTH);
                 }
                 localStorage.setItem(LS_KEY_SAVES, JSON.stringify({
-                    date: getTodayStr(),
                     states: savedGameStates
                 }));
                 localStorage.setItem(LS_KEY_RECORDS, JSON.stringify({
-                    date: getTodayStr(),
+                    lastActiveAt: now,
                     records: lessonRecords
                 }));
             } catch (e) {
@@ -726,12 +748,26 @@
 
         function restoreFromLocalStorage() {
             try {
-                const today = getTodayStr();
+                // 清理舊版 v10.4 殘留鍵值，釋放瀏覽器儲存空間
+                ['chword_auth_v104', 'chword_saves_v104', 'chword_records_v104'].forEach(k => localStorage.removeItem(k));
+
                 const rawSaves = localStorage.getItem(LS_KEY_SAVES);
                 if (rawSaves) {
                     const parsedSaves = JSON.parse(rawSaves);
-                    if (parsedSaves && parsedSaves.date === today && parsedSaves.states) {
-                        savedGameStates = parsedSaves.states;
+                    if (parsedSaves && parsedSaves.states) {
+                        const validStates = {};
+                        for (const key in parsedSaves.states) {
+                            const st = parsedSaves.states[key];
+                            if (st && !isCacheExpired(st.lastActiveAt)) {
+                                validStates[key] = st;
+                            }
+                        }
+                        savedGameStates = validStates;
+                        if (Object.keys(validStates).length === 0) {
+                            localStorage.removeItem(LS_KEY_SAVES);
+                        } else {
+                            localStorage.setItem(LS_KEY_SAVES, JSON.stringify({ states: validStates }));
+                        }
                     } else {
                         localStorage.removeItem(LS_KEY_SAVES);
                     }
@@ -740,9 +776,10 @@
                 const rawRecords = localStorage.getItem(LS_KEY_RECORDS);
                 if (rawRecords) {
                     const parsedRecords = JSON.parse(rawRecords);
-                    if (parsedRecords && parsedRecords.date === today && parsedRecords.records) {
+                    if (parsedRecords && !isCacheExpired(parsedRecords.lastActiveAt) && parsedRecords.records) {
                         lessonRecords = parsedRecords.records;
                     } else {
+                        lessonRecords = {};
                         localStorage.removeItem(LS_KEY_RECORDS);
                     }
                 }
@@ -750,7 +787,7 @@
                 const rawAuth = localStorage.getItem(LS_KEY_AUTH);
                 if (rawAuth) {
                     const parsedAuth = JSON.parse(rawAuth);
-                    if (parsedAuth && parsedAuth.date === today && parsedAuth.user) {
+                    if (parsedAuth && !isCacheExpired(parsedAuth.lastActiveAt) && parsedAuth.user) {
                         const savedUser = String(parsedAuth.user).replace(/\s+/g, '');
                         const normalizedWhitelist = studentWhitelist.map(u => String(u).replace(/\s+/g, ''));
                         const normalizedAdminList = adminWhitelist.map(u => String(u).replace(/\s+/g, ''));
@@ -905,63 +942,130 @@
             }
         }
 
+        // 更新大廳與遊戲畫面的已登入使用者狀態與登出按鈕
         function updateUserDisplayUI() {
             const lobbyBar = document.getElementById('lobby-user-bar');
             const gameBadge = document.getElementById('game-user-badge');
-            const gameUserText = document.getElementById('game-username-display');
+            const gameUserSpan = document.getElementById('game-username-display');
 
-            if (currentUser) {
-                const adminTag = isAdmin
-                    ? `<span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full border border-yellow-300 font-bold">開發者</span>`
-                    : '';
-                if (lobbyBar) {
+            if (lobbyBar) {
+                if (currentUser) {
+                    const adminBadge = isAdmin
+                        ? '<span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full border border-yellow-300 font-bold ml-1">開發者</span>'
+                        : '';
                     lobbyBar.innerHTML = `
-                        <div class="inline-flex items-center gap-2.5 bg-gray-50 px-4 py-2 rounded-full border-2 shadow-sm" style="border-color: var(--panel-border);">
-                            <i class="fas fa-user-circle text-xl" style="color: var(--btn-blue)"></i>
-                            <span class="font-black text-base text-gray-700">${currentUser}</span>
-                            ${adminTag}
-                            <button onclick="handleLogout()" class="ml-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-3 py-1 rounded-full text-sm font-bold transition cursor-pointer flex items-center gap-1.5">
+                        <div class="inline-flex items-center gap-2 bg-gray-50 px-4 py-1.5 rounded-full border-2 text-sm font-bold shadow-sm" style="border-color: var(--panel-border);">
+                            <i class="fas fa-user-circle text-lg" style="color: var(--btn-blue)"></i>
+                            <span>${currentUser}</span>
+                            ${adminBadge}
+                            <button type="button" onclick="handleLogout()" class="ml-2 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1 rounded-full border border-red-200 transition cursor-pointer flex items-center gap-1" title="登出並切換帳號">
                                 <i class="fas fa-sign-out-alt"></i> 登出
                             </button>
                         </div>
                     `;
-                }
-                if (gameBadge && gameUserText) {
-                    gameUserText.innerText = currentUser;
-                    gameBadge.classList.remove('hidden');
-                    gameBadge.classList.add('flex');
-                }
-            } else {
-                if (lobbyBar) {
+                } else {
                     lobbyBar.innerHTML = `
-                        <div class="inline-flex items-center gap-2.5 bg-gray-50 px-4 py-2 rounded-full border-2 shadow-sm" style="border-color: var(--panel-border);">
-                            <i class="fas fa-user-slash text-gray-400"></i>
-                            <span class="font-bold text-sm text-gray-400">尚未登入</span>
-                            <button onclick="openLoginModal()" class="ml-1 text-white px-3.5 py-1 rounded-full text-sm font-bold transition cursor-pointer flex items-center gap-1.5 shadow-sm" style="background: var(--btn-blue);">
-                                <i class="fas fa-sign-in-alt"></i> 登入帳號
-                            </button>
-                        </div>
+                        <button type="button" onclick="openLoginModal()" class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 px-4 py-1.5 rounded-full border-2 text-sm font-bold shadow-sm transition cursor-pointer" style="border-color: var(--btn-blue); color: var(--btn-blue);">
+                            <i class="fas fa-sign-in-alt"></i> 登入帳號
+                        </button>
                     `;
                 }
-                if (gameBadge) {
+            }
+
+            if (gameBadge && gameUserSpan) {
+                if (currentUser) {
+                    const adminBadge = isAdmin
+                        ? ' <span class="text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full border border-yellow-300 font-bold">開發者</span>'
+                        : '';
+                    gameUserSpan.innerHTML = `${currentUser}${adminBadge}`;
+                    gameBadge.classList.remove('hidden');
+                    gameBadge.classList.add('flex');
+                } else {
+                    gameUserSpan.innerHTML = '';
                     gameBadge.classList.add('hidden');
                     gameBadge.classList.remove('flex');
                 }
             }
         }
 
-        function handleLogout() {
-            // 若正在遊戲中，先暫存當前找字進度並暫停計時
-            const gameCont = document.getElementById('game-container');
-            if (currentUser && currentLessonName && gameCont && gameCont.style.display !== 'none') {
-                saveCurrentGameProgress();
+        // 防止段落或說明文字結尾出現單一文字或單一標點符號成行
+        function preventOrphanText(text) {
+            if (text === null || text === undefined) return '';
+            const str = String(text);
+            const plainLen = str.replace(/<[^>]+>/g, '').trim().length;
+            if (plainLen <= 4) return str;
+            const tailMatch = str.match(/([^<>\s]{2,3}[」』）》〉”’，。、！？；：…—.!?;:]*)$/);
+            if (tailMatch) {
+                const tail = tailMatch[1];
+                const prefix = str.slice(0, str.length - tail.length);
+                const openU = (prefix.match(/<u>/gi) || []).length;
+                const closeU = (prefix.match(/<\/u>/gi) || []).length;
+                if (openU === closeU) {
+                    return `${prefix}<span class="no-orphan">${tail}</span>`;
+                }
             }
+            return str;
+        }
+
+        function closeLogoutConfirmModal() {
+            const modal = document.getElementById('logout-confirm-modal');
+            if (modal) modal.classList.remove('show');
+        }
+
+        function handleLogout() {
+            const gameCont = document.getElementById('game-container');
+            const essayBtn = document.querySelector('#essay-btn-container .btn');
+            const isUnitCompleted = Boolean(essayBtn && essayBtn.disabled);
+            const isInUnfinishedGame = Boolean(
+                currentUser &&
+                currentLessonName &&
+                gameCont &&
+                gameCont.style.display !== 'none' &&
+                !isUnitCompleted
+            );
+
+            // 若學生正在關卡進行到一半時點擊登出，先顯示防誤按確認視窗
+            if (isInUnfinishedGame) {
+                const modal = document.getElementById('logout-confirm-modal');
+                if (modal) {
+                    modal.classList.add('show');
+                    return;
+                }
+            }
+
+            performLogout();
+        }
+
+        function performLogout() {
+            // 按下登出即停止計時，徹底清除記憶體與 localStorage 內所有暫存與登入狀態
             stopTimer();
+            closeLogoutConfirmModal();
 
             currentUser = "";
             isAdmin = false;
             pendingUnit = null;
-            saveStateToLocalStorage();
+            savedGameStates = {};
+            lessonRecords = {};
+            currentLessonName = "";
+            currentLessonData = [];
+            cachedStories = {};
+            foundWords = [];
+            perfectWords = [];
+            quizStatus = {};
+            score = 0;
+            timeElapsed = 0;
+            isEndGameTriggered = false;
+
+            try {
+                localStorage.removeItem(LS_KEY_AUTH);
+                localStorage.removeItem(LS_KEY_SAVES);
+                localStorage.removeItem(LS_KEY_RECORDS);
+                localStorage.removeItem('chword_auth_v104');
+                localStorage.removeItem('chword_saves_v104');
+                localStorage.removeItem('chword_records_v104');
+            } catch (e) {
+                console.warn("清除 localStorage 略過:", e);
+            }
 
             const debugPanel = document.getElementById('debug-panel');
             if (debugPanel) {
@@ -970,14 +1074,14 @@
             }
 
             // 關閉所有可能開啟中的視窗
-            ['learning-modal', 'fill-blank-modal', 'game-over-modal', 'leaderboard-modal'].forEach(id => {
+            ['learning-modal', 'fill-blank-modal', 'game-over-modal', 'leaderboard-modal', 'logout-confirm-modal'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.remove('show');
             });
 
             updateUserDisplayUI();
             renderLobby();
-            showToast("<i class='fas fa-sign-out-alt text-blue-400'></i> 已登出帳號，請重新登入！");
+            showToast("<i class='fas fa-sign-out-alt text-blue-400'></i> 已登出並清除所有暫存紀錄，請重新登入！");
             openLoginModal();
         }
 
@@ -1101,7 +1205,16 @@
             startProgress();
             
             try {
-                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + 'action=init&t=' + new Date().getTime();
+                // 若先前已登入為管理員帳號且尚未過期，初始化時自動穿透後端快取
+                let adminRefreshParam = '';
+                try {
+                    const preAuth = JSON.parse(localStorage.getItem(LS_KEY_AUTH) || 'null');
+                    if (preAuth && preAuth.isAdmin && !isCacheExpired(preAuth.lastActiveAt)) {
+                        adminRefreshParam = '&refresh=1';
+                    }
+                } catch (e) {}
+
+                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + 'action=init' + adminRefreshParam + '&t=' + new Date().getTime();
                 const response = await fetchWithRetry(fetchUrl, {
                     method: 'GET',
                     redirect: 'follow'
@@ -1270,7 +1383,8 @@
             }
 
             try {
-                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + 'action=getLeaderboard&t=' + new Date().getTime();
+                const refreshParam = isAdmin ? '&refresh=1' : '';
+                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + 'action=getLeaderboard' + refreshParam + '&t=' + new Date().getTime();
                 const response = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
                 if (response.ok) {
                     const data = await response.json();
@@ -1631,6 +1745,7 @@
         }
 
         function renderLobby() {
+            pruneExpiredSaves();
             updateUserDisplayUI();
             const btnContainer = document.getElementById('lesson-buttons');
             btnContainer.innerHTML = '';
@@ -1654,13 +1769,14 @@
                         </span>`;
                 }
 
-                // 若該登入使用者在此單元有暫存進度，顯示暫停保留提示
+                // 若該登入使用者在此單元有 4 小時內未過期的暫存進度，顯示暫停保留提示
                 let savedHtml = '';
                 const savedState = currentUser ? savedGameStates[getSaveKey(currentUser, unit)] : null;
-                if (savedState && savedState.lessonData) {
+                if (savedState && !isCacheExpired(savedState.lastActiveAt)) {
+                    const savedTotal = savedState.wordCount || wordCount;
                     savedHtml = `
                         <span class="text-sm px-3 py-1 rounded-full border-2 font-bold bg-blue-50" style="border-color: #5DADE280; color: #2471A3;">
-                            <i class="fas fa-pause-circle"></i> 暫存進度 ${savedState.foundWords.length}/${savedState.lessonData.length} (${formatTime(savedState.timeElapsed)})
+                            <i class="fas fa-pause-circle"></i> 暫存進度 ${savedState.foundWords.length}/${savedTotal} (${formatTime(savedState.timeElapsed)})
                         </span>`;
                 }
 
@@ -1729,11 +1845,12 @@
                 }
             });
 
+            // 僅儲存輕量化的「作答進度」與語詞清單指紋，不再將靜態題庫與故事存入 localStorage
             savedGameStates[getSaveKey(currentUser, currentLessonName)] = {
                 sessionId: currentSessionId || generateSessionId(),
                 unitName: currentLessonName,
-                lessonData: JSON.parse(JSON.stringify(currentLessonData)),
-                stories: JSON.parse(JSON.stringify(cachedStories)),
+                wordListFingerprint: getWordListFingerprint(currentLessonData),
+                wordCount: currentLessonData.length,
                 GRID_SIZE: GRID_SIZE,
                 grid: grid.map(row => [...row]),
                 placedWordsInfo: JSON.parse(JSON.stringify(placedWordsInfo)),
@@ -1744,17 +1861,19 @@
                 timeElapsed: timeElapsed,
                 isEndGameTriggered: isEndGameTriggered,
                 cellStyles: cellStyles,
-                tagStyles: tagStyles
+                tagStyles: tagStyles,
+                lastActiveAt: Date.now()
             };
 
             saveStateToLocalStorage();
         }
 
-        function restoreSavedGame(saved) {
+        // 恢復找字進度時，無縫套用剛從後端拉取的最新題庫與最新故事內容（熱更新）
+        function restoreSavedGame(saved, freshLessonData, freshStories) {
             currentSessionId = saved.sessionId || generateSessionId();
             currentLessonName = saved.unitName;
-            currentLessonData = JSON.parse(JSON.stringify(saved.lessonData));
-            cachedStories = JSON.parse(JSON.stringify(saved.stories || {}));
+            currentLessonData = freshLessonData;
+            cachedStories = freshStories || {};
             GRID_SIZE = saved.GRID_SIZE;
             grid = saved.grid.map(row => [...row]);
             placedWordsInfo = JSON.parse(JSON.stringify(saved.placedWordsInfo));
@@ -1764,6 +1883,10 @@
             score = saved.score;
             timeElapsed = saved.timeElapsed;
             isEndGameTriggered = saved.isEndGameTriggered;
+
+            // 刷新最後操作時間戳記
+            saved.lastActiveAt = Date.now();
+            saveStateToLocalStorage();
 
             document.getElementById('game-title').innerText = currentLessonName;
             document.getElementById('lobby-container').style.display = 'none';
@@ -1846,7 +1969,7 @@
             }
 
             setTimeout(syncPanelHeight, 50);
-            showToast(`<i class="fas fa-play-circle text-green-400"></i> 已恢復暫存紀錄（${formatTime(timeElapsed)}），繼續挑戰！`);
+            showToast(`<i class="fas fa-play-circle text-green-400"></i> 已恢復暫存紀錄（${formatTime(timeElapsed)}）並同步最新題庫，繼續挑戰！`);
         }
 
         function restartCurrentUnit() {
@@ -1876,26 +1999,31 @@
                 return;
             }
 
-            // 若非強制重玩，且該登入使用者在此單元有暫存進度，則直接恢復並繼續計時
-            const existingSave = !forceRestart ? savedGameStates[getSaveKey(currentUser, unitName)] : null;
-            if (existingSave && existingSave.lessonData && existingSave.lessonData.length > 0) {
-                restoreSavedGame(existingSave);
-                return;
-            }
+            // 進入關卡前先清除超過 4 小時的過期暫存
+            pruneExpiredSaves();
+
+            const saveKey = getSaveKey(currentUser, unitName);
+            const existingSave = (!forceRestart && savedGameStates[saveKey] && !isCacheExpired(savedGameStates[saveKey].lastActiveAt))
+                ? savedGameStates[saveKey]
+                : null;
             
             const loader = document.getElementById('init-loader');
             const loaderTitle = document.getElementById('loader-title');
             const loaderMsg = document.getElementById('loader-msg');
             
-            loaderTitle.innerText = "準備進入關卡...";
-            loaderMsg.innerText = `正在下載「${unitName}」題庫，請稍候...`;
+            loaderTitle.innerText = existingSave ? "同步題庫並恢復進度..." : "準備進入關卡...";
+            loaderMsg.innerText = existingSave
+                ? `正在確認「${unitName}」最新短文與題庫，請稍候...`
+                : `正在下載「${unitName}」題庫，請稍候...`;
             loaderMsg.style.color = "var(--text-main)";
             loader.style.display = 'flex';
             
             startProgress();
             
             try {
-                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + `action=getUnit&unitName=${encodeURIComponent(unitName)}&t=` + new Date().getTime();
+                // 每次進入單元皆向後端拉取最新題庫與短文；管理員帳號自動加上 refresh=1 強制穿透快取
+                const refreshParam = isAdmin ? '&refresh=1' : '';
+                const fetchUrl = GAS_API_URL + (GAS_API_URL.includes('?') ? '&' : '?') + `action=getUnit&unitName=${encodeURIComponent(unitName)}${refreshParam}&t=` + new Date().getTime();
                 const response = await fetchWithRetry(fetchUrl, { method: 'GET', redirect: 'follow' }, 3, 10000);
                 
                 const textData = await response.text();
@@ -1903,20 +2031,38 @@
                 
                 if (data.error) throw new Error(data.error);
                 
-                currentLessonName = unitName;
-                currentLessonData = processSheetData(data.words || data, unitName);
-                cachedStories = data.stories || {};
+                const freshLessonData = processSheetData(data.words || data, unitName);
+                const freshStories = data.stories || {};
                 
-                if (currentLessonData.length === 0) throw new Error("此單元沒有設定語詞！");
+                if (freshLessonData.length === 0) throw new Error("此單元沒有設定語詞！");
                 
                 completeProgress();
                 await new Promise(resolve => setTimeout(resolve, 350));
-                
+                loader.style.display = 'none';
+
+                // 比對暫存進度的語詞清單指紋：
+                // 情況 A（指紋相同，代表老師只改了故事、專名號、解釋或選項）：保留找字進度並無縫換上最新題庫與短文
+                // 情況 B（指紋不同，代表老師增刪或修改了語詞本身）：自動清除舊盤面並重新載入最新題目
+                if (existingSave) {
+                    const freshFingerprint = getWordListFingerprint(freshLessonData);
+                    if (existingSave.wordListFingerprint && existingSave.wordListFingerprint === freshFingerprint) {
+                        restoreSavedGame(existingSave, freshLessonData, freshStories);
+                        return;
+                    } else {
+                        delete savedGameStates[saveKey];
+                        saveStateToLocalStorage();
+                        showToast("<i class='fas fa-sync-alt text-blue-400'></i> 老師剛更新了本課語詞題庫，已為您重新載入最新題目！");
+                    }
+                }
+
+                currentLessonName = unitName;
+                currentLessonData = freshLessonData;
+                cachedStories = freshStories;
+
                 document.getElementById('game-title').innerText = unitName;
                 document.getElementById('lobby-container').style.display = 'none';
                 document.getElementById('game-container').style.display = 'flex'; 
                 updateUserDisplayUI();
-                loader.style.display = 'none';
                 
                 initGame();
                 
