@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v10.5</title>
+    <title>國語找字遊戲 v10.8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -50,11 +50,48 @@
             overflow-x: hidden;
             touch-action: manipulation;
             user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
             color: var(--text-main);
             height: 100dvh; 
             overflow: hidden; 
             display: flex; 
             flex-direction: column;
+        }
+
+        input, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+            -webkit-touch-callout: default;
+        }
+
+        /* 禁止網頁列印或另存 PDF 擷取題目 */
+        @media print {
+            body * {
+                display: none !important;
+                visibility: hidden !important;
+            }
+            body::after {
+                content: "本測驗系統已啟用防截圖保護，禁止列印或另存 PDF！";
+                display: block !important;
+                visibility: visible !important;
+                font-size: 24px;
+                font-weight: bold;
+                text-align: center;
+                padding: 80px 20px;
+                color: #C0392B;
+            }
+        }
+
+        /* 偵測視窗失焦、切換分頁、下拉控制中心或喚出多工畫面時，瞬間零延遲模糊並隱藏網頁內容 */
+        body.window-blurred #lobby-container,
+        body.window-blurred #game-container,
+        body.window-blurred .modal-overlay {
+            filter: blur(28px) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            transition: none !important;
+            pointer-events: none !important;
         }
 
         /* 通用左右對齊與中文嚴格避頭尾點排版規則 */
@@ -305,7 +342,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 10.5 (v10.5)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 10.8 (v10.8)</div>
 
     <div id="init-loader">
         <i class="fas fa-circle-notch fa-spin text-5xl mb-4" style="color: var(--btn-blue)"></i>
@@ -429,6 +466,7 @@
         </div>
         <button type="button" onclick="debugCompletePhase1()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">1. 一鍵完成找字</button>
         <button type="button" onclick="debugCompletePhase2()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">2. 一鍵填入短文</button>
+        <button type="button" id="debug-anticheat-btn" onclick="debugToggleAntiScreenshot()" class="bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">3. 防截圖保護：開啟</button>
     </div>
 
     <!-- 學習 Modal -->
@@ -683,6 +721,11 @@
         // 排行榜即時連動計時器與狀態鎖
         let lbPollInterval = null;
         let isSyncingLb = false;
+
+        // 視窗失焦遮蔽與防切畫面保護狀態
+        // 視窗失焦遮蔽與防複製保護狀態
+        let antiScreenshotEnabled = true;
+        let tempBlurTimeout = null;
         
         // 進度條相關變數
         let progressTimer = null;
@@ -1055,6 +1098,7 @@
             score = 0;
             timeElapsed = 0;
             isEndGameTriggered = false;
+            clearInstantBlurMask();
 
             try {
                 localStorage.removeItem(LS_KEY_AUTH);
@@ -3321,6 +3365,145 @@
             setTimeout(checkAllAnswers, 500);
             showToast("已啟動：一鍵填寫並批改！");
         }
+
+        // =========================================================
+        // 視窗失焦遮蔽、防複製與防截圖快捷鍵保護系統 (v10.8)
+        // =========================================================
+        // 零延遲立即模糊並隱藏整個網頁內容（涵蓋切換分頁、下拉控制中心、喚出多工畫面）
+        function applyInstantBlurMask() {
+            if (!antiScreenshotEnabled) return;
+            document.body.classList.add('window-blurred');
+        }
+
+        function clearInstantBlurMask() {
+            if (tempBlurTimeout) {
+                clearTimeout(tempBlurTimeout);
+                tempBlurTimeout = null;
+            }
+            document.body.classList.remove('window-blurred');
+        }
+
+        function triggerBriefBlurForShortcut(toastMsg, clearClipboard = false) {
+            if (!antiScreenshotEnabled) return;
+            applyInstantBlurMask();
+            if (clearClipboard && navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText('本測驗系統禁止截圖或複製題目內容！').catch(() => {});
+            }
+            if (tempBlurTimeout) clearTimeout(tempBlurTimeout);
+            tempBlurTimeout = setTimeout(() => {
+                tempBlurTimeout = null;
+                if (!document.hidden && document.hasFocus()) {
+                    document.body.classList.remove('window-blurred');
+                }
+            }, 1500);
+            if (toastMsg) {
+                showToast(`<i class="fas fa-ban text-red-400"></i> ${toastMsg}`);
+            }
+        }
+
+        function debugToggleAntiScreenshot() {
+            if (!isAdmin) return;
+            antiScreenshotEnabled = !antiScreenshotEnabled;
+            const btn = document.getElementById('debug-anticheat-btn');
+            if (btn) {
+                if (antiScreenshotEnabled) {
+                    btn.innerText = '3. 防截圖保護：開啟';
+                    btn.className = 'bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
+                } else {
+                    btn.innerText = '3. 防截圖保護：關閉';
+                    btn.className = 'bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
+                    clearInstantBlurMask();
+                }
+            }
+            showToast(antiScreenshotEnabled ? '<i class="fas fa-shield-alt text-green-400"></i> 防截圖保護已開啟' : '<i class="fas fa-shield-alt text-gray-400"></i> 防截圖保護已暫時關閉');
+        }
+
+        (function initAntiScreenshotProtection() {
+            // 1. 禁止右鍵選單
+            document.addEventListener('contextmenu', (e) => {
+                if (!antiScreenshotEnabled) return;
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                e.preventDefault();
+                showToast('<i class="fas fa-ban text-red-400"></i> 本測驗頁面禁止開啟右鍵選單');
+            });
+
+            // 2. 禁止文字選取、複製與剪下
+            document.addEventListener('selectstart', (e) => {
+                if (!antiScreenshotEnabled) return;
+                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                e.preventDefault();
+            });
+
+            ['copy', 'cut'].forEach(evtName => {
+                document.addEventListener(evtName, (e) => {
+                    if (!antiScreenshotEnabled) return;
+                    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+                    e.preventDefault();
+                    showToast('<i class="fas fa-ban text-red-400"></i> 本測驗禁止複製題目文字！');
+                });
+            });
+
+            // 3. 攔截常見截圖、列印、另存與開發者檢視快捷鍵
+            document.addEventListener('keydown', (e) => {
+                if (!antiScreenshotEnabled) return;
+                const key = (e.key || '').toLowerCase();
+
+                const isPrintScreen = (e.key === 'PrintScreen' || e.keyCode === 44);
+                const isMacOrWinSnip = (e.metaKey && e.shiftKey && ['3', '4', '5', 's', ''].includes(key)) || (e.metaKey && e.shiftKey);
+                const isCtrlPrintOrSave = (e.ctrlKey || e.metaKey) && ['p', 's', 'u'].includes(key);
+                const isCtrlShiftSnipOrDev = (e.ctrlKey || e.metaKey) && e.shiftKey && ['s', 'i', 'j', 'c'].includes(key);
+                const isF12 = (e.key === 'F12' || e.keyCode === 123);
+
+                if (isPrintScreen || isMacOrWinSnip || isCtrlPrintOrSave || isCtrlShiftSnipOrDev || isF12) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    triggerBriefBlurForShortcut('本測驗禁止截圖、列印或另存題目！', true);
+                }
+            }, true);
+
+            // Windows 的 PrintScreen 鍵多數僅觸發 keyup，額外監聽並覆蓋剪貼簿
+            document.addEventListener('keyup', (e) => {
+                if (!antiScreenshotEnabled) return;
+                if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                    triggerBriefBlurForShortcut('本測驗禁止使用截圖鍵 (PrintScreen)！', true);
+                }
+            }, true);
+
+            // 視窗失焦與切換畫面時僅立即模糊並隱藏內容，返回後自動恢復，不跳出黑幕護盾也不累計警示次數
+            function handleViewportBlurOrHide() {
+                if (!antiScreenshotEnabled) return;
+                // 避免管理員操作內建下拉選單時誤觸
+                if (isAdmin && document.activeElement && document.activeElement.tagName === 'SELECT') return;
+                applyInstantBlurMask();
+            }
+
+            // 4. 監聽 visibilitychange：切換分頁或縮小視窗時立即模糊隱藏，返回時自動恢復
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    handleViewportBlurOrHide();
+                } else {
+                    clearInstantBlurMask();
+                }
+            });
+
+            // 5. 監聽 window blur：下拉控制中心、通知中心、開啟分割畫面或喚出多工畫面時立即模糊隱藏
+            window.addEventListener('blur', () => {
+                handleViewportBlurOrHide();
+            });
+
+            // 6. 監聽 pagehide：補強 iOS / iPadOS Safari 喚出多工卡片或背景掛起時的遮蔽反應
+            window.addEventListener('pagehide', () => {
+                handleViewportBlurOrHide();
+            });
+
+            // 返回焦點時立即自動解除模糊，直接繼續作答
+            window.addEventListener('focus', () => {
+                clearInstantBlurMask();
+            });
+            window.addEventListener('pageshow', () => {
+                clearInstantBlurMask();
+            });
+        })();
 
         // 初始化「開發者測試工具」懸浮移動功能（支援滑鼠與觸控）
         (function initDraggableDebugPanel() {
