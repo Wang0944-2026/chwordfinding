@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.1</title>
+    <title>國語找字遊戲 v11.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -143,13 +143,11 @@
         .cell.selected { background-color: var(--cell-selected-bg); border-color: var(--cell-selected-border); color: var(--cell-selected-text); transform: scale(1.1) !important; box-shadow: 0 4px 0 var(--cell-selected-border) !important; filter: brightness(0.95); z-index: 10; }
         .cell.path-preview { transform: scale(1.08) translateY(-2px); background-color: var(--cell-hover); border-color: var(--cell-selected-border); z-index: 8; box-shadow: 0 4px 0 var(--panel-border); }
         .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; }
-        .cell.hint-flash:not(.found) { animation: hintPulse 0.6s ease-in-out 3; border-color: #E67E22 !important; background-color: #FFF3E0 !important; z-index: 12; }
         .preview-line { position: absolute; background-color: var(--cell-selected-bg); opacity: 0.5; z-index: 1; border-radius: 20px; pointer-events: none; transform-origin: left center; }
 
         .word-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; width: 100%; }
-        .word-tag { background: var(--panel-bg); padding: 10px 18px; border-radius: 20px; font-size: 1rem; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: bold; position: relative; }
-        .word-tag:hover:not(.found) { background: var(--cell-hover); border-color: var(--btn-blue); color: var(--text-main); }
-        .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 4px 0 var(--cell-found-border); opacity: 1; }
+        .word-tag { background: var(--panel-bg); padding: 10px 18px; border-radius: 20px; font-size: 1rem; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: default; display: flex; align-items: center; gap: 8px; font-weight: bold; position: relative; }
+        .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 4px 0 var(--cell-found-border); opacity: 1; cursor: pointer; }
         .word-tag.found:active { transform: translateY(4px); box-shadow: none; }
         .crown-icon { position: absolute; top: -12px; right: -10px; color: #F4D03F; font-size: 1.3rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
         .plus-50 { display: inline-block; color: #2E7D32; font-weight: 900; margin-left: 8px; animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
@@ -220,7 +218,8 @@
 
         #fill-blank-modal .modal-content {
             width: 960px; max-width: 95%; padding: 34px 28px 18px 28px; background: #FAFAFA;
-            flex-direction: column; align-items: stretch; gap: 10px; text-align: left; overflow: hidden;
+            flex-direction: column; align-items: stretch; gap: 10px; text-align: left;
+            overflow: hidden; overflow: clip;
             height: 88vh; position: relative;
         }
 
@@ -309,8 +308,9 @@
             z-index: 40;
             transform: translateY(105%);
             opacity: 0;
+            visibility: hidden;
             pointer-events: none;
-            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, visibility 0.26s ease;
             max-height: 48%;
             display: flex;
             flex-direction: column;
@@ -319,6 +319,7 @@
         .word-drawer.open {
             transform: translateY(0);
             opacity: 1;
+            visibility: visible;
             pointer-events: auto;
         }
         .dropzone.active-editing {
@@ -383,11 +384,11 @@
         .guide-arrow { position: absolute; top: -55px; left: 50%; transform: translateX(-50%); animation: bounceUpDown 1s infinite; color: var(--btn-orange); font-size: 2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); z-index: 20; pointer-events: none; }
         @keyframes bounceUpDown { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -10px); } }
 
-        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; width: 100%; overflow-y: auto; padding: 4px 2px 6px 2px; }
+        .word-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; overflow-y: auto; padding: 6px 4px 8px 4px; }
         .drag-word { background: var(--panel-bg); border: 2px solid var(--btn-blue); color: var(--btn-blue); padding: 9px 18px; border-radius: 999px; font-weight: bold; cursor: pointer; user-select: none; transition: all 0.16s ease; box-shadow: 0 4px 0 var(--btn-blue); font-size: 1.02rem; }
         .drag-word:hover { background: #EDF1F4; transform: translateY(-1px); }
         .drag-word:active { transform: translateY(3px); box-shadow: none; }
-        .drag-word.used { display: none; }
+        .drag-word.selected-option { background: var(--btn-blue); color: #FFFFFF; box-shadow: 0 3px 0 var(--btn-blue-hover); }
 
         #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 10050; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 92vw; }
         .toast-item { background: rgba(45, 43, 40, 0.92); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 0.92rem; font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.18); display: inline-flex; align-items: center; gap: 8px; animation: fadeIn 0.25s ease; }
@@ -402,14 +403,13 @@
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
         @keyframes pulseCheck { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
         @keyframes floatUp { 0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; } 100% { transform: translate(-50%, -40px) scale(1.2); opacity: 0; } }
-        @keyframes hintPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.14); } }
         @keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
         @keyframes progress-stripes { from { background-position: 1rem 0; } to { background-position: 0 0; } }
     </style>
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.1 (v11.1)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.2 (v11.2)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -2040,11 +2040,6 @@
             const colors = cellColorMap[`${r},${c}`];
             if (!el || !colors || colors.length === 0) return;
 
-            el.classList.remove('hint-flash');
-            if (el._hintTimer) {
-                clearTimeout(el._hintTimer);
-                el._hintTimer = null;
-            }
             el.classList.add('found');
             if (colors.length === 1) {
                 el.style.background = colors[0].bg;
@@ -2112,28 +2107,9 @@
                 }
                 tag.innerHTML = inner;
 
-                tag.onclick = () => {
-                    if (isFound) {
-                        openModal(item.word, false);
-                    } else {
-                        // 點擊尚未找到的語詞：顯示詞義提示並輕微閃爍首字位置輔助
-                        showToast(`<i class="fas fa-lightbulb text-yellow-300"></i> 【${escapeHtml(item.word)}】${escapeHtml(item.meaning)}`, 3800);
-                        const info = placedWordsInfo.find(p => p.word === item.word);
-                        if (info && info.cells && info.cells.length > 0) {
-                            const firstEl = getCellElement(info.cells[0].r, info.cells[0].c);
-                            if (firstEl) {
-                                firstEl.classList.remove('hint-flash');
-                                if (firstEl._hintTimer) clearTimeout(firstEl._hintTimer);
-                                void firstEl.offsetWidth;
-                                firstEl.classList.add('hint-flash');
-                                firstEl._hintTimer = setTimeout(() => {
-                                    firstEl.classList.remove('hint-flash');
-                                    firstEl._hintTimer = null;
-                                }, 1850);
-                            }
-                        }
-                    }
-                };
+                if (isFound) {
+                    tag.onclick = () => openModal(item.word, false);
+                }
                 container.appendChild(tag);
             });
 
@@ -2347,6 +2323,8 @@
             if (checkBtn) checkBtn.disabled = false;
 
             const modal = document.getElementById('fill-blank-modal');
+            const modalContent = modal ? modal.querySelector('.modal-content') : null;
+            if (modalContent) modalContent.scrollTop = 0;
             modal.classList.add('show');
 
             const stories = cachedStories[currentLessonName] || [];
@@ -2409,6 +2387,8 @@
             essaySessionToken++;
             isCheckingAnswers = false;
             closeWordDrawer();
+            const fbModalContent = document.querySelector('#fill-blank-modal .modal-content');
+            if (fbModalContent) fbModalContent.scrollTop = 0;
             const checkBtn = document.getElementById('check-ans-btn');
             if (checkBtn) checkBtn.disabled = false;
 
@@ -2494,10 +2474,6 @@
             aiText = aiText.replace(/<u>\s*(<span class="dropzone"[^>]*><\/span>)\s*<\/u>/g, '$1');
             aiText = aiText.replace(/<u>\s*<\/u>/g, '');
 
-            // 篩選本篇未挖空的同課語詞作為干擾誘答項（1~2個）
-            const nonAnswerWords = allWords.filter(w => !wordsToBlank.includes(w));
-            const decoyBankWords = shuffleArray(nonAnswerWords).slice(0, Math.min(2, nonAnswerWords.length));
-
             // 將文章依段落分割，首行篇名置中渲染，內文套用左右對齊、標點綁定與段尾防孤字保護
             const titleHtml = storyTitleLine ? `<div class="article-title">${storyTitleLine}</div>` : '';
             const rawParas = aiText.split(/\r?\n/).filter(p => p.trim() !== '');
@@ -2526,23 +2502,63 @@
 
             // 依文章閱讀順序為每個空格加上題號 ① ② ③ ... 並綁定點擊開啟抽屜事件
             const zones = Array.from(articleContainer.querySelectorAll('.dropzone'));
-            const actualBlankWords = [];
+            const actualBlankWords = zones.map(zone => zone.dataset.answer);
             zones.forEach((zone, idx) => {
                 const num = idx + 1;
                 zone.dataset.num = String(num);
                 zone.dataset.circled = CIRCLED_NUMS[idx] || `(${num})`;
-                actualBlankWords.push(zone.dataset.answer);
+                zone._drawerOptions = buildDistractorOptionsForBlank(zone.dataset.answer, actualBlankWords);
                 bindDropzoneEvents(zone);
             });
 
-            // 建立選詞抽屜內的選項（包含正確答案 + 同課干擾語詞，依字數由少到多排序）
-            const bankWords = [...actualBlankWords, ...decoyBankWords].sort((a, b) => a.length - b.length || a.localeCompare(b, 'zh-Hant'));
-            renderWordBank(bankWords);
+            const bank = document.getElementById('word-bank-container');
+            if (bank) bank.innerHTML = '';
             updateCheckButtonVisibility();
 
             if (zones.length === 0) {
                 document.getElementById('next-essay-btn').classList.remove('hidden');
             }
+        }
+
+        function buildDistractorOptionsForBlank(answerWord, essayBlankWords = []) {
+            const seen = new Set([answerWord]);
+            const ansObj = currentLessonData.find(item => item.word === answerWord);
+            const ansMeaning = ansObj ? String(ansObj.meaning || '') : '';
+            const posCues = ['形容', '比喻', '指', '表示', '用來', '的樣子', '動作', '神情', '心理', '狀態'];
+            const ansCues = posCues.filter(c => ansMeaning.includes(c));
+            const ansChars = Array.from(answerWord);
+            const blankSet = new Set(essayBlankWords);
+
+            const candidates = [];
+            currentLessonData.forEach(item => {
+                const w = item.word;
+                if (!w || seen.has(w)) return;
+                seen.add(w);
+
+                let weight = Math.random() * 25;
+                if (w.length === answerWord.length) {
+                    weight += 40;
+                } else if (Math.abs(w.length - answerWord.length) === 1) {
+                    weight += 10;
+                }
+
+                const m = String(item.meaning || '');
+                if (ansCues.some(c => m.includes(c))) {
+                    weight += 14;
+                }
+                if (ansChars.some(ch => w.includes(ch))) {
+                    weight += 14;
+                }
+                if (blankSet.has(w)) {
+                    weight += 12;
+                }
+
+                candidates.push({ word: w, weight });
+            });
+
+            candidates.sort((a, b) => b.weight - a.weight);
+            const distractors = candidates.slice(0, 5).map(c => c.word);
+            return shuffleArray([answerWord, ...distractors]);
         }
 
         function adminSwitchStory(idxStr) {
@@ -2553,22 +2569,29 @@
             }
         }
 
-        function renderWordBank(words) {
+        function renderWordBankForZone(zone) {
             const bank = document.getElementById('word-bank-container');
+            if (!bank || !zone) return;
             bank.innerHTML = '';
 
-            words.forEach((w, idx) => {
+            if (!Array.isArray(zone._drawerOptions) || zone._drawerOptions.length === 0) {
+                const allWords = Array.from(document.querySelectorAll('#article-container .dropzone')).map(z => z.dataset.answer);
+                zone._drawerOptions = buildDistractorOptionsForBlank(zone.dataset.answer, allWords);
+            }
+
+            const currentFilled = zone.classList.contains('filled') ? zone.innerText.trim() : '';
+
+            zone._drawerOptions.forEach(w => {
                 const el = document.createElement('button');
                 el.type = 'button';
-                el.className = 'drag-word';
+                el.className = 'drag-word' + (currentFilled === w ? ' selected-option' : '');
                 el.dataset.word = w;
-                el.dataset.bankId = `bank_${idx}_${w}`;
                 el.innerText = w;
 
                 el.addEventListener('click', () => {
-                    if (isCheckingAnswers || el.classList.contains('used') || !activeBlankZone) return;
+                    if (isCheckingAnswers || !activeBlankZone) return;
                     const targetZone = activeBlankZone;
-                    placeWordIntoZone(el, targetZone);
+                    placeWordIntoZone(w, targetZone);
                     closeWordDrawer();
                 });
 
@@ -2608,18 +2631,33 @@
             const clearBtn = document.getElementById('drawer-clear-btn');
             if (clearBtn) clearBtn.classList.toggle('hidden', !zone.classList.contains('filled'));
 
+            renderWordBankForZone(zone);
+
             const drawer = document.getElementById('word-drawer');
             if (drawer) {
                 drawer.classList.add('open');
                 drawer.setAttribute('aria-hidden', 'false');
             }
 
-            // 將正在作答的空格平滑捲動至抽屜上方可視範圍
+            // 僅在 #article-container 內部捲動，絕不連帶捲動外層 .modal-content
             setTimeout(() => {
                 if (activeBlankZone === zone) {
-                    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    scrollZoneInsideArticle(zone, 'upper');
                 }
             }, 60);
+        }
+
+        function scrollZoneInsideArticle(zone, align = 'center') {
+            const box = document.getElementById('article-container');
+            if (!box || !zone) return;
+            const boxRect = box.getBoundingClientRect();
+            const zoneRect = zone.getBoundingClientRect();
+            const ratio = align === 'upper' ? 0.24 : 0.42;
+            const targetTop = box.scrollTop + (zoneRect.top - boxRect.top) - (boxRect.height * ratio) + (zoneRect.height / 2);
+            box.scrollTo({
+                top: Math.max(0, targetTop),
+                behavior: 'smooth'
+            });
         }
 
         function closeWordDrawer() {
@@ -2644,29 +2682,18 @@
             closeWordDrawer();
         }
 
-        function placeWordIntoZone(bankEl, zone) {
-            if (!bankEl || !zone || isCheckingAnswers || zone.classList.contains('correct') || bankEl.classList.contains('used')) return;
-            if (zone.classList.contains('filled')) {
-                returnWordFromZone(zone);
-            }
-            zone.innerText = bankEl.dataset.word;
-            zone.dataset.filledBankId = bankEl.dataset.bankId;
+        function placeWordIntoZone(wordStr, zone) {
+            if (!wordStr || !zone || isCheckingAnswers || zone.classList.contains('correct')) return;
+            zone.innerText = wordStr;
             zone.classList.remove('wrong');
             zone.classList.add('filled');
-            bankEl.classList.add('used');
             updateCheckButtonVisibility();
         }
 
         function returnWordFromZone(zone, allowDuringCheck = false) {
             if (!zone || zone.classList.contains('correct')) return;
             if (!allowDuringCheck && isCheckingAnswers) return;
-            const bankId = zone.dataset.filledBankId;
-            if (bankId) {
-                const bankEl = document.querySelector(`.drag-word[data-bank-id="${CSS.escape(bankId)}"]`);
-                if (bankEl) bankEl.classList.remove('used');
-            }
             zone.innerText = '';
-            delete zone.dataset.filledBankId;
             zone.classList.remove('filled', 'wrong');
             updateCheckButtonVisibility();
         }
@@ -2718,7 +2745,7 @@
                 for (const zone of zones) {
                     if (token !== essaySessionToken) return;
                     if (zone.classList.contains('correct')) continue;
-                    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    scrollZoneInsideArticle(zone, 'center');
                     zone.classList.add('checking');
                     await new Promise(r => setTimeout(r, 220));
                     zone.classList.remove('checking');
@@ -3187,10 +3214,7 @@
             const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
             zones.forEach(zone => {
                 if (zone.classList.contains('correct')) return;
-                if (zone.classList.contains('filled')) returnWordFromZone(zone);
-                const ans = zone.dataset.answer;
-                const bankEl = Array.from(document.querySelectorAll('#word-bank-container .drag-word:not(.used)')).find(el => el.dataset.word === ans);
-                if (bankEl) placeWordIntoZone(bankEl, zone);
+                placeWordIntoZone(zone.dataset.answer, zone);
             });
             updateCheckButtonVisibility();
         }
