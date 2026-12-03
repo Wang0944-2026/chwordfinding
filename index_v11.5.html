@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.4</title>
+    <title>國語找字遊戲 v11.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="zhuyin_dict.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap');
@@ -188,23 +189,30 @@
         .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: 1.25rem; font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
         .login-input:focus { border-color: var(--btn-blue); box-shadow: 0 0 0 4px rgba(168, 184, 194, 0.3); }
 
-        /* 修正平板 (iPad/iOS Safari) 下拉選單高度被壓縮與文字裁切問題 */
+        /* 修正平板 (iPad/iOS Safari) 下拉選單高度被壓縮與雙重箭頭問題 */
         select.login-input {
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+            appearance: none !important;
             background-color: #FFFFFF;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696561' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-            background-repeat: no-repeat;
-            background-position: right 14px center;
-            background-size: 18px;
-            padding: 10px 40px 10px 16px !important;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23696561' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 18px !important;
+            padding: 10px 40px 10px 40px !important;
             min-height: 48px;
             line-height: 1.4;
             flex-shrink: 0;
             cursor: pointer;
             text-align: center;
             text-align-last: center;
+        }
+        select.login-input::-ms-expand {
+            display: none !important;
+        }
+        select.login-input::picker-icon {
+            display: none !important;
+            content: "" !important;
         }
 
         .rank-tab { flex: 1; padding: 10px 5px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-light); transition: 0.3s; text-align: center; font-size: 0.95rem; }
@@ -351,6 +359,60 @@
             display: inline;
         }
 
+        /* 短文測驗直式注音排版（台灣國小課本右側旁注樣式） */
+        .article-box.show-zhuyin {
+            line-height: 2.55;
+            letter-spacing: 0.02em;
+        }
+        #article-container:not(.show-zhuyin) .zy-box {
+            display: none !important;
+        }
+        #article-container.show-zhuyin .zy-char {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: baseline;
+            margin-right: 0.14em;
+            line-height: 1.15;
+        }
+        #article-container.show-zhuyin .zy-han {
+            display: inline-block;
+            line-height: 1.15;
+        }
+        #article-container.show-zhuyin .zy-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 0.04em;
+            line-height: 1;
+            font-family: 'BiauKai', 'DFKai-SB', 'PingFang TC', 'Noto Sans TC', sans-serif;
+            color: #5C5650;
+            font-weight: 600;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #article-container.show-zhuyin .zy-box.zy-neutral {
+            flex-direction: column;
+        }
+        #article-container.show-zhuyin .zy-dot {
+            font-size: 0.4em;
+            line-height: 0.52;
+            margin-bottom: 0.05em;
+        }
+        #article-container.show-zhuyin .zy-syms {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.42em;
+            line-height: 1.02;
+        }
+        #article-container.show-zhuyin .zy-tone {
+            font-size: 0.44em;
+            line-height: 1;
+            margin-left: 0.03em;
+            transform: translateY(-0.06em);
+        }
+
         /* 使用 em 相對單位，讓填空框隨文章字體大小自動等比例縮放，並支援題號 ① ② ③ 顯示 */
         .dropzone { display: inline-block; min-width: 4.2em; height: 1.9em; margin: 0 0.25em; border-bottom: 3px solid var(--btn-blue); background: #EDF1F4; vertical-align: middle; text-align: center; line-height: 1.9em; border-radius: 8px 8px 0 0; color: var(--btn-blue); font-weight: bold; transition: all 0.25s; cursor: pointer; padding: 0 0.55em; position: relative; font-size: 0.95em; }
         /* 空格尚未填入時顯示題號 ① ② ③，不影響 zone.innerText 判斷 */
@@ -438,7 +500,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.4 (v11.4)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.5 (v11.5)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -744,7 +806,11 @@
                             <span id="admin-story-select-wrap" class="hidden"></span>
                         </h2>
 
-                        <div id="header-msg-area" class="ml-auto flex items-center gap-2 text-xs md:text-sm">
+                        <div id="header-msg-area" class="ml-auto flex flex-wrap items-center gap-2 text-xs md:text-sm">
+                            <button type="button" id="zhuyin-toggle-btn" onclick="toggleEssayZhuyin()" class="inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-gray-600 border-2 border-gray-200 px-3 py-1 rounded-full font-bold text-xs md:text-sm cursor-pointer transition shadow-sm" title="切換短文注音顯示">
+                                <span class="font-black text-amber-500">ㄅ</span>
+                                <span id="zhuyin-toggle-label">顯示注音</span>
+                            </button>
                             <span id="fb-progress-badge" class="bg-gray-100 text-gray-600 border border-gray-200 px-3 py-1 rounded-full font-bold">已填 0 / 0 格</span>
                             <span class="hidden sm:inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-bold text-xs">
                                 <i class="fas fa-leaf"></i> 不計時安心作答
@@ -802,19 +868,20 @@
         const LS_KEY_RECORDS = "chword_records_v105";
         const IDLE_TTL_MS = 4 * 60 * 60 * 1000; // 閒置有效保留時間：4 小時
 
+        // 12 色莫蘭迪色盤（低飽和溫潤色調，同時保留完整色相環分布與相鄰高對比辨識度）
         const WORD_PALETTE = [
-            { id: 'red',    bg: '#DC2626', border: '#991B1B', hue: 0,   rgb: [220, 38, 38] },
-            { id: 'blue',   bg: '#2563EB', border: '#1D4ED8', hue: 221, rgb: [37, 99, 235] },
-            { id: 'green',  bg: '#16A34A', border: '#15803D', hue: 142, rgb: [22, 163, 74] },
-            { id: 'orange', bg: '#EA580C', border: '#C2410C', hue: 21,  rgb: [234, 88, 12] },
-            { id: 'purple', bg: '#7C3AED', border: '#5B21B6', hue: 263, rgb: [124, 58, 237] },
-            { id: 'teal',   bg: '#0D9488', border: '#0F766E', hue: 175, rgb: [13, 148, 136] },
-            { id: 'pink',   bg: '#DB2777', border: '#9D174D', hue: 330, rgb: [219, 39, 119] },
-            { id: 'amber',  bg: '#CA8A04', border: '#A16207', hue: 45,  rgb: [202, 138, 4] },
-            { id: 'indigo', bg: '#4338CA', border: '#312E81', hue: 245, rgb: [67, 56, 202] },
-            { id: 'lime',   bg: '#65A30D', border: '#4D7C0F', hue: 84,  rgb: [101, 163, 13] },
-            { id: 'cyan',   bg: '#0284C7', border: '#0369A1', hue: 200, rgb: [2, 132, 199] },
-            { id: 'brown',  bg: '#92400E', border: '#78350F', hue: 28,  rgb: [146, 64, 14] }
+            { id: 'terracotta', bg: '#B56B6B', border: '#945252', hue: 0,   rgb: [181, 107, 107] },
+            { id: 'slate',      bg: '#5F7F9B', border: '#48657F', hue: 208, rgb: [95, 127, 155] },
+            { id: 'sage',       bg: '#6E9178', border: '#55755F', hue: 137, rgb: [110, 145, 120] },
+            { id: 'ochre',      bg: '#C28A5B', border: '#A06E43', hue: 27,  rgb: [194, 138, 91] },
+            { id: 'lavender',   bg: '#8C759E', border: '#6F5A80', hue: 274, rgb: [140, 117, 158] },
+            { id: 'teal',       bg: '#5B8F8E', border: '#447271', hue: 179, rgb: [91, 143, 142] },
+            { id: 'berry',      bg: '#AA6D86', border: '#8A5269', hue: 335, rgb: [170, 109, 134] },
+            { id: 'olive',      bg: '#8D9560', border: '#707748', hue: 69,  rgb: [141, 149, 96] },
+            { id: 'indigo',     bg: '#6B729E', border: '#535A82', hue: 232, rgb: [107, 114, 158] },
+            { id: 'mustard',    bg: '#B59B57', border: '#937C3F', hue: 43,  rgb: [181, 155, 87] },
+            { id: 'clay',       bg: '#9E7463', border: '#7F5949', hue: 17,  rgb: [158, 116, 99] },
+            { id: 'cerulean',   bg: '#5E899E', border: '#466D80', hue: 200, rgb: [94, 137, 158] }
         ];
 
         const FILLER_CHARS = "天地玄黃宇宙洪荒日月盈昃辰宿列張寒來暑往秋收冬藏雲騰致雨露結為霜金生麗水玉出崑岡劍號巨闕珠稱夜光果珍李柰菜重芥薑海鹹河淡鱗潛羽翔龍師火帝鳥官人皇始制文字乃服衣裳推位讓國有虞陶唐弔民伐罪周發殷湯坐朝問道垂拱平章愛育黎首臣伏戎羌遐邇一體率賓歸王鳴鳳在竹白駒食場化被草木賴及萬方蓋此身髮四大五常恭惟鞠養豈敢毀傷女慕貞潔男效才良知過必改得能莫忘罔談彼短靡恃己長信使可覆器欲難量墨悲絲染詩讚羔羊景行維賢克念作聖德建名立形端表正空谷傳聲虛堂習聽禍因惡積福緣善慶尺璧非寶寸陰是競資父事君曰嚴與敬孝當竭力忠則盡命臨深履薄夙興溫清";
@@ -850,6 +917,7 @@
         let phase1BaseScore = null;
         let isCheckingAnswers = false;
         let essaySessionToken = 0;
+        let essayZhuyinEnabled = false;
 
         let currentEssayRound = 1;
         let maxEssayRounds = 5;
@@ -2140,7 +2208,7 @@
             const m1 = parseHexColorMeta(c1);
             const m2 = parseHexColorMeta(c2);
             if (!m1 || !m2) return false;
-            return getHueDiff(m1.hue, m2.hue) < 48 || getPerceptualRgbDist(m1.rgb, m2.rgb) < 165;
+            return getHueDiff(m1.hue, m2.hue) < 48 || getPerceptualRgbDist(m1.rgb, m2.rgb) < 95;
         }
 
         function getColorContrastDistance(c1, c2) {
@@ -2149,7 +2217,7 @@
             const m1 = parseHexColorMeta(c1);
             const m2 = parseHexColorMeta(c2);
             if (!m1 || !m2) return 300;
-            return getPerceptualRgbDist(m1.rgb, m2.rgb) + getHueDiff(m1.hue, m2.hue) * 1.6;
+            return getPerceptualRgbDist(m1.rgb, m2.rgb) + getHueDiff(m1.hue, m2.hue) * 1.8;
         }
 
         function pickNonCollidingColor(cells) {
@@ -2202,7 +2270,7 @@
                 const rankScore = (Math.min(minNeighborDist, lastDist) * 2.0)
                     + (minNeighborDist * 0.6)
                     + (Math.min(lastDist, prevDist) * 0.4)
-                    - (usage * 35);
+                    - (usage * 90);
                 return { palette: p, rankScore };
             }).sort((a, b) => b.rankScore - a.rankScore);
 
@@ -2731,6 +2799,7 @@
 
             const articleContainer = document.getElementById('article-container');
             articleContainer.innerHTML = titleHtml + paragraphsHtml;
+            articleContainer.dataset.zhuyinReady = '';
             articleContainer.scrollTop = 0;
 
             // 點擊背景霧化文章區域（非空格本身）時自動收合抽屜
@@ -2751,12 +2820,268 @@
                 bindDropzoneEvents(zone);
             });
 
+            // 預先標註直式注音（精準處理破音字，不影響 .dropzone 內文）並同步開關狀態
+            annotateArticleWithZhuyin(articleContainer);
+            articleContainer.classList.toggle('show-zhuyin', essayZhuyinEnabled);
+            updateZhuyinToggleBtn();
+
             const bank = document.getElementById('word-bank-container');
             if (bank) bank.innerHTML = '';
             updateCheckButtonVisibility();
 
             if (zones.length === 0) {
                 document.getElementById('next-essay-btn').classList.remove('hidden');
+            }
+        }
+
+        // =========================================
+        // 短文測驗：直式注音標註與破音字詞彙判斷引擎
+        // =========================================
+        const ZHUYIN_DE_NOUN_NEXT = new Set(Array.from('上下方面點區圖球震步位形域底殼層心質理勢貌平雷道牢窖毯板磚基主獄瓜名址標鐵'));
+
+        function isCjkChar(ch) {
+            if (!ch) return false;
+            const code = ch.charCodeAt(0);
+            return code >= 0x4E00 && code <= 0x9FFF;
+        }
+
+        function tokenizeZhuyin(text, followedByBlank = false) {
+            const dict = window.ZHUYIN_DICT;
+            const n = text.length;
+            const out = new Array(n).fill(null);
+            if (!dict || !dict.c) return out;
+            const charMap = dict.c;
+            const phraseMap = dict.p || {};
+
+            let i = 0;
+            while (i < n) {
+                const ch = text[i];
+                if (!isCjkChar(ch)) {
+                    i++;
+                    continue;
+                }
+                let matched = false;
+                const maxLen = Math.min(5, n - i);
+                for (let len = maxLen; len >= 2; len--) {
+                    const sub = text.slice(i, i + len);
+                    const pVal = phraseMap[sub];
+                    if (pVal) {
+                        const rds = pVal.split(' ');
+                        if (rds.length === len) {
+                            for (let k = 0; k < len; k++) {
+                                out[i + k] = rds[k];
+                            }
+                            i += len;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+                if (!matched) {
+                    let rd = charMap[ch] || null;
+                    // 副詞助詞「地」(˙ㄉㄜ) 語境判斷：未被名詞詞庫匹配且後方接動詞或填空時標為 ˙ㄉㄜ
+                    if (ch === '地') {
+                        const nxt = i + 1 < n ? text[i + 1] : '';
+                        if ((nxt && isCjkChar(nxt) && !ZHUYIN_DE_NOUN_NEXT.has(nxt)) || (!nxt && followedByBlank)) {
+                            rd = '˙ㄉㄜ';
+                        }
+                    }
+                    out[i] = rd;
+                    i++;
+                }
+            }
+            return out;
+        }
+
+        function createZhuyinCharNode(ch, zy) {
+            const wrap = document.createElement('span');
+            wrap.className = 'zy-char';
+
+            const han = document.createElement('span');
+            han.className = 'zy-han';
+            han.textContent = ch;
+            wrap.appendChild(han);
+
+            const box = document.createElement('span');
+            box.className = 'zy-box';
+            box.setAttribute('aria-hidden', 'true');
+
+            let symsStr = zy;
+            let tone = '';
+            let isNeutral = false;
+            if (symsStr.startsWith('˙')) {
+                isNeutral = true;
+                symsStr = symsStr.slice(1);
+            } else if (symsStr.endsWith('˙')) {
+                isNeutral = true;
+                symsStr = symsStr.slice(0, -1);
+            } else {
+                const lastCh = symsStr.slice(-1);
+                if (lastCh === 'ˊ' || lastCh === 'ˇ' || lastCh === 'ˋ') {
+                    tone = lastCh;
+                    symsStr = symsStr.slice(0, -1);
+                }
+            }
+
+            if (isNeutral) {
+                box.classList.add('zy-neutral');
+                const dot = document.createElement('span');
+                dot.className = 'zy-dot';
+                dot.textContent = '˙';
+                box.appendChild(dot);
+            }
+
+            const symsEl = document.createElement('span');
+            symsEl.className = 'zy-syms';
+            for (const sym of Array.from(symsStr)) {
+                const s = document.createElement('span');
+                s.textContent = sym;
+                symsEl.appendChild(s);
+            }
+            box.appendChild(symsEl);
+
+            if (tone) {
+                const toneEl = document.createElement('span');
+                toneEl.className = 'zy-tone';
+                toneEl.textContent = tone;
+                box.appendChild(toneEl);
+            }
+
+            wrap.appendChild(box);
+            return wrap;
+        }
+
+        function annotateArticleWithZhuyin(articleContainer) {
+            if (!articleContainer || !window.ZHUYIN_DICT) return;
+            const blocks = articleContainer.querySelectorAll('.article-title, .article-para');
+            blocks.forEach(block => {
+                // 依 .dropzone 切分連續文字區段，確保跨 <u> 專名號仍可做完整詞彙破音字比對
+                const segments = [];
+                let currentSeg = [];
+
+                const walk = (node) => {
+                    if (node.nodeType === Node.TEXT_NODE) {
+                        if (node.nodeValue && node.nodeValue.length > 0) {
+                            currentSeg.push(node);
+                        }
+                        return;
+                    }
+                    if (node.nodeType !== Node.ELEMENT_NODE) return;
+                    if (node.classList.contains('dropzone')) {
+                        if (currentSeg.length > 0) {
+                            segments.push({ nodes: currentSeg, followedByBlank: true });
+                            currentSeg = [];
+                        }
+                        return;
+                    }
+                    if (node.classList.contains('zy-char')) return;
+                    Array.from(node.childNodes).forEach(walk);
+                };
+                walk(block);
+                if (currentSeg.length > 0) {
+                    segments.push({ nodes: currentSeg, followedByBlank: false });
+                }
+
+                segments.forEach(seg => {
+                    let fullText = '';
+                    const slices = seg.nodes.map(tn => {
+                        const start = fullText.length;
+                        fullText += tn.nodeValue;
+                        return { node: tn, start, end: fullText.length };
+                    });
+                    const readings = tokenizeZhuyin(fullText, seg.followedByBlank);
+                    slices.forEach(({ node, start, end }) => {
+                        const val = node.nodeValue;
+                        let hasAnyZy = false;
+                        for (let idx = start; idx < end; idx++) {
+                            if (readings[idx]) {
+                                hasAnyZy = true;
+                                break;
+                            }
+                        }
+                        if (!hasAnyZy || !node.parentNode) return;
+                        const frag = document.createDocumentFragment();
+                        const closePunctRe = /[，。、！？；：」』）》〉”’…—.!?;:)]/;
+                        const openPunctRe = /[「『（《〈“‘]/;
+                        let plainBuf = '';
+                        let j = 0;
+                        while (j < val.length) {
+                            const zy = readings[start + j];
+                            if (zy) {
+                                // 將緊鄰在前方的開引號與緊鄰在後方的結尾標點一併綁定，避免開啟注音時標點落單於行首或行尾
+                                let leadingOpen = '';
+                                while (plainBuf.length > 0 && openPunctRe.test(plainBuf[plainBuf.length - 1])) {
+                                    leadingOpen = plainBuf[plainBuf.length - 1] + leadingOpen;
+                                    plainBuf = plainBuf.slice(0, -1);
+                                }
+                                if (plainBuf) {
+                                    frag.appendChild(document.createTextNode(plainBuf));
+                                    plainBuf = '';
+                                }
+                                const zyNode = createZhuyinCharNode(val[j], zy);
+                                let trailingClose = '';
+                                while (j + 1 < val.length && !readings[start + j + 1] && closePunctRe.test(val[j + 1])) {
+                                    j++;
+                                    trailingClose += val[j];
+                                }
+                                if (leadingOpen || trailingClose) {
+                                    const bound = document.createElement('span');
+                                    bound.className = 'no-orphan';
+                                    if (leadingOpen) bound.appendChild(document.createTextNode(leadingOpen));
+                                    bound.appendChild(zyNode);
+                                    if (trailingClose) bound.appendChild(document.createTextNode(trailingClose));
+                                    frag.appendChild(bound);
+                                } else {
+                                    frag.appendChild(zyNode);
+                                }
+                            } else {
+                                plainBuf += val[j];
+                            }
+                            j++;
+                        }
+                        if (plainBuf) {
+                            frag.appendChild(document.createTextNode(plainBuf));
+                        }
+                        node.parentNode.replaceChild(frag, node);
+                    });
+                });
+            });
+            articleContainer.dataset.zhuyinReady = '1';
+        }
+
+        function updateZhuyinToggleBtn() {
+            const btn = document.getElementById('zhuyin-toggle-btn');
+            const label = document.getElementById('zhuyin-toggle-label');
+            if (!btn || !label) return;
+            if (essayZhuyinEnabled) {
+                btn.className = 'inline-flex items-center gap-1.5 bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300 px-3 py-1 rounded-full font-bold text-xs md:text-sm cursor-pointer transition shadow-sm';
+                label.innerText = '隱藏注音';
+            } else {
+                btn.className = 'inline-flex items-center gap-1.5 bg-white hover:bg-amber-50 text-gray-600 border-2 border-gray-200 px-3 py-1 rounded-full font-bold text-xs md:text-sm cursor-pointer transition shadow-sm';
+                label.innerText = '顯示注音';
+            }
+        }
+
+        function toggleEssayZhuyin() {
+            const articleContainer = document.getElementById('article-container');
+            if (!articleContainer) return;
+            if (!window.ZHUYIN_DICT) {
+                showToast('<i class="fas fa-spinner fa-spin text-amber-300"></i> 注音詞庫載入中，請稍候再試...');
+                return;
+            }
+            if (!articleContainer.dataset.zhuyinReady) {
+                annotateArticleWithZhuyin(articleContainer);
+            }
+            essayZhuyinEnabled = !essayZhuyinEnabled;
+            articleContainer.classList.toggle('show-zhuyin', essayZhuyinEnabled);
+            updateZhuyinToggleBtn();
+
+            if (activeBlankZone) {
+                requestAnimationFrame(() => {
+                    if (activeBlankZone) {
+                        centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
+                    }
+                });
             }
         }
 
