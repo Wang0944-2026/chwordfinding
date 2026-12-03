@@ -143,7 +143,7 @@
         .cell.selected { background-color: var(--cell-selected-bg); border-color: var(--cell-selected-border); color: var(--cell-selected-text); transform: scale(1.1) !important; box-shadow: 0 4px 0 var(--cell-selected-border) !important; filter: brightness(0.95); z-index: 10; }
         .cell.path-preview { transform: scale(1.08) translateY(-2px); background-color: var(--cell-hover); border-color: var(--cell-selected-border); z-index: 8; box-shadow: 0 4px 0 var(--panel-border); }
         .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; }
-        .cell.hint-flash { animation: hintPulse 0.6s ease-in-out 3; border-color: #E67E22 !important; background-color: #FFF3E0 !important; z-index: 12; }
+        .cell.hint-flash:not(.found) { animation: hintPulse 0.6s ease-in-out 3; border-color: #E67E22 !important; background-color: #FFF3E0 !important; z-index: 12; }
         .preview-line { position: absolute; background-color: var(--cell-selected-bg); opacity: 0.5; z-index: 1; border-radius: 20px; pointer-events: none; transform-origin: left center; }
 
         .word-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; width: 100%; }
@@ -777,6 +777,9 @@
         let selectedTouchWord = null;
         let isEndGameTriggered = false;
         let phase1Completed = false;
+        let phase1BaseScore = null;
+        let isCheckingAnswers = false;
+        let essaySessionToken = 0;
 
         let currentEssayRound = 1;
         let maxEssayRounds = 5;
@@ -799,8 +802,9 @@
         let savedGameStates = {};
         let autoSaveCounter = 0;
 
-        // 成績上傳 Promise 佇列
+        // 成績上傳 Promise 佇列與待上傳計數
         let scoreUploadQueue = Promise.resolve();
+        let pendingScoreUploads = 0;
 
         // 排行榜即時連動計時器與狀態鎖
         let lbPollInterval = null;
@@ -906,7 +910,9 @@
             if (unitName === currentLessonName && currentLessonData.length > 0) {
                 const totalChars = currentLessonData.reduce((acc, item) => acc + item.word.length, 0);
                 const maxBlanks = getMaxBlanksForUnit(unitName);
-                return (totalChars * 50) + (currentLessonData.length * 50) + (Math.min(maxBlanks, currentLessonData.length) * 20 * 5);
+                const storyCount = Array.isArray(cachedStories[unitName]) ? cachedStories[unitName].length : 5;
+                const rounds = Math.min(5, storyCount);
+                return (totalChars * 50) + (currentLessonData.length * 50) + (Math.min(maxBlanks, currentLessonData.length) * 20 * rounds);
             }
             return 3000;
         }
@@ -1284,7 +1290,7 @@
             stopTimer();
             stopFireworks();
             closeModal(true);
-            closeFillBlankModal();
+            closeFillBlankModal(true);
             closeLeaderboardModal();
             document.getElementById('game-over-modal').classList.remove('show');
 
@@ -1300,6 +1306,9 @@
             timeElapsed = 0;
             isEndGameTriggered = false;
             phase1Completed = false;
+            phase1BaseScore = null;
+            isCheckingAnswers = false;
+            essaySessionToken++;
             clearInstantBlurMask();
 
             debugRevealVpi = false;
@@ -1364,7 +1373,7 @@
         }
 
         function loadOfflineDemoData() {
-            unitList = [{ name: '展示單元（離線）', wordCount: 5, totalChars: 16, maxScore: 1550 }];
+            unitList = [{ name: '展示單元（離線）', wordCount: 5, totalChars: 16, maxScore: 1150 }];
             studentWhitelist = [];
             adminWhitelist = [];
             globalLeaderboard = [];
@@ -1470,17 +1479,20 @@
                 const opt3 = findVal(['選項3', '選項三']);
                 let options = [opt1, opt2, opt3].filter(Boolean);
 
-                let correctIndex = 0;
-                if (typeof row.computedCorrectIndex === 'number' && row.computedCorrectIndex >= 0 && row.computedCorrectIndex < options.length) {
-                    correctIndex = row.computedCorrectIndex;
-                } else {
-                    const ansRaw = findVal(['答案', '正解']).toUpperCase();
-                    if (ansRaw === '1' || ansRaw === 'A') correctIndex = 0;
-                    else if (ansRaw === '2' || ansRaw === 'B') correctIndex = 1;
-                    else if (ansRaw === '3' || ansRaw === 'C') correctIndex = 2;
-                    else if (ansRaw) {
-                        const idx = options.findIndex(o => o === ansRaw);
-                        if (idx !== -1) correctIndex = idx;
+                let correctIndex = null;
+                const ansRaw = findVal(['答案', '正解']).replace(/\s+/g, '').toUpperCase();
+                if (ansRaw === '1' || ansRaw === 'A' || ansRaw === '選項1' || ansRaw === '選項一' || ansRaw === '一') correctIndex = 0;
+                else if (ansRaw === '2' || ansRaw === 'B' || ansRaw === '選項2' || ansRaw === '選項二' || ansRaw === '二') correctIndex = 1;
+                else if (ansRaw === '3' || ansRaw === 'C' || ansRaw === '選項3' || ansRaw === '選項三' || ansRaw === '三') correctIndex = 2;
+                else if (ansRaw) {
+                    const idx = options.findIndex(o => o.replace(/\s+/g, '').toUpperCase() === ansRaw);
+                    if (idx !== -1) correctIndex = idx;
+                }
+                if (correctIndex === null) {
+                    if (typeof row.computedCorrectIndex === 'number' && row.computedCorrectIndex >= 0 && row.computedCorrectIndex < options.length) {
+                        correctIndex = row.computedCorrectIndex;
+                    } else {
+                        correctIndex = 0;
                     }
                 }
 
@@ -1528,7 +1540,7 @@
             showLoader(`正在載入「${unitName}」`, '正在從雲端取得最新語詞與短文題庫...', true);
             stopTimer();
             closeModal(true);
-            closeFillBlankModal();
+            closeFillBlankModal(true);
             document.getElementById('game-over-modal').classList.remove('show');
 
             let fetchedWords = [];
@@ -1602,6 +1614,9 @@
             selectedTouchWord = null;
             isEndGameTriggered = false;
             phase1Completed = false;
+            phase1BaseScore = null;
+            isCheckingAnswers = false;
+            essaySessionToken++;
             clearPreviewLine();
 
             document.getElementById('essay-btn-container').classList.add('hidden');
@@ -1630,6 +1645,9 @@
             score = Number(saved.score) || 0;
             timeElapsed = Number(saved.timeElapsed) || 0;
             phase1Completed = Boolean(saved.phase1Completed);
+            phase1BaseScore = (saved.phase1BaseScore !== undefined && saved.phase1BaseScore !== null) ? Number(saved.phase1BaseScore) : null;
+            isCheckingAnswers = false;
+            essaySessionToken++;
             isEndGameTriggered = false;
             startCell = null;
             clearPreviewLine();
@@ -1640,17 +1658,25 @@
             updateScoreAndTargetUI();
             document.getElementById('time-display').innerText = formatTime(timeElapsed);
 
-            if (phase1Completed || foundWords.length >= currentLessonData.length) {
+            const allFound = currentLessonData.length > 0 && foundWords.length >= currentLessonData.length;
+            const allQuizzed = currentLessonData.length > 0 && currentLessonData.every(item => Boolean(quizStatus[item.word]));
+            if (phase1Completed || (allFound && allQuizzed)) {
                 phase1Completed = true;
+                if (phase1BaseScore === null) phase1BaseScore = score;
                 stopTimer();
                 setTimerLockedUI(true);
                 document.getElementById('essay-btn-container').classList.remove('hidden');
-                document.getElementById('refresh-essay-btn').classList.remove('hidden');
+                document.getElementById('refresh-essay-btn').classList.toggle('hidden', !isAdmin);
             } else {
+                phase1Completed = false;
                 setTimerLockedUI(false);
                 document.getElementById('essay-btn-container').classList.add('hidden');
                 document.getElementById('refresh-essay-btn').classList.add('hidden');
                 startTimer();
+                const pendingQuizWord = currentLessonData.find(item => foundWords.includes(item.word) && !quizStatus[item.word]);
+                if (pendingQuizWord) {
+                    setTimeout(() => openModal(pendingQuizWord.word, false), 300);
+                }
             }
             saveCurrentGameProgress();
         }
@@ -1670,6 +1696,7 @@
                 score: score,
                 timeElapsed: timeElapsed,
                 phase1Completed: phase1Completed,
+                phase1BaseScore: phase1BaseScore,
                 wordsFingerprint: getWordsFingerprint(currentLessonData),
                 lastActiveAt: Date.now()
             };
@@ -2011,6 +2038,11 @@
             const colors = cellColorMap[`${r},${c}`];
             if (!el || !colors || colors.length === 0) return;
 
+            el.classList.remove('hint-flash');
+            if (el._hintTimer) {
+                clearTimeout(el._hintTimer);
+                el._hintTimer = null;
+            }
             el.classList.add('found');
             if (colors.length === 1) {
                 el.style.background = colors[0].bg;
@@ -2089,8 +2121,13 @@
                             const firstEl = getCellElement(info.cells[0].r, info.cells[0].c);
                             if (firstEl) {
                                 firstEl.classList.remove('hint-flash');
+                                if (firstEl._hintTimer) clearTimeout(firstEl._hintTimer);
                                 void firstEl.offsetWidth;
                                 firstEl.classList.add('hint-flash');
+                                firstEl._hintTimer = setTimeout(() => {
+                                    firstEl.classList.remove('hint-flash');
+                                    firstEl._hintTimer = null;
+                                }, 1850);
                             }
                         }
                     }
@@ -2142,10 +2179,12 @@
             const sentences = currentModalWord.sentences || [];
             const idx = currentSentenceIdx % Math.max(1, sentences.length);
             const rawSent = sentences[idx] || '';
-            const highlighted = preventOrphanText(escapeHtml(rawSent)).replace(
-                new RegExp(escapeRegExp(escapeHtml(currentModalWord.word)), 'g'),
-                `<span class="font-black underline decoration-2" style="color: var(--text-main);">${escapeHtml(currentModalWord.word)}</span>`
+            const escapedWord = escapeHtml(currentModalWord.word);
+            let highlighted = escapeHtml(rawSent).replace(
+                new RegExp(`(${escapeRegExp(escapedWord)})([，。、！？；：」』）》〉”’…—.!?;:)]*)`, 'g'),
+                `<span class="no-orphan"><span class="font-black underline decoration-2" style="color: var(--text-main);">$1</span>$2</span>`
             );
+            highlighted = preventOrphanText(highlighted);
             const contentBox = document.getElementById('content-box');
             contentBox.innerHTML = `<div class="font-bold text-xs opacity-70 mb-1">例句參考 (${idx + 1} / ${sentences.length})</div><div class="justify-text">${highlighted}</div>`;
 
@@ -2256,10 +2295,11 @@
 
             if (allFound && allQuizzed) {
                 phase1Completed = true;
+                phase1BaseScore = score;
                 stopTimer();
                 setTimerLockedUI(true);
                 document.getElementById('essay-btn-container').classList.remove('hidden');
-                document.getElementById('refresh-essay-btn').classList.remove('hidden');
+                document.getElementById('refresh-essay-btn').classList.toggle('hidden', !isAdmin);
                 saveCurrentGameProgress();
                 showToast('<i class="fas fa-unlock-alt text-green-300"></i> 找字完成！計時已停止，請進入「閱讀測驗」挑戰！', 3800);
             }
@@ -2294,6 +2334,16 @@
         }
 
         function startFillInTheBlankTest() {
+            if (isCheckingAnswers) return;
+            if (phase1BaseScore === null) {
+                phase1BaseScore = score;
+            } else if (score !== phase1BaseScore) {
+                score = phase1BaseScore;
+                updateScoreAndTargetUI();
+            }
+            const checkBtn = document.getElementById('check-ans-btn');
+            if (checkBtn) checkBtn.disabled = false;
+
             const modal = document.getElementById('fill-blank-modal');
             modal.classList.add('show');
 
@@ -2330,12 +2380,28 @@
         }
 
         function finishGameImmediately() {
-            closeFillBlankModal();
+            closeFillBlankModal(true);
             showGameOverModal();
         }
 
-        function closeFillBlankModal() {
-            document.getElementById('fill-blank-modal').classList.remove('show');
+        function closeFillBlankModal(force = false) {
+            const modal = document.getElementById('fill-blank-modal');
+            if (!force && isCheckingAnswers) {
+                showToast('<i class="fas fa-hourglass-half text-yellow-300"></i> 正在批改答案，請稍候...');
+                return;
+            }
+            const wasOpen = modal.classList.contains('show');
+            modal.classList.remove('show');
+            essaySessionToken++;
+            isCheckingAnswers = false;
+            const checkBtn = document.getElementById('check-ans-btn');
+            if (checkBtn) checkBtn.disabled = false;
+
+            if (wasOpen && !force && !isEndGameTriggered && phase1BaseScore !== null && score > phase1BaseScore) {
+                score = phase1BaseScore;
+                updateScoreAndTargetUI();
+                showToast('<i class="fas fa-info-circle text-blue-300"></i> 已關閉閱讀測驗，再次開啟將從第 1 關重新作答');
+            }
             selectedTouchWord = null;
             cleanupTouchGhost();
         }
@@ -2365,6 +2431,10 @@
         function loadEssayRound(roundNum, customStoryText = null) {
             const storyRaw = customStoryText !== null ? customStoryText : currentEssayList[roundNum - 1];
             if (!storyRaw) return;
+            essaySessionToken++;
+            isCheckingAnswers = false;
+            const checkBtn = document.getElementById('check-ans-btn');
+            if (checkBtn) checkBtn.disabled = false;
 
             document.getElementById('essay-round-badge').innerText = `第 ${roundNum} / ${maxEssayRounds} 關`;
             document.getElementById('check-ans-btn').classList.add('hidden');
@@ -2493,6 +2563,7 @@
         }
 
         function adminSwitchStory(idxStr) {
+            if (isCheckingAnswers) return;
             const idx = parseInt(idxStr, 10);
             if (!isNaN(idx) && allUnitStories[idx]) {
                 loadEssayRound(currentEssayRound, allUnitStories[idx]);
@@ -2512,14 +2583,20 @@
                 el.dataset.bankId = `bank_${idx}_${w}`;
                 el.innerText = w;
 
-                // 電腦滑鼠拖放
+                // 電腦滑鼠拖放（不寫入 selectedTouchWord，避免拖放後誤觸發點擊複製）
                 el.addEventListener('dragstart', (e) => {
+                    if (isCheckingAnswers || el.classList.contains('used')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    document.querySelectorAll('.drag-word.selected-for-touch').forEach(x => x.classList.remove('selected-for-touch'));
+                    selectedTouchWord = null;
                     e.dataTransfer.setData('text/plain', el.dataset.bankId);
-                    selectedTouchWord = el;
                 });
 
                 // 點擊選詞模式
                 el.addEventListener('click', () => {
+                    if (isCheckingAnswers || el.classList.contains('used')) return;
                     if (selectedTouchWord === el) {
                         el.classList.remove('selected-for-touch');
                         selectedTouchWord = null;
@@ -2534,6 +2611,11 @@
                 el.addEventListener('touchstart', (e) => handleBankTouchStart(e, el), { passive: false });
                 el.addEventListener('touchmove', (e) => handleBankTouchMove(e), { passive: false });
                 el.addEventListener('touchend', (e) => handleBankTouchEnd(e), { passive: false });
+                el.addEventListener('touchcancel', () => {
+                    cleanupTouchGhost();
+                    touchDraggingEl = null;
+                    isTouchMoved = false;
+                });
 
                 bank.appendChild(el);
             });
@@ -2542,31 +2624,37 @@
         function bindDropzoneEvents(zone) {
             zone.addEventListener('dragover', (e) => {
                 e.preventDefault();
-                if (!zone.classList.contains('correct')) zone.classList.add('active-target');
+                if (!isCheckingAnswers && !zone.classList.contains('correct')) zone.classList.add('active-target');
             });
             zone.addEventListener('dragleave', () => zone.classList.remove('active-target'));
             zone.addEventListener('drop', (e) => {
                 e.preventDefault();
                 zone.classList.remove('active-target');
+                if (isCheckingAnswers || zone.classList.contains('correct')) return;
                 const bankId = e.dataTransfer.getData('text/plain');
                 const bankEl = document.querySelector(`.drag-word[data-bank-id="${CSS.escape(bankId)}"]`);
                 if (bankEl) placeWordIntoZone(bankEl, zone);
             });
 
             zone.addEventListener('click', () => {
-                if (zone.classList.contains('correct')) return;
+                if (isCheckingAnswers || zone.classList.contains('correct')) return;
                 if (selectedTouchWord) {
-                    placeWordIntoZone(selectedTouchWord, zone);
-                    selectedTouchWord.classList.remove('selected-for-touch');
-                    selectedTouchWord = null;
-                } else if (zone.classList.contains('filled')) {
+                    if (selectedTouchWord.classList.contains('used') || !document.body.contains(selectedTouchWord)) {
+                        selectedTouchWord.classList.remove('selected-for-touch');
+                        selectedTouchWord = null;
+                    } else {
+                        placeWordIntoZone(selectedTouchWord, zone);
+                        return;
+                    }
+                }
+                if (zone.classList.contains('filled')) {
                     returnWordFromZone(zone);
                 }
             });
         }
 
         function placeWordIntoZone(bankEl, zone) {
-            if (!bankEl || !zone || zone.classList.contains('correct')) return;
+            if (!bankEl || !zone || isCheckingAnswers || zone.classList.contains('correct') || bankEl.classList.contains('used')) return;
             if (zone.classList.contains('filled')) {
                 returnWordFromZone(zone);
             }
@@ -2576,11 +2664,13 @@
             zone.classList.add('filled');
             bankEl.classList.add('used');
             bankEl.classList.remove('selected-for-touch');
+            if (selectedTouchWord === bankEl) selectedTouchWord = null;
             updateCheckButtonVisibility();
         }
 
-        function returnWordFromZone(zone) {
+        function returnWordFromZone(zone, allowDuringCheck = false) {
             if (!zone || zone.classList.contains('correct')) return;
+            if (!allowDuringCheck && isCheckingAnswers) return;
             const bankId = zone.dataset.filledBankId;
             if (bankId) {
                 const bankEl = document.querySelector(`.drag-word[data-bank-id="${CSS.escape(bankId)}"]`);
@@ -2618,7 +2708,7 @@
         let isTouchMoved = false;
 
         function handleBankTouchStart(e, el) {
-            if (e.touches.length !== 1) return;
+            if (isCheckingAnswers || el.classList.contains('used') || e.touches.length !== 1) return;
             const t = e.touches[0];
             touchStartPos = { x: t.clientX, y: t.clientY };
             touchDraggingEl = el;
@@ -2626,7 +2716,7 @@
         }
 
         function handleBankTouchMove(e) {
-            if (!touchDraggingEl || e.touches.length !== 1) return;
+            if (isCheckingAnswers || !touchDraggingEl || e.touches.length !== 1) return;
             const t = e.touches[0];
             const dist = Math.hypot(t.clientX - touchStartPos.x, t.clientY - touchStartPos.y);
             if (!isTouchMoved && dist > 10) {
@@ -2680,79 +2770,91 @@
 
         // 動態巡航批改答案
         async function checkAllAnswers() {
+            if (isCheckingAnswers) return;
+            isCheckingAnswers = true;
+            const token = essaySessionToken;
             const checkBtn = document.getElementById('check-ans-btn');
             checkBtn.disabled = true;
 
-            const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
-            const wrongDetails = [];
+            try {
+                const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
+                const wrongDetails = [];
 
-            for (const zone of zones) {
-                if (zone.classList.contains('correct')) continue;
-                zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                zone.classList.add('checking');
-                await new Promise(r => setTimeout(r, 220));
-                zone.classList.remove('checking');
+                for (const zone of zones) {
+                    if (token !== essaySessionToken) return;
+                    if (zone.classList.contains('correct')) continue;
+                    zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    zone.classList.add('checking');
+                    await new Promise(r => setTimeout(r, 220));
+                    zone.classList.remove('checking');
+                    if (token !== essaySessionToken) return;
 
-                const userWord = zone.innerText.trim();
-                const ansWord = zone.dataset.answer;
+                    const userWord = zone.innerText.trim();
+                    const ansWord = zone.dataset.answer;
 
-                if (userWord === ansWord) {
-                    zone.classList.remove('filled', 'wrong');
-                    zone.classList.add('correct');
-                    if (!zone.dataset.failed) {
-                        score += 20;
-                        updateScoreAndTargetUI();
-                        const coin = document.createElement('span');
-                        coin.className = 'coin-popup';
-                        coin.innerText = '+20';
-                        zone.appendChild(coin);
-                        setTimeout(() => coin.remove(), 850);
+                    if (userWord === ansWord) {
+                        zone.classList.remove('filled', 'wrong');
+                        zone.classList.add('correct');
+                        if (!zone.dataset.failed) {
+                            score += 20;
+                            updateScoreAndTargetUI();
+                            const coin = document.createElement('span');
+                            coin.className = 'coin-popup';
+                            coin.innerText = '+20';
+                            zone.appendChild(coin);
+                            setTimeout(() => coin.remove(), 850);
+                        }
+                    } else {
+                        zone.dataset.failed = '1';
+                        zone.classList.remove('filled');
+                        zone.classList.add('wrong');
+                        wrongDetails.push({ num: zone.dataset.num, filledWord: userWord, zone });
                     }
-                } else {
-                    zone.dataset.failed = '1';
-                    zone.classList.remove('filled');
-                    zone.classList.add('wrong');
-                    wrongDetails.push({ num: zone.dataset.num, filledWord: userWord, zone });
                 }
-            }
 
-            if (wrongDetails.length > 0) {
-                const hintsBox = document.getElementById('learning-hints-container');
-                hintsBox.classList.remove('hidden');
-                const hintItems = wrongDetails.map(d => {
-                    const obj = currentLessonData.find(item => item.word === d.filledWord);
-                    const meaning = obj ? obj.meaning : '請對照前後文重新判斷最適合的語詞。';
-                    return `<li class="justify-text mb-1.5">第 <strong>(${d.num})</strong> 格剛剛填了【<strong>${escapeHtml(d.filledWord)}</strong>】：${preventOrphanText(escapeHtml(meaning))}</li>`;
-                }).join('');
+                if (token !== essaySessionToken) return;
 
-                hintsBox.innerHTML = `
-                    <div class="bg-red-50 border-2 border-red-200 rounded-xl p-3 text-xs text-red-700 leading-relaxed">
-                        <div class="font-black mb-1.5 flex items-center gap-1.5"><i class="fas fa-lightbulb text-red-500"></i> 學習提示（請重新思考以下題號）：</div>
-                        <ul class="list-disc pl-4 m-0">${hintItems}</ul>
-                    </div>
-                `;
+                if (wrongDetails.length > 0) {
+                    const hintsBox = document.getElementById('learning-hints-container');
+                    hintsBox.classList.remove('hidden');
+                    const hintItems = wrongDetails.map(d => {
+                        const obj = currentLessonData.find(item => item.word === d.filledWord);
+                        const meaning = obj ? obj.meaning : '請對照前後文重新判斷最適合的語詞。';
+                        return `<li class="justify-text mb-1.5">第 <strong>(${d.num})</strong> 格剛剛填了【<strong>${escapeHtml(d.filledWord)}</strong>】：${preventOrphanText(escapeHtml(meaning))}</li>`;
+                    }).join('');
 
-                setTimeout(() => {
-                    wrongDetails.forEach(d => returnWordFromZone(d.zone));
+                    hintsBox.innerHTML = `
+                        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-3 text-xs text-red-700 leading-relaxed">
+                            <div class="font-black mb-1.5 flex items-center gap-1.5"><i class="fas fa-lightbulb text-red-500"></i> 學習提示（請重新思考以下題號）：</div>
+                            <ul class="list-disc pl-4 m-0">${hintItems}</ul>
+                        </div>
+                    `;
+
+                    await new Promise(r => setTimeout(r, 750));
+                    if (token !== essaySessionToken) return;
+                    wrongDetails.forEach(d => returnWordFromZone(d.zone, true));
+                } else {
+                    const hintsBox = document.getElementById('learning-hints-container');
+                    hintsBox.classList.add('hidden');
+                    hintsBox.innerHTML = '';
+                    showToast('<i class="fas fa-check-double text-green-300"></i> 太棒了！本篇短文全部答對！');
+                }
+            } finally {
+                if (token === essaySessionToken) {
+                    isCheckingAnswers = false;
                     checkBtn.disabled = false;
                     updateCheckButtonVisibility();
-                }, 750);
-            } else {
-                const hintsBox = document.getElementById('learning-hints-container');
-                hintsBox.classList.add('hidden');
-                hintsBox.innerHTML = '';
-                checkBtn.disabled = false;
-                updateCheckButtonVisibility();
-                showToast('<i class="fas fa-check-double text-green-300"></i> 太棒了！本篇短文全部答對！');
+                }
             }
         }
 
         function nextEssayRound() {
+            if (isCheckingAnswers) return;
             if (currentEssayRound < maxEssayRounds) {
                 currentEssayRound++;
                 loadEssayRound(currentEssayRound);
             } else {
-                closeFillBlankModal();
+                closeFillBlankModal(true);
                 showGameOverModal();
             }
         }
@@ -2832,6 +2934,7 @@
                 device: navigator.userAgent.slice(0, 120)
             };
 
+            pendingScoreUploads++;
             scoreUploadQueue = scoreUploadQueue.then(async () => {
                 try {
                     const res = await fetchWithRetry(GAS_API_URL, {
@@ -2846,6 +2949,11 @@
                     }
                 } catch (err) {
                     uploadEl.innerHTML = '<span class="text-red-500"><i class="fas fa-exclamation-triangle"></i> 雲端上傳逾時，請通知老師檢查網路</span>';
+                } finally {
+                    pendingScoreUploads = Math.max(0, pendingScoreUploads - 1);
+                    if (pendingScoreUploads === 0 && document.getElementById('leaderboard-modal').classList.contains('show')) {
+                        syncLeaderboard(true);
+                    }
                 }
             });
         }
@@ -2927,7 +3035,14 @@
         }
 
         async function syncLeaderboard(force = false) {
-            if (isSyncingLb || currentLessonName === '展示單元（離線）') return;
+            const isOfflineMode = currentLessonName === '展示單元（離線）' || (unitList.length === 1 && unitList[0].name === '展示單元（離線）');
+            if (isSyncingLb || isOfflineMode) return;
+            if (pendingScoreUploads > 0) {
+                if (!force) return;
+                try {
+                    await scoreUploadQueue;
+                } catch (e) {}
+            }
             isSyncingLb = true;
             try {
                 const url = `${GAS_API_URL}?action=getLeaderboard${force ? '&refresh=1' : ''}`;
