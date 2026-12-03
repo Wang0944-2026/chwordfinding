@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.2</title>
+    <title>國語找字遊戲 v11.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -142,18 +142,18 @@
         .cell:hover:not(.found):not(.selected) { background-color: var(--cell-hover); transform: translateY(-2px); }
         .cell.selected { background-color: var(--cell-selected-bg); border-color: var(--cell-selected-border); color: var(--cell-selected-text); transform: scale(1.1) !important; box-shadow: 0 4px 0 var(--cell-selected-border) !important; filter: brightness(0.95); z-index: 10; }
         .cell.path-preview { transform: scale(1.08) translateY(-2px); background-color: var(--cell-hover); border-color: var(--cell-selected-border); z-index: 8; box-shadow: 0 4px 0 var(--panel-border); }
-        .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; }
+        .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
         .preview-line { position: absolute; background-color: var(--cell-selected-bg); opacity: 0.5; z-index: 1; border-radius: 20px; pointer-events: none; transform-origin: left center; }
 
-        .word-list { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-start; width: 100%; }
-        .word-tag { background: var(--panel-bg); padding: 10px 18px; border-radius: 20px; font-size: 1rem; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: default; display: flex; align-items: center; gap: 8px; font-weight: bold; position: relative; }
-        .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 4px 0 var(--cell-found-border); opacity: 1; cursor: pointer; }
+        .word-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; width: 100%; }
+        .word-tag { background: var(--panel-bg); padding: 6px 13px; border-radius: 16px; font-size: 0.94rem; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: default; display: flex; align-items: center; gap: 6px; font-weight: bold; position: relative; }
+        .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 3px 0 var(--cell-found-border); opacity: 1; cursor: pointer; }
         .word-tag.found:active { transform: translateY(4px); box-shadow: none; }
-        .crown-icon { position: absolute; top: -12px; right: -10px; color: #F4D03F; font-size: 1.3rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
+        .crown-icon { position: absolute; top: -10px; right: -8px; color: #F4D03F; font-size: 1.15rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
         .plus-50 { display: inline-block; color: #2E7D32; font-weight: 900; margin-left: 8px; animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
         .list-panel-box { display: flex; flex-direction: column; overflow: hidden; }
-        .word-list-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; padding: 16px 16px 10px 4px; align-content: flex-start; }
+        .word-list-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; padding: 10px 10px 8px 4px; align-content: flex-start; }
         .word-list-scroll::-webkit-scrollbar { width: 6px; }
         .word-list-scroll::-webkit-scrollbar-track { background: var(--bg-base); border-radius: 10px; }
         .word-list-scroll::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
@@ -249,8 +249,8 @@
         .article-box::-webkit-scrollbar-track { background: transparent; }
         .article-box::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
 
-        .article-box { background: white; padding: 26px 30px; border-radius: 20px; font-size: 1.22rem; line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: padding-bottom 0.25s ease; flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
-        .article-box.drawer-open { padding-bottom: 260px; }
+        .article-box { background: white; padding: 26px 30px; border-radius: 20px; font-size: 1.22rem; line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: background-color 0.24s ease; flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
+        .article-box.drawer-open { background-color: #F4F2EE; }
 
         /* 短文首行標題（如《冰星求生》）置中顯示 */
         .article-title {
@@ -273,23 +273,28 @@
             margin: 0 0 0.35em 0;
             border-radius: 14px;
             padding: 6px 10px;
-            transition: filter 0.22s ease, opacity 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+            border: 2px solid transparent;
+            transition: filter 0.24s ease, opacity 0.24s ease, transform 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, padding 0.24s ease;
         }
         .article-para:last-child {
             margin-bottom: 0;
         }
 
-        /* 選詞抽屜開啟時：背景文章與非當前段落霧化，僅保留正在填答的段落清晰 */
+        /* 選詞抽屜開啟時：背景文章與非當前段落霧化，僅保留正在填答的段落清晰並置中聚焦 */
         #article-container.drawer-open .article-title,
         #article-container.drawer-open .article-para:not(.focus-para) {
-            filter: blur(5px);
-            opacity: 0.28;
+            filter: blur(6px);
+            opacity: 0.22;
+            transform: scale(0.985);
         }
         #article-container.drawer-open .article-para.focus-para {
             filter: none;
             opacity: 1;
+            transform: scale(1);
             background-color: #FFFFFF;
-            box-shadow: 0 6px 20px rgba(105, 101, 97, 0.1);
+            border-color: rgba(168, 184, 194, 0.55);
+            box-shadow: 0 12px 32px rgba(74, 85, 84, 0.16), 0 2px 8px rgba(74, 85, 84, 0.08);
+            padding: 14px 18px;
             position: relative;
             z-index: 5;
         }
@@ -389,6 +394,28 @@
         .drag-word:hover { background: #EDF1F4; transform: translateY(-1px); }
         .drag-word:active { transform: translateY(3px); box-shadow: none; }
         .drag-word.selected-option { background: var(--btn-blue); color: #FFFFFF; box-shadow: 0 3px 0 var(--btn-blue-hover); }
+        .drag-word.used-elsewhere {
+            background: #F3F4F6;
+            border-color: #D1D5DB;
+            color: #9CA3AF;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        .drag-word.used-elsewhere:hover {
+            background: #F3F4F6;
+            transform: none;
+        }
+        .drag-word .used-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            background: #E5E7EB;
+            color: #6B7280;
+            padding: 1px 6px;
+            border-radius: 999px;
+            margin-left: 5px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
 
         #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 10050; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 92vw; }
         .toast-item { background: rgba(45, 43, 40, 0.92); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 0.92rem; font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.18); display: inline-flex; align-items: center; gap: 8px; animation: fadeIn 0.25s ease; }
@@ -409,7 +436,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.2 (v11.2)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.3 (v11.3)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -517,6 +544,9 @@
                         </span>
                     </div>
                     <div id="word-list-container" class="word-list word-list-scroll"></div>
+                    <div id="word-list-scroll-hint" class="hidden text-center text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-full py-1 px-3 mt-1.5 shrink-0">
+                        <i class="fas fa-chevron-down mr-1"></i>下方還有語詞，可往下捲動
+                    </div>
                 </div>
                 <div id="essay-btn-container" class="hidden mt-3 pt-3 border-t-2 shrink-0" style="border-color: var(--bg-base);">
                     <button type="button" onclick="startFillInTheBlankTest()" class="btn w-full text-lg py-3" style="background: var(--btn-purple); box-shadow: 0 4px 0 var(--btn-purple-hover);">
@@ -626,8 +656,8 @@
             <button type="button" onclick="closeLogoutConfirmModal()" class="close-btn"><i class="fas fa-times"></i></button>
             <i class="fas fa-exclamation-triangle text-5xl mb-3 mt-1 text-red-400"></i>
             <h2 class="text-xl font-black mb-2 text-gray-700">確定要登出嗎？</h2>
-            <p class="text-sm font-bold text-gray-500 mb-6 justify-text leading-relaxed">
-                登出將會清除目前尚未完成的暫存進度與計時紀錄，<span class="no-orphan">確定要登出嗎？</span>
+            <p class="text-sm font-bold text-gray-500 mb-6 text-center leading-relaxed">
+                登出將會清除目前尚未完成的暫存進度與計時紀錄，<br>確定要登出嗎？
             </p>
             <div class="flex gap-3 w-full">
                 <button type="button" onclick="closeLogoutConfirmModal()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: var(--grid-border); box-shadow: 0 4px 0 #9B9895;">
@@ -635,6 +665,27 @@
                 </button>
                 <button type="button" onclick="performLogout()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: #E74C3C; box-shadow: 0 4px 0 #C0392B;">
                     <i class="fas fa-sign-out-alt"></i> 確定登出
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 短文測驗中途關閉確認 Modal -->
+    <div id="close-essay-confirm-modal" class="modal-overlay" style="z-index: 210;">
+        <div class="modal-content" style="width: min(calc(100vw - 40px), 410px); padding: 32px 24px 24px 24px;">
+            <div class="modal-header-bar" style="background: var(--btn-orange);"></div>
+            <button type="button" onclick="closeEssayConfirmModal()" class="close-btn"><i class="fas fa-times"></i></button>
+            <i class="fas fa-exclamation-circle text-5xl mb-3 mt-1 text-amber-400"></i>
+            <h2 class="text-xl font-black mb-2 text-gray-700">確定要離開閱讀測驗嗎？</h2>
+            <p class="text-sm font-bold text-gray-500 mb-6 text-center leading-relaxed">
+                目前尚未完成全部閱讀關卡，離開後會清空本階段的作答進度與得分，<br>下次開啟需從第 1 關重新開始。
+            </p>
+            <div class="flex gap-3 w-full">
+                <button type="button" onclick="closeEssayConfirmModal()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: var(--btn-blue); box-shadow: 0 4px 0 var(--btn-blue-hover);">
+                    繼續作答
+                </button>
+                <button type="button" onclick="confirmCloseFillBlankModal()" class="btn flex-1 !m-0 py-2.5 text-base" style="background: #E74C3C; box-shadow: 0 4px 0 #C0392B;">
+                    <i class="fas fa-sign-out-alt"></i> 確定離開
                 </button>
             </div>
         </div>
@@ -749,17 +800,19 @@
         const LS_KEY_RECORDS = "chword_records_v105";
         const IDLE_TTL_MS = 4 * 60 * 60 * 1000; // 閒置有效保留時間：4 小時
 
-        const EARTH_PALETTE = [
-            { bg: '#D4A373', border: '#BC8A59' },
-            { bg: '#A3B18A', border: '#87986A' },
-            { bg: '#B08968', border: '#936639' },
-            { bg: '#84A59D', border: '#66877F' },
-            { bg: '#C9ADA7', border: '#9A8C98' },
-            { bg: '#D8A48F', border: '#BB8588' },
-            { bg: '#8D99AE', border: '#6C757D' },
-            { bg: '#CBA382', border: '#A67C5B' },
-            { bg: '#9DB4AB', border: '#7B948A' },
-            { bg: '#BC9EC1', border: '#9A7AA0' }
+        const WORD_PALETTE = [
+            { id: 'red',    bg: '#DC2626', border: '#991B1B', hue: 0,   rgb: [220, 38, 38] },
+            { id: 'blue',   bg: '#2563EB', border: '#1D4ED8', hue: 221, rgb: [37, 99, 235] },
+            { id: 'green',  bg: '#16A34A', border: '#15803D', hue: 142, rgb: [22, 163, 74] },
+            { id: 'orange', bg: '#EA580C', border: '#C2410C', hue: 21,  rgb: [234, 88, 12] },
+            { id: 'purple', bg: '#7C3AED', border: '#5B21B6', hue: 263, rgb: [124, 58, 237] },
+            { id: 'teal',   bg: '#0D9488', border: '#0F766E', hue: 175, rgb: [13, 148, 136] },
+            { id: 'pink',   bg: '#DB2777', border: '#9D174D', hue: 330, rgb: [219, 39, 119] },
+            { id: 'amber',  bg: '#CA8A04', border: '#A16207', hue: 45,  rgb: [202, 138, 4] },
+            { id: 'indigo', bg: '#4338CA', border: '#312E81', hue: 245, rgb: [67, 56, 202] },
+            { id: 'lime',   bg: '#65A30D', border: '#4D7C0F', hue: 84,  rgb: [101, 163, 13] },
+            { id: 'cyan',   bg: '#0284C7', border: '#0369A1', hue: 200, rgb: [2, 132, 199] },
+            { id: 'brown',  bg: '#92400E', border: '#78350F', hue: 28,  rgb: [146, 64, 14] }
         ];
 
         const FILLER_CHARS = "天地玄黃宇宙洪荒日月盈昃辰宿列張寒來暑往秋收冬藏雲騰致雨露結為霜金生麗水玉出崑岡劍號巨闕珠稱夜光果珍李柰菜重芥薑海鹹河淡鱗潛羽翔龍師火帝鳥官人皇始制文字乃服衣裳推位讓國有虞陶唐弔民伐罪周發殷湯坐朝問道垂拱平章愛育黎首臣伏戎羌遐邇一體率賓歸王鳴鳳在竹白駒食場化被草木賴及萬方蓋此身髮四大五常恭惟鞠養豈敢毀傷女慕貞潔男效才良知過必改得能莫忘罔談彼短靡恃己長信使可覆器欲難量墨悲絲染詩讚羔羊景行維賢克念作聖德建名立形端表正空谷傳聲虛堂習聽禍因惡積福緣善慶尺璧非寶寸陰是競資父事君曰嚴與敬孝當竭力忠則盡命臨深履薄夙興溫清";
@@ -788,6 +841,7 @@
         let quizStatus = {};
         let wordColorMap = {};
         let cellColorMap = {};
+        let recentWordColors = [];
         let activeBlankZone = null;
         let isEndGameTriggered = false;
         let phase1Completed = false;
@@ -839,17 +893,35 @@
         // =========================================
         // 工具函式：Toast 提示、格式化時間、防孤字排版
         // =========================================
-        function showToast(htmlMsg, duration = 2600) {
+        let activeToastTimer = null;
+        let activeToastRemoveTimer = null;
+
+        function showToast(htmlMsg, duration = 2400) {
             const container = document.getElementById('toast-container');
             if (!container) return;
+            if (activeToastTimer) {
+                clearTimeout(activeToastTimer);
+                activeToastTimer = null;
+            }
+            if (activeToastRemoveTimer) {
+                clearTimeout(activeToastRemoveTimer);
+                activeToastRemoveTimer = null;
+            }
+            container.innerHTML = '';
+
             const item = document.createElement('div');
             item.className = 'toast-item';
             item.innerHTML = htmlMsg;
             container.appendChild(item);
-            setTimeout(() => {
+
+            activeToastTimer = setTimeout(() => {
                 item.style.opacity = '0';
-                item.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => item.remove(), 320);
+                item.style.transition = 'opacity 0.25s ease';
+                activeToastRemoveTimer = setTimeout(() => {
+                    if (item.parentNode === container) item.remove();
+                    activeToastRemoveTimer = null;
+                }, 280);
+                activeToastTimer = null;
             }, duration);
         }
 
@@ -1610,6 +1682,7 @@
             quizStatus = {};
             wordColorMap = {};
             cellColorMap = {};
+            recentWordColors = [];
             score = 0;
             timeElapsed = 0;
             startCell = null;
@@ -1644,6 +1717,9 @@
             quizStatus = saved.quizStatus ? { ...saved.quizStatus } : {};
             wordColorMap = saved.wordColorMap ? { ...saved.wordColorMap } : {};
             cellColorMap = saved.cellColorMap ? JSON.parse(JSON.stringify(saved.cellColorMap)) : {};
+            recentWordColors = Array.isArray(saved.recentWordColors)
+                ? saved.recentWordColors.slice(-2)
+                : foundWords.slice(-2).map(w => wordColorMap[w]).filter(Boolean);
             score = Number(saved.score) || 0;
             timeElapsed = Number(saved.timeElapsed) || 0;
             phase1Completed = Boolean(saved.phase1Completed);
@@ -1695,6 +1771,7 @@
                 quizStatus: { ...quizStatus },
                 wordColorMap: { ...wordColorMap },
                 cellColorMap: JSON.parse(JSON.stringify(cellColorMap)),
+                recentWordColors: recentWordColors.slice(-2),
                 score: score,
                 timeElapsed: timeElapsed,
                 phase1Completed: phase1Completed,
@@ -2018,21 +2095,116 @@
             }
         }
 
+        function parseHexColorMeta(col) {
+            if (!col) return null;
+            if (Array.isArray(col.rgb) && typeof col.hue === 'number') {
+                return col;
+            }
+            const hex = String(col.bg || '').replace('#', '').trim();
+            if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+            const rn = r / 255, gn = g / 255, bn = b / 255;
+            const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+            let h = 0;
+            if (max !== min) {
+                const d = max - min;
+                if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+                else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+                else h = ((rn - gn) / d + 4) * 60;
+            }
+            return { ...col, rgb: [r, g, b], hue: Math.round(h) };
+        }
+
+        function getHueDiff(h1, h2) {
+            const d = Math.abs(h1 - h2) % 360;
+            return d > 180 ? 360 - d : d;
+        }
+
+        function getPerceptualRgbDist(rgb1, rgb2) {
+            const rMean = (rgb1[0] + rgb2[0]) / 2;
+            const dr = rgb1[0] - rgb2[0];
+            const dg = rgb1[1] - rgb2[1];
+            const db = rgb1[2] - rgb2[2];
+            return Math.sqrt((2 + rMean / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rMean) / 256) * db * db);
+        }
+
+        function areColorsSimilar(c1, c2) {
+            if (!c1 || !c2) return false;
+            if (c1.bg === c2.bg) return true;
+            const m1 = parseHexColorMeta(c1);
+            const m2 = parseHexColorMeta(c2);
+            if (!m1 || !m2) return false;
+            return getHueDiff(m1.hue, m2.hue) < 48 || getPerceptualRgbDist(m1.rgb, m2.rgb) < 165;
+        }
+
+        function getColorContrastDistance(c1, c2) {
+            if (!c1 || !c2) return 600;
+            if (c1.bg === c2.bg) return 0;
+            const m1 = parseHexColorMeta(c1);
+            const m2 = parseHexColorMeta(c2);
+            if (!m1 || !m2) return 300;
+            return getPerceptualRgbDist(m1.rgb, m2.rgb) + getHueDiff(m1.hue, m2.hue) * 1.6;
+        }
+
         function pickNonCollidingColor(cells) {
-            const usedNeighborBgs = new Set();
+            const neighborMap = new Map();
             cells.forEach(({ r, c }) => {
                 for (let dr = -1; dr <= 1; dr++) {
                     for (let dc = -1; dc <= 1; dc++) {
                         const key = `${r + dr},${c + dc}`;
                         if (cellColorMap[key]) {
-                            cellColorMap[key].forEach(col => usedNeighborBgs.add(col.bg));
+                            cellColorMap[key].forEach(col => {
+                                if (col && col.bg && !neighborMap.has(col.bg)) {
+                                    neighborMap.set(col.bg, col);
+                                }
+                            });
                         }
                     }
                 }
             });
-            const available = EARTH_PALETTE.filter(p => !usedNeighborBgs.has(p.bg));
-            const pool = available.length > 0 ? available : EARTH_PALETTE;
-            return pool[Math.floor(Math.random() * pool.length)];
+            const neighborColors = Array.from(neighborMap.values());
+            const lastColor = recentWordColors.length > 0 ? recentWordColors[recentWordColors.length - 1] : null;
+            const prevColor = recentWordColors.length > 1 ? recentWordColors[recentWordColors.length - 2] : null;
+
+            const tier1 = WORD_PALETTE.filter(p =>
+                neighborColors.every(n => !areColorsSimilar(p, n)) &&
+                (!lastColor || !areColorsSimilar(p, lastColor)) &&
+                (!prevColor || !areColorsSimilar(p, prevColor))
+            );
+            const tier2 = WORD_PALETTE.filter(p =>
+                neighborColors.every(n => !areColorsSimilar(p, n)) &&
+                (!lastColor || !areColorsSimilar(p, lastColor))
+            );
+            const tier3 = WORD_PALETTE.filter(p =>
+                neighborColors.every(n => n.bg !== p.bg) &&
+                (!lastColor || p.bg !== lastColor.bg)
+            );
+            const pool = tier1.length > 0 ? tier1 : (tier2.length > 0 ? tier2 : (tier3.length > 0 ? tier3 : WORD_PALETTE));
+
+            const usageCounts = {};
+            Object.values(wordColorMap).forEach(col => {
+                if (col && col.bg) usageCounts[col.bg] = (usageCounts[col.bg] || 0) + 1;
+            });
+
+            const scored = pool.map(p => {
+                const minNeighborDist = neighborColors.length > 0
+                    ? Math.min(...neighborColors.map(n => getColorContrastDistance(p, n)))
+                    : 600;
+                const lastDist = lastColor ? getColorContrastDistance(p, lastColor) : 600;
+                const prevDist = prevColor ? getColorContrastDistance(p, prevColor) : 600;
+                const usage = usageCounts[p.bg] || 0;
+                const rankScore = (Math.min(minNeighborDist, lastDist) * 2.0)
+                    + (minNeighborDist * 0.6)
+                    + (Math.min(lastDist, prevDist) * 0.4)
+                    - (usage * 35);
+                return { palette: p, rankScore };
+            }).sort((a, b) => b.rankScore - a.rankScore);
+
+            const bestScore = scored[0].rankScore;
+            const topCandidates = scored.filter(s => s.rankScore >= bestScore * 0.9).slice(0, 3);
+            return topCandidates[Math.floor(Math.random() * topCandidates.length)].palette;
         }
 
         function paintCellWithColors(r, c) {
@@ -2064,6 +2236,8 @@
             foundWords.push(wordObj.word);
             const palette = pickNonCollidingColor(cells);
             wordColorMap[wordObj.word] = palette;
+            recentWordColors.push(palette);
+            if (recentWordColors.length > 2) recentWordColors.shift();
 
             cells.forEach(({ r, c }) => {
                 const key = `${r},${c}`;
@@ -2084,12 +2258,30 @@
             }
         }
 
+        function updateWordListScrollHint() {
+            const listEl = document.getElementById('word-list-container');
+            const hintEl = document.getElementById('word-list-scroll-hint');
+            if (!listEl || !hintEl) return;
+            const remainingBottom = listEl.scrollHeight - listEl.scrollTop - listEl.clientHeight;
+            hintEl.classList.toggle('hidden', remainingBottom <= 8);
+        }
+
         function renderWordList() {
             const container = document.getElementById('word-list-container');
+            if (!container) return;
+            if (!container.dataset.scrollHintBound) {
+                container.dataset.scrollHintBound = '1';
+                container.addEventListener('scroll', updateWordListScrollHint);
+            }
             container.innerHTML = '';
 
-            // 依字數由少到多排列
-            const sorted = [...currentLessonData].sort((a, b) => a.word.length - b.word.length);
+            // 尚未找到的語詞優先置於上方，再依字數由少到多排列，避免最後幾個語詞被忽略
+            const sorted = [...currentLessonData].sort((a, b) => {
+                const aFound = foundWords.includes(a.word) ? 1 : 0;
+                const bFound = foundWords.includes(b.word) ? 1 : 0;
+                if (aFound !== bFound) return aFound - bFound;
+                return a.word.length - b.word.length;
+            });
             sorted.forEach(item => {
                 const tag = document.createElement('div');
                 const isFound = foundWords.includes(item.word);
@@ -2098,7 +2290,7 @@
                 if (isFound && wordColorMap[item.word]) {
                     tag.style.backgroundColor = wordColorMap[item.word].bg;
                     tag.style.borderColor = wordColorMap[item.word].border;
-                    tag.style.boxShadow = `0 4px 0 ${wordColorMap[item.word].border}`;
+                    tag.style.boxShadow = `0 3px 0 ${wordColorMap[item.word].border}`;
                 }
 
                 let inner = `<span>${escapeHtml(item.word)}</span>`;
@@ -2115,6 +2307,7 @@
 
             document.getElementById('found-count').innerText = foundWords.length;
             document.getElementById('total-count').innerText = currentLessonData.length;
+            requestAnimationFrame(updateWordListScrollHint);
         }
 
         // =========================================
@@ -2360,13 +2553,50 @@
             showGameOverModal();
         }
 
+        function closeEssayConfirmModal() {
+            const confirmModal = document.getElementById('close-essay-confirm-modal');
+            if (confirmModal) confirmModal.classList.remove('show');
+        }
+
+        function confirmCloseFillBlankModal() {
+            closeEssayConfirmModal();
+            const modal = document.getElementById('fill-blank-modal');
+            const wasOpen = modal.classList.contains('show');
+            closeWordDrawer();
+            modal.classList.remove('show');
+            essaySessionToken++;
+            isCheckingAnswers = false;
+            const checkBtn = document.getElementById('check-ans-btn');
+            if (checkBtn) checkBtn.disabled = false;
+
+            if (wasOpen && !isEndGameTriggered && phase1BaseScore !== null && score > phase1BaseScore) {
+                score = phase1BaseScore;
+                updateScoreAndTargetUI();
+            }
+            if (wasOpen && !isEndGameTriggered) {
+                showToast('<i class="fas fa-info-circle text-blue-300"></i> 已離開閱讀測驗，再次開啟將從第 1 關重新作答');
+            }
+        }
+
         function closeFillBlankModal(force = false) {
+            if (force) closeEssayConfirmModal();
             const modal = document.getElementById('fill-blank-modal');
             if (!force && isCheckingAnswers) {
                 showToast('<i class="fas fa-hourglass-half text-yellow-300"></i> 正在批改答案，請稍候...');
                 return;
             }
             const wasOpen = modal.classList.contains('show');
+            if (!force && wasOpen && !isEndGameTriggered) {
+                const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
+                const filledCount = zones.filter(z => z.classList.contains('filled') || z.classList.contains('correct')).length;
+                const hasPhase2Progress = filledCount > 0 || currentEssayRound > 1 || (phase1BaseScore !== null && score > phase1BaseScore);
+                if (hasPhase2Progress) {
+                    const confirmModal = document.getElementById('close-essay-confirm-modal');
+                    if (confirmModal) confirmModal.classList.add('show');
+                    return;
+                }
+            }
+
             closeWordDrawer();
             modal.classList.remove('show');
             essaySessionToken++;
@@ -2387,6 +2617,12 @@
             essaySessionToken++;
             isCheckingAnswers = false;
             closeWordDrawer();
+            const articleBoxEl = document.getElementById('article-container');
+            if (articleBoxEl) {
+                articleBoxEl.style.paddingTop = '';
+                articleBoxEl.style.paddingBottom = '';
+                articleBoxEl.scrollTop = 0;
+            }
             const fbModalContent = document.querySelector('#fill-blank-modal .modal-content');
             if (fbModalContent) fbModalContent.scrollTop = 0;
             const checkBtn = document.getElementById('check-ans-btn');
@@ -2569,6 +2805,20 @@
             }
         }
 
+        function getWordsUsedInOtherBlanks(excludeZone) {
+            const usedMap = {};
+            document.querySelectorAll('#article-container .dropzone').forEach(z => {
+                if (z === excludeZone) return;
+                if (z.classList.contains('filled') || z.classList.contains('correct')) {
+                    const txt = z.innerText.trim();
+                    if (txt && !usedMap[txt]) {
+                        usedMap[txt] = z.dataset.circled || `(${z.dataset.num || ''})`;
+                    }
+                }
+            });
+            return usedMap;
+        }
+
         function renderWordBankForZone(zone) {
             const bank = document.getElementById('word-bank-container');
             if (!bank || !zone) return;
@@ -2580,20 +2830,32 @@
             }
 
             const currentFilled = zone.classList.contains('filled') ? zone.innerText.trim() : '';
+            const usedElsewhereMap = getWordsUsedInOtherBlanks(zone);
 
             zone._drawerOptions.forEach(w => {
                 const el = document.createElement('button');
                 el.type = 'button';
-                el.className = 'drag-word' + (currentFilled === w ? ' selected-option' : '');
-                el.dataset.word = w;
-                el.innerText = w;
-
-                el.addEventListener('click', () => {
-                    if (isCheckingAnswers || !activeBlankZone) return;
-                    const targetZone = activeBlankZone;
-                    placeWordIntoZone(w, targetZone);
-                    closeWordDrawer();
-                });
+                const usedIn = (currentFilled !== w) ? usedElsewhereMap[w] : '';
+                if (usedIn) {
+                    el.className = 'drag-word used-elsewhere';
+                    el.dataset.word = w;
+                    el.dataset.usedIn = usedIn;
+                    el.innerHTML = `<span>${escapeHtml(w)}</span><span class="used-badge">已填於${escapeHtml(usedIn)}</span>`;
+                    el.addEventListener('click', () => {
+                        showToast(`<i class="fas fa-ban text-orange-300"></i> 「${escapeHtml(w)}」已填在第 ${escapeHtml(usedIn)} 格，同篇文章不可重複填入喔！`);
+                    });
+                } else {
+                    el.className = 'drag-word' + (currentFilled === w ? ' selected-option' : '');
+                    el.dataset.word = w;
+                    el.innerText = w;
+                    el.addEventListener('click', () => {
+                        if (isCheckingAnswers || !activeBlankZone) return;
+                        const targetZone = activeBlankZone;
+                        if (placeWordIntoZone(w, targetZone)) {
+                            closeWordDrawer();
+                        }
+                    });
+                }
 
                 bank.appendChild(el);
             });
@@ -2639,12 +2901,56 @@
                 drawer.setAttribute('aria-hidden', 'false');
             }
 
-            // 僅在 #article-container 內部捲動，絕不連帶捲動外層 .modal-content
-            setTimeout(() => {
-                if (activeBlankZone === zone) {
-                    scrollZoneInsideArticle(zone, 'upper');
-                }
-            }, 60);
+            // 動態計算霧化閱讀區的可視高度，將當前段落垂直置中於選詞抽屜上方
+            centerParagraphAboveDrawer(para, zone, true);
+        }
+
+        function centerParagraphAboveDrawer(para, zone, smooth = true) {
+            const articleBox = document.getElementById('article-container');
+            const drawer = document.getElementById('word-drawer');
+            const modalContent = document.querySelector('#fill-blank-modal .modal-content');
+            const targetEl = para || zone;
+            if (!articleBox || !targetEl || !modalContent) return;
+
+            modalContent.scrollTop = 0;
+
+            const modalRect = modalContent.getBoundingClientRect();
+            const boxRect = articleBox.getBoundingClientRect();
+            const drawerH = drawer ? (drawer.offsetHeight || 190) : 190;
+            const finalDrawerTop = modalRect.bottom - drawerH;
+            const drawerOverlap = Math.max(0, boxRect.bottom - finalDrawerTop);
+            const visibleH = Math.max(140, boxRect.height - drawerOverlap);
+
+            const prevParaTop = targetEl.getBoundingClientRect().top;
+            const padTop = Math.max(48, Math.round(visibleH * 0.45));
+            const padBottom = Math.max(240, Math.round(drawerOverlap + visibleH * 0.55));
+            articleBox.style.paddingTop = `${padTop}px`;
+            articleBox.style.paddingBottom = `${padBottom}px`;
+
+            // 先同步補償因 paddingTop 變化造成的偏移，避免捲動動畫前瞬間跳動
+            const afterParaTop = targetEl.getBoundingClientRect().top;
+            if (afterParaTop !== prevParaTop) {
+                articleBox.scrollTop = Math.max(0, articleBox.scrollTop + (afterParaTop - prevParaTop));
+            }
+
+            const currBoxRect = articleBox.getBoundingClientRect();
+            const paraRect = para ? para.getBoundingClientRect() : null;
+            const zoneRect = zone ? zone.getBoundingClientRect() : null;
+
+            let elMid;
+            if (paraRect && paraRect.height <= visibleH - 24) {
+                elMid = (paraRect.top - currBoxRect.top) + (paraRect.height / 2);
+            } else if (zoneRect) {
+                elMid = (zoneRect.top - currBoxRect.top) + (zoneRect.height / 2);
+            } else {
+                elMid = (targetEl.getBoundingClientRect().top - currBoxRect.top) + (targetEl.getBoundingClientRect().height / 2);
+            }
+
+            const targetTop = Math.max(0, articleBox.scrollTop + elMid - (visibleH / 2));
+            articleBox.scrollTo({
+                top: targetTop,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
         }
 
         function scrollZoneInsideArticle(zone, align = 'center') {
@@ -2661,12 +2967,25 @@
         }
 
         function closeWordDrawer() {
+            const articleBox = document.getElementById('article-container');
+            const prevFocus = articleBox ? articleBox.querySelector('.article-para.focus-para') : null;
+            const prevTop = prevFocus ? prevFocus.getBoundingClientRect().top : null;
+
             activeBlankZone = null;
             document.querySelectorAll('#article-container .dropzone.active-editing').forEach(z => z.classList.remove('active-editing'));
             document.querySelectorAll('#article-container .article-para.focus-para').forEach(p => p.classList.remove('focus-para'));
 
-            const articleBox = document.getElementById('article-container');
-            if (articleBox) articleBox.classList.remove('drawer-open');
+            if (articleBox) {
+                articleBox.classList.remove('drawer-open');
+                articleBox.style.paddingTop = '';
+                articleBox.style.paddingBottom = '';
+                if (prevFocus && prevTop !== null) {
+                    const afterTop = prevFocus.getBoundingClientRect().top;
+                    if (afterTop !== prevTop) {
+                        articleBox.scrollTop = Math.max(0, articleBox.scrollTop + (afterTop - prevTop));
+                    }
+                }
+            }
 
             const drawer = document.getElementById('word-drawer');
             if (drawer) {
@@ -2683,11 +3002,17 @@
         }
 
         function placeWordIntoZone(wordStr, zone) {
-            if (!wordStr || !zone || isCheckingAnswers || zone.classList.contains('correct')) return;
+            if (!wordStr || !zone || isCheckingAnswers || zone.classList.contains('correct')) return false;
+            const usedIn = getWordsUsedInOtherBlanks(zone)[wordStr];
+            if (usedIn) {
+                showToast(`<i class="fas fa-ban text-orange-300"></i> 「${escapeHtml(wordStr)}」已填在第 ${escapeHtml(usedIn)} 格，同篇文章不可重複填入喔！`);
+                return false;
+            }
             zone.innerText = wordStr;
             zone.classList.remove('wrong');
             zone.classList.add('filled');
             updateCheckButtonVisibility();
+            return true;
         }
 
         function returnWordFromZone(zone, allowDuringCheck = false) {
@@ -3454,14 +3779,23 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && activeBlankZone) {
-                closeWordDrawer();
+            if (e.key === 'Escape') {
+                const closeEssayConfirm = document.getElementById('close-essay-confirm-modal');
+                if (closeEssayConfirm && closeEssayConfirm.classList.contains('show')) {
+                    closeEssayConfirmModal();
+                } else if (activeBlankZone) {
+                    closeWordDrawer();
+                }
             }
         });
 
         window.addEventListener('resize', () => {
             if (document.getElementById('game-container').style.display === 'flex') {
                 resizeGrid();
+                updateWordListScrollHint();
+            }
+            if (activeBlankZone) {
+                centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
             }
         });
 
