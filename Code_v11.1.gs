@@ -1,5 +1,5 @@
 // =========================================================
-// 國語找字遊戲 後端資料庫系統 Version 11.0 (v11.0)
+// 國語找字遊戲 後端資料庫系統 Version 11.1 (v11.1)
 // 1. 強制鎖定排行榜 A~F 欄座標：A單元、B姓名、C花費時間、D分數、E時間戳記、F設備資訊
 // 2. 採取「同單元、同學生唯一最佳紀錄制 (Upsert)」，保留最高分（同分取最快時間）且不重複堆疊資料列
 // 3. 「學生名單」D欄為特殊生（依欄位內的 % 數動態調整目標分數標準，無標籤化處理）、E欄為管理員（具備開發者功能）
@@ -10,9 +10,9 @@
 var SYSTEM_SHEETS = ['排行榜', '學生名單', '管理員名單', '設定', '說明', '成績紀錄'];
 
 // 快取鍵值設定（升級版次時同步更新，避免殘留舊快取）
-var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V110';
-var CACHE_KEY_LB = 'CHWORD_LB_V110';
-var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V110_';
+var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V111';
+var CACHE_KEY_LB = 'CHWORD_LB_V111';
+var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V111_';
 
 // =========================================
 // 輔助函式：CacheService 快取讀寫封裝
@@ -394,7 +394,7 @@ function doGet(e) {
     if (action === 'getLeaderboard') {
       var lbData = getLeaderboardData(null, forceRefresh);
       return createJsonResponse({
-        version: 'v11.0',
+        version: 'v11.1',
         leaderboard: lbData
       });
     }
@@ -430,7 +430,7 @@ function doGet(e) {
         var emptyStories = {};
         emptyStories[unitName] = [];
         return createJsonResponse({
-          version: 'v11.0',
+          version: 'v11.1',
           unitName: unitName,
           words: [],
           stories: emptyStories
@@ -576,7 +576,7 @@ function doGet(e) {
       storiesMap[unitName] = storiesForUnit;
 
       var unitResponseObj = {
-        version: 'v11.0',
+        version: 'v11.1',
         unitName: unitName,
         words: words,
         stories: storiesMap
@@ -696,7 +696,7 @@ function doGet(e) {
     var leaderboardData = getLeaderboardData(ssInit, forceRefresh);
 
     return createJsonResponse({
-      version: 'v11.0',
+      version: 'v11.1',
       units: metaObj.units,
       leaderboard: leaderboardData,
       whitelist: metaObj.whitelist,
@@ -787,7 +787,7 @@ function doPost(e) {
 
       return createJsonResponse({
         status: 'success',
-        version: 'v11.0',
+        version: 'v11.1',
         updated: updated,
         foundExisting: foundExisting
       });
