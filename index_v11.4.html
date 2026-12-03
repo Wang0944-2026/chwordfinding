@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.3</title>
+    <title>國語找字遊戲 v11.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -210,8 +210,10 @@
         .rank-tab { flex: 1; padding: 10px 5px; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-light); transition: 0.3s; text-align: center; font-size: 0.95rem; }
         .rank-tab.active { border-bottom-color: var(--btn-orange); color: var(--btn-orange); }
         .rank-row { display: flex; justify-content: space-between; padding: 12px 15px; border-bottom: 1px dashed var(--panel-border); align-items: center; transition: background-color 0.2s; }
-        .rank-row:nth-child(even):not(.below-threshold) { background-color: var(--cell-bg); }
+        .rank-row:nth-child(even):not(.below-threshold):not(.my-rank-row) { background-color: var(--cell-bg); }
         .rank-row.below-threshold { background-color: #FFF5F5 !important; border-left: 5px solid #E74C3C; }
+        .rank-row.my-rank-row { background-color: #EFF6FF !important; border-left: 5px solid #3B82F6; box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.2); }
+        .rank-row.my-rank-row.below-threshold { background-color: #FFF5F5 !important; border-left: 5px solid #E74C3C; box-shadow: inset 0 0 0 1px rgba(231, 76, 60, 0.25); }
         .rank-badge { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; color: white; font-size: 0.9rem; }
 
         .btn-shake { animation: shake 0.4s !important; background-color: #E74C3C !important; box-shadow: 0 4px 0 #C0392B !important; color: white !important; }
@@ -436,7 +438,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.3 (v11.3)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.4 (v11.4)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -613,12 +615,12 @@
             <!-- 明確顯示是否達成目標門檻提示 -->
             <div id="final-threshold-status" class="w-full rounded-xl p-3 mb-3 text-sm font-bold text-center border-2"></div>
 
-            <div id="upload-status" class="text-sm font-bold text-gray-400 mb-4"><i class="fas fa-spinner fa-spin"></i> 正在將成績上傳至雲端排行榜...</div>
+            <div id="upload-status" class="text-sm font-bold text-gray-400 mb-4"><i class="fas fa-spinner fa-spin"></i> 正在將成績上傳至全網排行榜...</div>
 
             <!-- 底部快捷操作按鈕 -->
             <div class="flex flex-col gap-2 w-full border-t-2 border-gray-100 pt-3">
                 <button type="button" onclick="openLeaderboardFromGameOver()" class="btn w-full !m-0 py-2.5 text-base" style="background: var(--btn-orange); box-shadow: 0 4px 0 var(--btn-orange-hover);">
-                    <i class="fas fa-trophy text-yellow-100"></i> 🏆 查看英雄榜
+                    <i class="fas fa-trophy text-yellow-100"></i> 🏆 查看全網排行榜
                 </button>
                 <div class="flex gap-2 w-full mt-1">
                     <button type="button" onclick="replayFromGameOver()" class="btn flex-1 !m-0 py-2.5 text-sm" style="background: var(--btn-green); box-shadow: 0 4px 0 var(--btn-green-hover);">
@@ -691,18 +693,18 @@
         </div>
     </div>
 
-    <!-- 排行榜 Modal -->
+    <!-- 全網排行榜 Modal -->
     <div id="leaderboard-modal" class="modal-overlay">
         <div class="modal-content" style="width: 500px; padding: 25px; max-height: 85vh; overflow: hidden;">
             <div class="modal-header-bar" style="background: var(--btn-orange);"></div>
             <button onclick="closeLeaderboardModal()" class="close-btn"><i class="fas fa-times"></i></button>
 
-            <h2 class="text-2xl font-black mb-1 shrink-0"><i class="fas fa-trophy text-yellow-500"></i> 全網英雄榜</h2>
+            <h2 class="text-2xl font-black mb-1 shrink-0"><i class="fas fa-trophy text-yellow-500"></i> 全網排行榜</h2>
             <div id="lb-sync-status" class="text-xs font-bold text-gray-400 mb-3 flex items-center justify-center gap-1.5 shrink-0">
                 <i class="fas fa-circle text-green-400 text-[8px] animate-pulse"></i> 與後端資料庫即時連動中
             </div>
 
-            <select id="leaderboard-unit-select" class="login-input !text-lg mb-3 shrink-0" onchange="renderLeaderboard()"></select>
+            <select id="leaderboard-unit-select" class="login-input !text-lg mb-3 shrink-0" onchange="renderLeaderboard(true)"></select>
 
             <div class="flex w-full border-b-2 border-gray-200 mb-2 shrink-0">
                 <div id="tab-score" class="rank-tab active" onclick="setRankSort('score')">依分數排序</div>
@@ -711,10 +713,10 @@
             </div>
 
             <div id="class-filter-container" class="hidden w-full mb-2 shrink-0">
-                <select id="leaderboard-class-select" class="login-input !text-[1rem] !mb-0 bg-gray-50 text-gray-600 shrink-0" onchange="renderLeaderboard()"></select>
+                <select id="leaderboard-class-select" class="login-input !text-[1rem] !mb-0 bg-gray-50 text-gray-600 shrink-0" onchange="renderLeaderboard(true)"></select>
             </div>
 
-            <div id="leaderboard-threshold-info" class="w-full text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-lg mb-2 flex justify-between items-center shrink-0"></div>
+            <div id="leaderboard-threshold-info" class="w-full text-xs font-bold text-gray-500 bg-gray-100 px-3 py-2 rounded-lg mb-2 flex justify-between items-center gap-2 shrink-0"></div>
 
             <div id="leaderboard-list" class="w-full flex-1 overflow-y-auto text-left min-h-[180px]"></div>
         </div>
@@ -1471,6 +1473,7 @@
                 const accentColor = lobbyColors[idx % lobbyColors.length];
                 const rec = lessonRecords[unit.name];
                 const saved = savedGameStates[unit.name];
+                const maxScore = getUnitMaxScore(unit.name);
                 const targetScore = getUnitTargetScore(unit.name, currentUser);
 
                 let statusHtml = '';
@@ -1484,7 +1487,8 @@
                         ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
                         : 'bg-red-50 text-red-600 border-red-200';
                     const icon = passed ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-star"></i>';
-                    statusHtml += `<span class="text-xs px-2.5 py-0.5 rounded-full border font-bold ${badgeClass}">${icon} ${rec.score}分｜${formatTime(rec.time)}</span>`;
+                    const pctText = maxScore > 0 ? ` (${Math.round((rec.score / maxScore) * 100)}%)` : '';
+                    statusHtml += `<span class="text-xs px-2.5 py-0.5 rounded-full border font-bold ${badgeClass}">${icon} ${rec.score}分${pctText}｜${formatTime(rec.time)}</span>`;
                 }
 
                 btn.innerHTML = `
@@ -3194,11 +3198,11 @@
                 return;
             }
             if (isAdmin) {
-                uploadEl.innerHTML = '<span class="text-purple-600"><i class="fas fa-tools"></i> 管理員測試模式，本次成績不寫入正式排行榜</span>';
+                uploadEl.innerHTML = '<span class="text-purple-600"><i class="fas fa-tools"></i> 管理員測試模式，本次成績不寫入全網排行榜</span>';
                 return;
             }
 
-            // 立即在前端記憶體同步更新排行榜，讓學生點開英雄榜零延遲看到最新名次
+            // 立即在前端記憶體同步更新排行榜，讓學生點開全網排行榜零延遲看到最新名次
             const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
             const existingIdx = globalLeaderboard.findIndex(r => r.unit === currentLessonName && r.username === currentUser);
             if (existingIdx !== -1) {
@@ -3210,7 +3214,7 @@
                 globalLeaderboard.push({ unit: currentLessonName, username: currentUser, score: finalScore, time: finalTime, timestamp: nowStr });
             }
 
-            uploadEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在將成績上傳至雲端排行榜...';
+            uploadEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 正在將成績上傳至全網排行榜...';
             const payload = {
                 action: 'saveScore',
                 unitName: currentLessonName,
@@ -3230,7 +3234,7 @@
                         body: JSON.stringify(payload)
                     });
                     if (res.status === 'success') {
-                        uploadEl.innerHTML = '<span class="text-emerald-600"><i class="fas fa-cloud-upload-alt"></i> 成績已成功同步至雲端英雄榜！</span>';
+                        uploadEl.innerHTML = '<span class="text-emerald-600"><i class="fas fa-cloud-upload-alt"></i> 成績已成功同步至全網排行榜！</span>';
                     } else {
                         throw new Error(res.error || '寫入失敗');
                     }
@@ -3264,7 +3268,7 @@
         }
 
         // =========================================
-        // 全網英雄榜與 5 秒即時連動
+        // 全網排行榜與 5 秒即時連動
         // =========================================
         function openLeaderboardModal(defaultUnit = null) {
             const modal = document.getElementById('leaderboard-modal');
@@ -3308,7 +3312,7 @@
             });
 
             modal.classList.add('show');
-            renderLeaderboard();
+            renderLeaderboard(true);
             syncLeaderboard(true);
 
             clearInterval(lbPollInterval);
@@ -3341,7 +3345,7 @@
                         globalLeaderboard = data.leaderboard;
                         syncCloudRecordsToLobby();
                         if (document.getElementById('leaderboard-modal').classList.contains('show')) {
-                            renderLeaderboard();
+                            renderLeaderboard(force);
                         }
                     }
                 }
@@ -3357,10 +3361,25 @@
                 const el = document.getElementById(`tab-${tab}`);
                 if (el) el.classList.toggle('active', tab === mode);
             });
-            renderLeaderboard();
+            renderLeaderboard(true);
         }
 
-        function renderLeaderboard() {
+        function scrollLeaderboardToCurrentUser(listEl) {
+            if (!listEl || !currentUser) return;
+            const myRow = listEl.querySelector('.rank-row[data-my-rank="1"]');
+            if (!myRow) return;
+            const doScroll = () => {
+                const listRect = listEl.getBoundingClientRect();
+                const rowRect = myRow.getBoundingClientRect();
+                if (listRect.height <= 0 || rowRect.height <= 0) return;
+                const targetTop = Math.max(0, listEl.scrollTop + (rowRect.top - listRect.top) - (listRect.height / 2) + (rowRect.height / 2));
+                listEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+            };
+            requestAnimationFrame(doScroll);
+            setTimeout(doScroll, 280);
+        }
+
+        function renderLeaderboard(scrollToSelf = false) {
             const unitFilter = document.getElementById('leaderboard-unit-select').value;
             const listEl = document.getElementById('leaderboard-list');
             const infoEl = document.getElementById('leaderboard-threshold-info');
@@ -3369,7 +3388,7 @@
 
             if (currentRankSort === 'incomplete') {
                 classFilterBox.classList.toggle('hidden', uniqueClasses.length <= 1);
-                renderIncompleteList(unitFilter, classFilter, listEl, infoEl);
+                renderIncompleteList(unitFilter, classFilter, listEl, infoEl, scrollToSelf);
                 return;
             }
             classFilterBox.classList.add('hidden');
@@ -3402,7 +3421,8 @@
                     ...r,
                     passed: r.allPassed
                 }));
-                infoEl.innerHTML = `<span>跨單元累計總積分榜</span><span>共 ${records.length} 位同學上榜</span>`;
+                const totalMax = unitList.reduce((acc, u) => acc + getUnitMaxScore(u.name), 0);
+                infoEl.innerHTML = `<span class="flex flex-wrap items-center gap-x-2"><span>跨單元累計總積分</span>${totalMax > 0 ? `<span class="text-gray-300">|</span><span>總滿分：${totalMax} 分</span>` : ''}</span><span class="shrink-0">共 ${records.length} 人</span>`;
             } else {
                 const bestByUser = {};
                 globalLeaderboard.forEach(item => {
@@ -3412,6 +3432,7 @@
                         bestByUser[item.username] = item;
                     }
                 });
+                const displayMax = getUnitMaxScore(unitFilter);
                 const displayTarget = getUnitTargetScore(unitFilter, currentUser);
                 records = Object.values(bestByUser).map(item => {
                     const userTarget = getUnitTargetScore(unitFilter, item.username);
@@ -3420,7 +3441,7 @@
                         passed: item.score >= userTarget
                     };
                 });
-                infoEl.innerHTML = `<span>目標分數：${displayTarget} 分</span><span>已完成 ${records.length} 人</span>`;
+                infoEl.innerHTML = `<span class="flex flex-wrap items-center gap-x-2 gap-y-0.5"><span>滿分：${displayMax} 分</span><span class="text-gray-300">|</span><span>目標分數：${displayTarget} 分</span></span><span class="shrink-0">已完成 ${records.length} 人</span>`;
             }
 
             // 排序規則：
@@ -3449,16 +3470,17 @@
                 else if (rank === 2) badgeBg = '#95A5A6';
                 else if (rank === 3) badgeBg = '#D4A373';
 
-                const isMe = (r.username === currentUser);
+                const isMe = Boolean(currentUser && r.username === currentUser);
+                const meTag = isMe ? `<span class="text-[11px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-1.5 font-bold">我</span>` : '';
                 const subText = unitFilter === 'all' ? `<span class="text-xs text-gray-400 ml-1">(${r.unitCount}課)</span>` : '';
                 const failTag = !r.passed ? `<span class="text-[11px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full ml-1.5 font-bold">未達標</span>` : '';
 
                 return `
-                    <div class="rank-row ${!r.passed ? 'below-threshold' : ''}">
+                    <div class="rank-row ${!r.passed ? 'below-threshold' : ''} ${isMe ? 'my-rank-row' : ''}"${isMe ? ' data-my-rank="1"' : ''}>
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="rank-badge shrink-0" style="background: ${badgeBg};">${rank}</div>
                             <div class="font-bold truncate ${isMe ? 'text-blue-600' : ''}">
-                                ${escapeHtml(r.username)}${subText}${failTag}
+                                ${escapeHtml(r.username)}${meTag}${subText}${failTag}
                             </div>
                         </div>
                         <div class="flex items-center gap-3 shrink-0 text-sm font-bold">
@@ -3468,9 +3490,13 @@
                     </div>
                 `;
             }).join('');
+
+            if (scrollToSelf) {
+                scrollLeaderboardToCurrentUser(listEl);
+            }
         }
 
-        function renderIncompleteList(unitFilter, classFilter, listEl, infoEl) {
+        function renderIncompleteList(unitFilter, classFilter, listEl, infoEl, scrollToSelf = false) {
             let candidates = [];
             if (classFilter === 'all' || !studentsByClass[classFilter]) {
                 candidates = studentWhitelist.filter(acc => !adminWhitelist.includes(acc));
@@ -3486,22 +3512,30 @@
             });
 
             const missing = candidates.filter(acc => !completedSet.has(acc));
-            infoEl.innerHTML = `<span>${unitFilter === 'all' ? '全單元尚無任何紀錄' : escapeHtml(unitFilter) + ' 未完成名單'}</span><span>尚缺 ${missing.length} 人</span>`;
+            infoEl.innerHTML = `<span>${unitFilter === 'all' ? '全單元尚無任何紀錄' : escapeHtml(unitFilter) + ' 未完成名單'}</span><span class="shrink-0">尚缺 ${missing.length} 人</span>`;
 
             if (missing.length === 0) {
                 listEl.innerHTML = `<div class="text-center py-10 text-emerald-600 font-bold"><i class="fas fa-check-circle text-2xl mb-2 block"></i>太棒了！名單內所有同學皆已完成！</div>`;
                 return;
             }
 
-            listEl.innerHTML = missing.map((acc, idx) => `
-                <div class="rank-row">
-                    <div class="flex items-center gap-3">
-                        <div class="rank-badge" style="background: #E74C3C;">${idx + 1}</div>
-                        <span class="font-bold">${escapeHtml(acc)}</span>
+            listEl.innerHTML = missing.map((acc, idx) => {
+                const isMe = Boolean(currentUser && acc === currentUser);
+                const meTag = isMe ? `<span class="text-[11px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-1.5 font-bold">我</span>` : '';
+                return `
+                    <div class="rank-row ${isMe ? 'my-rank-row' : ''}"${isMe ? ' data-my-rank="1"' : ''}>
+                        <div class="flex items-center gap-3">
+                            <div class="rank-badge" style="background: #E74C3C;">${idx + 1}</div>
+                            <span class="font-bold ${isMe ? 'text-blue-600' : ''}">${escapeHtml(acc)}${meTag}</span>
+                        </div>
+                        <span class="text-xs font-bold text-red-500 bg-red-50 px-2.5 py-1 rounded-full border border-red-200">尚未完成</span>
                     </div>
-                    <span class="text-xs font-bold text-red-500 bg-red-50 px-2.5 py-1 rounded-full border border-red-200">尚未完成</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
+
+            if (scrollToSelf) {
+                scrollLeaderboardToCurrentUser(listEl);
+            }
         }
 
         // =========================================
