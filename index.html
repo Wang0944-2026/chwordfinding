@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.7</title>
+    <title>國語找字遊戲 v11.8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="zhuyin_dict.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -84,7 +84,7 @@
             }
         }
 
-        /* 偵測視窗失焦、切換分頁、下拉控制中心或喚出多工畫面時，瞬間零延遲模糊並隱藏網頁內容 */
+        /* 偵測視窗失焦、切換分頁、下拉控制中心或 Mac/Win 截圖快捷鍵時，瞬間零延遲遮蔽網頁內容 */
         body.window-blurred #lobby-container,
         body.window-blurred #game-container,
         body.window-blurred .modal-overlay {
@@ -93,6 +93,24 @@
             visibility: hidden !important;
             transition: none !important;
             pointer-events: none !important;
+        }
+        #screenshot-shield-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 20000;
+            background: var(--bg-base);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 12px;
+            color: var(--text-main);
+            text-align: center;
+            padding: 24px;
+            user-select: none;
+        }
+        body.window-blurred #screenshot-shield-overlay {
+            display: flex !important;
         }
 
         /* 通用左右對齊與中文嚴格避頭尾點排版規則 */
@@ -360,15 +378,15 @@
             display: inline;
         }
 
-        /* 短文測驗直式注音排版（台灣國小課本右側旁注樣式：國字維持原字級、每段嚴格空兩格、左右對齊） */
+        /* 短文測驗直式注音排版（台灣國小課本右側旁注樣式：國字維持原字級、清晰大字注音、緊貼正確調號位置、每段嚴格空兩格、左右對齊） */
         .article-box.show-zhuyin {
-            line-height: 2.55;
+            line-height: 2.85;
             letter-spacing: 0;
         }
         #article-container.show-zhuyin .article-para {
             text-align: justify;
             text-justify: inter-word;
-            text-indent: 3.12em;
+            text-indent: 3.68em;
             text-wrap: normal;
         }
         #article-container.show-zhuyin .article-title {
@@ -387,7 +405,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: flex-start;
-            width: 1.54em;
+            width: 1.82em;
             font-size: 1em;
             font-family: inherit;
             font-weight: inherit;
@@ -410,41 +428,49 @@
             display: inline-flex;
             align-items: center;
             justify-content: flex-start;
-            width: 0.54em;
-            height: 1.06em;
+            width: 0.82em;
             padding-left: 0.04em;
             box-sizing: border-box;
             flex-shrink: 0;
             line-height: 1;
-            font-family: 'BiauKai', 'DFKai-SB', 'PingFang TC', 'Noto Sans TC', sans-serif;
-            color: #5C5650;
-            font-weight: 600;
+            font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            color: #3E3A36;
+            font-weight: 700;
             user-select: none;
             -webkit-user-select: none;
             text-indent: 0;
-        }
-        #article-container.show-zhuyin .zy-box.zy-neutral {
-            flex-direction: column;
-            justify-content: center;
-        }
-        #article-container.show-zhuyin .zy-dot {
-            font-size: 0.34em;
-            line-height: 0.5;
-            margin-bottom: 0.04em;
         }
         #article-container.show-zhuyin .zy-syms {
             display: inline-flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 0.34em;
-            line-height: 1.02;
+            font-size: 0.45em;
+            line-height: 1.05;
+            width: 1em;
+            position: relative;
         }
-        #article-container.show-zhuyin .zy-tone {
-            font-size: 0.36em;
-            line-height: 1;
-            margin-left: 0.02em;
-            transform: translateY(-0.04em);
+        #article-container.show-zhuyin .zy-sym {
+            display: inline-block;
+            position: relative;
+            line-height: 1.05;
+            text-align: center;
+        }
+        #article-container.show-zhuyin .zy-dot-svg {
+            display: block;
+            width: 0.44em;
+            height: 0.34em;
+            margin: 0 auto 0.06em auto;
+            overflow: visible;
+        }
+        #article-container.show-zhuyin .zy-tone-svg {
+            position: absolute;
+            left: 1.02em;
+            top: 0.02em;
+            width: 0.56em;
+            height: 0.56em;
+            overflow: visible;
+            pointer-events: none;
         }
 
         /* 使用 em 相對單位，讓填空框隨文章字體大小自動等比例縮放，並支援題號 ① ② ③ 顯示 */
@@ -513,8 +539,13 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.7 (v11.7)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.8 (v11.8)</div>
     <div id="toast-container"></div>
+    <div id="screenshot-shield-overlay" aria-hidden="true">
+        <i class="fas fa-shield-alt text-5xl" style="color: var(--btn-orange);"></i>
+        <div class="text-xl font-black">防截圖保護已啟動</div>
+        <div class="text-sm font-bold opacity-70">偵測到截圖操作或視窗失焦，畫面已自動遮蔽保護試題</div>
+    </div>
 
     <div id="init-loader">
         <i class="fas fa-circle-notch fa-spin text-5xl mb-4" style="color: var(--btn-blue)"></i>
@@ -2937,29 +2968,51 @@
                 }
             }
 
-            if (isNeutral) {
-                box.classList.add('zy-neutral');
-                const dot = document.createElement('span');
-                dot.className = 'zy-dot';
-                dot.textContent = '˙';
-                box.appendChild(dot);
-            }
-
             const symsEl = document.createElement('span');
             symsEl.className = 'zy-syms';
-            for (const sym of Array.from(symsStr)) {
-                const s = document.createElement('span');
-                s.textContent = sym;
-                symsEl.appendChild(s);
-            }
-            box.appendChild(symsEl);
 
-            if (tone) {
-                const toneEl = document.createElement('span');
-                toneEl.className = 'zy-tone';
-                toneEl.textContent = tone;
-                box.appendChild(toneEl);
+            if (isNeutral) {
+                const dotSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                dotSvg.setAttribute('viewBox', '0 0 10 10');
+                dotSvg.setAttribute('class', 'zy-dot-svg');
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', '5');
+                circle.setAttribute('cy', '5');
+                circle.setAttribute('r', '2.7');
+                circle.setAttribute('fill', 'currentColor');
+                dotSvg.appendChild(circle);
+                symsEl.appendChild(dotSvg);
             }
+
+            const symList = Array.from(symsStr);
+            symList.forEach((sym, idx) => {
+                const s = document.createElement('span');
+                s.className = 'zy-sym';
+                s.textContent = sym;
+                // 二、三、四聲調號以精準 SVG 緊貼於最後一個注音符號右上方（符合教育部標準標音位置，無字型空白邊距偏移）
+                if (tone && idx === symList.length - 1) {
+                    const toneSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    toneSvg.setAttribute('viewBox', '0 0 10 10');
+                    toneSvg.setAttribute('class', 'zy-tone-svg');
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    if (tone === 'ˊ') {
+                        path.setAttribute('d', 'M1.8 8.2 L8.2 2.2');
+                    } else if (tone === 'ˇ') {
+                        path.setAttribute('d', 'M1.2 2.8 L5.0 7.8 L8.8 2.8');
+                    } else {
+                        path.setAttribute('d', 'M1.8 2.2 L8.2 8.2');
+                    }
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('stroke', 'currentColor');
+                    path.setAttribute('stroke-width', '1.9');
+                    path.setAttribute('stroke-linecap', 'round');
+                    path.setAttribute('stroke-linejoin', 'round');
+                    toneSvg.appendChild(path);
+                    s.appendChild(toneSvg);
+                }
+                symsEl.appendChild(s);
+            });
+            box.appendChild(symsEl);
 
             wrap.appendChild(box);
             return wrap;
@@ -3931,7 +3984,7 @@
         function debugToggleAntiScreenshot() {
             if (!isAdmin) return;
             antiScreenshotEnabled = !antiScreenshotEnabled;
-            if (!antiScreenshotEnabled) clearInstantBlurMask();
+            if (!antiScreenshotEnabled) clearInstantBlurMask(true);
             const btn = document.getElementById('debug-anticheat-btn');
             if (btn) {
                 if (antiScreenshotEnabled) {
@@ -3998,14 +4051,18 @@
         })();
 
         // =========================================
-        // 防截圖與視窗失焦零延遲模糊遮蔽（無干擾黑幕版 v10.8+）
+        // 防截圖與視窗失焦零延遲遮蔽（支援 Mac ⌘+Shift 預先遮蔽與防解除鎖定）
         // =========================================
+        let blurLockUntil = 0;
+
         function applyInstantBlurMask(autoClearMs = 0) {
             if (!antiScreenshotEnabled) return;
             document.body.classList.add('window-blurred');
             clearTimeout(tempBlurTimeout);
             if (autoClearMs > 0) {
+                blurLockUntil = Math.max(blurLockUntil, Date.now() + autoClearMs);
                 tempBlurTimeout = setTimeout(() => {
+                    blurLockUntil = 0;
                     if (!document.hidden && document.hasFocus()) {
                         document.body.classList.remove('window-blurred');
                     }
@@ -4013,7 +4070,9 @@
             }
         }
 
-        function clearInstantBlurMask() {
+        function clearInstantBlurMask(force = false) {
+            if (!force && Date.now() < blurLockUntil) return;
+            blurLockUntil = 0;
             clearTimeout(tempBlurTimeout);
             document.body.classList.remove('window-blurred');
         }
@@ -4031,12 +4090,12 @@
             window.addEventListener('blur', () => {
                 if (!antiScreenshotEnabled) return;
                 applyInstantBlurMask();
-                // 防止因隱藏已聚焦按鈕、關閉登入鍵盤或自動填寫彈窗引發的誤判失焦卡死空白
+                // 防止因隱藏已聚焦按鈕、關閉登入鍵盤引發的誤判失焦卡死（僅在非截圖鎖定期間解除）
                 setTimeout(() => {
-                    if (!document.hidden && document.hasFocus()) {
+                    if (!document.hidden && document.hasFocus() && Date.now() >= blurLockUntil) {
                         clearInstantBlurMask();
                     }
-                }, 80);
+                }, 120);
             });
 
             window.addEventListener('pagehide', () => {
@@ -4047,10 +4106,10 @@
             window.addEventListener('focus', () => clearInstantBlurMask());
             window.addEventListener('pageshow', () => clearInstantBlurMask());
 
-            // 當使用者在可見畫面中主動點擊、觸控或按鍵時，自動解除可能殘留的失焦遮罩
-            ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(evt => {
+            // 僅於非截圖鎖定期限內、使用者主動點擊畫面時才解除可能殘留的失焦遮罩（不可在 keydown 時解除）
+            ['pointerdown', 'touchstart', 'mousedown'].forEach(evt => {
                 window.addEventListener(evt, () => {
-                    if (!document.hidden && document.body.classList.contains('window-blurred')) {
+                    if (!document.hidden && document.body.classList.contains('window-blurred') && Date.now() >= blurLockUntil) {
                         clearInstantBlurMask();
                     }
                 }, true);
@@ -4071,23 +4130,34 @@
                 });
             });
 
-            // 偵測常見截圖與列印快捷鍵
-            window.addEventListener('keydown', (e) => {
+            // 捕獲階段即時偵測：Mac 按下 ⌘+Shift 的瞬間即預先遮蔽（搶在 macOS 攔截 ⌘+Shift+3/4/5 之前隱藏試題）
+            const handleScreenshotKey = (e) => {
                 if (!antiScreenshotEnabled) return;
                 const key = (e.key || '').toLowerCase();
-                const isPrintScreen = (key === 'printscreen' || e.keyCode === 44);
-                const isMacShot = (e.metaKey && e.shiftKey && ['3', '4', '5'].includes(key));
-                const isWinShot = ((e.metaKey || e.ctrlKey) && e.shiftKey && key === 's');
-                const isPrintOrSave = ((e.ctrlKey || e.metaKey) && (key === 'p' || key === 's'));
+                const code = e.code || '';
+                const isPrintScreen = (key === 'printscreen' || code === 'PrintScreen' || e.keyCode === 44);
+                const isMacComboPreempt = (e.metaKey && e.shiftKey);
+                const isMacDigitShot = (e.metaKey && e.shiftKey && (['Digit3', 'Digit4', 'Digit5', 'Digit6'].includes(code) || ['3', '4', '5', '#', '$', '%'].includes(key)));
+                const isWinShot = ((e.metaKey || e.ctrlKey) && e.shiftKey && (code === 'KeyS' || key === 's'));
+                const isPrintOrSave = ((e.ctrlKey || e.metaKey) && (code === 'KeyP' || code === 'KeyS' || key === 'p' || key === 's'));
 
-                if (isPrintScreen || isMacShot || isWinShot || isPrintOrSave) {
-                    e.preventDefault();
-                    applyInstantBlurMask(1500);
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (isPrintScreen || isMacComboPreempt || isMacDigitShot || isWinShot || isPrintOrSave) {
+                    if (isPrintScreen || isMacDigitShot || isWinShot || isPrintOrSave) {
+                        e.preventDefault();
+                    }
+                    applyInstantBlurMask(2200);
+                    if ((isPrintScreen || isMacDigitShot || isWinShot) && navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText('本測驗系統已啟用防截圖保護').catch(() => {});
                     }
                 }
-            });
+            };
+            window.addEventListener('keydown', handleScreenshotKey, true);
+            window.addEventListener('keyup', (e) => {
+                if (!antiScreenshotEnabled) return;
+                if (e.key === 'PrintScreen' || e.code === 'PrintScreen' || e.keyCode === 44) {
+                    applyInstantBlurMask(2200);
+                }
+            }, true);
         })();
 
         // =========================================
