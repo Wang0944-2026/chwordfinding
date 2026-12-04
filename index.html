@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.0</title>
+    <title>國語詞語探索遊戲 v12.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -92,22 +92,6 @@
             visibility: hidden !important;
             transition: none !important;
             pointer-events: none !important;
-        }
-        #anti-cheat-watermark {
-            display: none;
-            position: fixed;
-            inset: 0;
-            z-index: 9000;
-            pointer-events: none;
-            overflow: hidden;
-            background-repeat: repeat;
-            background-size: 320px 180px;
-        }
-        #anti-cheat-watermark.active {
-            display: block;
-        }
-        body.window-blurred #anti-cheat-watermark {
-            display: none !important;
         }
         #screenshot-shield-overlay {
             display: none;
@@ -554,9 +538,8 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.0 (v12.0)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.1 (v12.1)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
-    <div id="anti-cheat-watermark" aria-hidden="true"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
             <i class="fas fa-shield-alt text-5xl" style="color: var(--btn-orange);"></i>
@@ -1427,7 +1410,6 @@
                 debugPanel.classList.add('hidden');
                 debugPanel.classList.remove('flex');
             }
-            updateAntiCheatWatermark();
         }
 
         function openLoginModal(unitToOpen) {
@@ -1545,7 +1527,6 @@
             document.getElementById('game-container').style.display = 'none';
             document.getElementById('lobby-container').style.display = 'flex';
             updateUserDisplayUI();
-            updateAntiCheatWatermark();
             renderLobbyButtons();
             showToast('<i class="fas fa-sign-out-alt text-gray-300"></i> 已登出並清除暫存紀錄');
         }
@@ -1814,7 +1795,6 @@
             document.getElementById('lobby-container').style.display = 'none';
             document.getElementById('game-container').style.display = 'flex';
             document.getElementById('game-title').innerText = unitName;
-            updateAntiCheatWatermark();
             if (!document.hidden) {
                 clearInstantBlurMask();
             }
@@ -1951,7 +1931,6 @@
             saveCurrentGameProgress();
             document.getElementById('game-container').style.display = 'none';
             document.getElementById('lobby-container').style.display = 'flex';
-            updateAntiCheatWatermark();
             renderLobbyButtons();
         }
 
@@ -2717,7 +2696,6 @@
             const modalContent = modal ? modal.querySelector('.modal-content') : null;
             if (modalContent) modalContent.scrollTop = 0;
             modal.classList.add('show');
-            updateAntiCheatWatermark();
 
             const stories = cachedStories[currentLessonName] || [];
             allUnitStories = stories;
@@ -2763,7 +2741,6 @@
             const wasOpen = modal.classList.contains('show');
             closeWordDrawer();
             modal.classList.remove('show');
-            updateAntiCheatWatermark();
             essaySessionToken++;
             isCheckingAnswers = false;
             const checkBtn = document.getElementById('check-ans-btn');
@@ -2799,7 +2776,6 @@
 
             closeWordDrawer();
             modal.classList.remove('show');
-            updateAntiCheatWatermark();
             essaySessionToken++;
             isCheckingAnswers = false;
             const checkBtn = document.getElementById('check-ans-btn');
@@ -4097,7 +4073,6 @@
             if (!isAdmin) return;
             antiScreenshotEnabled = !antiScreenshotEnabled;
             if (!antiScreenshotEnabled) clearInstantBlurMask(true);
-            updateAntiCheatWatermark();
             syncAntiScreenshotToggleBtnUI();
             showToast(antiScreenshotEnabled ? '<i class="fas fa-shield-alt text-green-400"></i> 防截圖保護已開啟' : '<i class="fas fa-shield-alt text-gray-400"></i> 防截圖保護已暫時關閉');
         }
@@ -4155,16 +4130,14 @@
         })();
 
         // =========================================
-        // 多層防截圖保護（手動解鎖鎖定 + 焦點輪詢 + 開發者工具封鎖 + 學生身分動態浮水印）
+        // 防截圖保護（即時遮蔽 + 無等待一鍵恢復作答 + 焦點輪詢 + 開發者工具封鎖）
         // =========================================
-        let blurLockUntil = 0;
         let screenshotShieldLocked = false;
         let screenshotTriggerCount = 0;
         let lastTriggerTimestamp = 0;
-        let shieldCooldownInterval = null;
+        let shieldUnlockGraceUntil = 0;
         let blurPromoteTimer = null;
         let focusGuardInterval = null;
-        const heldModifiers = new Set();
 
         function isActiveExamContext() {
             const gameEl = document.getElementById('game-container');
@@ -4175,53 +4148,7 @@
             );
         }
 
-        function updateAntiCheatWatermark() {
-            const wm = document.getElementById('anti-cheat-watermark');
-            if (!wm) return;
-            if (!antiScreenshotEnabled || !currentUser || !isActiveExamContext()) {
-                wm.classList.remove('active');
-                wm.style.backgroundImage = '';
-                return;
-            }
-            const safeLabel = escapeHtml(`${currentUser} · 課堂測驗禁止截圖`);
-            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><text x="160" y="95" text-anchor="middle" fill="#696561" fill-opacity="0.065" font-size="14" font-weight="700" font-family="sans-serif" transform="rotate(-24 160 90)">${safeLabel}</text></svg>`;
-            wm.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-            wm.classList.add('active');
-        }
-
-        function updateShieldResumeButtonUI() {
-            const btn = document.getElementById('shield-resume-btn');
-            if (!btn) return;
-            if (!screenshotShieldLocked) {
-                btn.classList.add('hidden');
-                return;
-            }
-            btn.classList.remove('hidden');
-            const remaining = Math.max(0, blurLockUntil - Date.now());
-            if (remaining > 0) {
-                btn.disabled = true;
-                btn.style.opacity = '0.6';
-                btn.innerHTML = '<i class="fas fa-hourglass-half"></i> 請稍候再恢復作答...';
-            } else {
-                btn.disabled = false;
-                btn.style.opacity = '1';
-                btn.innerHTML = '<i class="fas fa-unlock-alt"></i> 我已了解，恢復作答';
-            }
-        }
-
-        function startShieldCooldownTicker() {
-            clearInterval(shieldCooldownInterval);
-            updateShieldResumeButtonUI();
-            shieldCooldownInterval = setInterval(() => {
-                updateShieldResumeButtonUI();
-                if (!screenshotShieldLocked || Date.now() >= blurLockUntil) {
-                    clearInterval(shieldCooldownInterval);
-                    shieldCooldownInterval = null;
-                }
-            }, 150);
-        }
-
-        function lockScreenshotShield(reasonText = '偵測到截圖操作或視窗失焦，試題已強制隱藏', cooldownMs = 1200) {
+        function lockScreenshotShield(reasonText = '偵測到截圖操作或視窗失焦，試題已強制隱藏') {
             if (!antiScreenshotEnabled) return;
             clearTimeout(blurPromoteTimer);
             clearTimeout(tempBlurTimeout);
@@ -4233,7 +4160,6 @@
             }
 
             screenshotShieldLocked = true;
-            blurLockUntil = Math.max(blurLockUntil, now + cooldownMs);
             document.body.classList.add('window-blurred');
             const shieldOverlay = document.getElementById('screenshot-shield-overlay');
             if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'false');
@@ -4242,16 +4168,22 @@
             const reasonEl = document.getElementById('shield-reason');
             const hintEl = document.getElementById('shield-hint');
             const badgeEl = document.getElementById('shield-count-badge');
+            const btn = document.getElementById('shield-resume-btn');
             if (titleEl) titleEl.innerText = '防截圖保護已鎖定畫面';
             if (reasonEl) reasonEl.innerText = reasonText;
             if (hintEl) {
-                hintEl.innerHTML = '為防止延遲截圖，畫面不會自動恢復。<br>請先取消截圖或關閉外部工具，再點擊下方按鈕繼續作答。';
+                hintEl.innerHTML = '為防止延遲截圖，畫面不會自動恢復。<br>請先取消截圖或關閉外部工具，再點擊下方按鈕立即繼續作答。';
             }
             if (badgeEl) {
                 badgeEl.innerText = `本場第 ${screenshotTriggerCount} 次防截圖觸發紀錄`;
                 badgeEl.classList.remove('hidden');
             }
-            startShieldCooldownTicker();
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.innerHTML = '<i class="fas fa-unlock-alt"></i> 我已了解，恢復作答';
+            }
         }
 
         function unlockScreenshotShield(event) {
@@ -4259,20 +4191,15 @@
                 clearInstantBlurMask(true);
                 return;
             }
-            if (Date.now() < blurLockUntil) return;
-
-            const hintEl = document.getElementById('shield-hint');
-            if (document.hidden || !document.hasFocus()) {
-                if (hintEl) hintEl.innerHTML = '請先切回本測驗視窗後，再點擊下方按鈕繼續作答。';
+            if (event && (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey)) {
+                const hintEl = document.getElementById('shield-hint');
+                if (hintEl) hintEl.innerHTML = '請先放開鍵盤快捷鍵後，再點擊按鈕恢復作答。';
                 return;
             }
-            if (heldModifiers.size > 0 || (event && (event.metaKey || event.shiftKey || event.ctrlKey || event.altKey))) {
-                if (hintEl) hintEl.innerHTML = '請先放開所有快捷鍵（⌘ / Shift / Ctrl / Alt）後，再點擊恢復作答。';
-                blurLockUntil = Date.now() + 800;
-                startShieldCooldownTicker();
-                return;
+            if (event && event.currentTarget && typeof event.currentTarget.blur === 'function') {
+                event.currentTarget.blur();
             }
-
+            shieldUnlockGraceUntil = Date.now() + 350;
             screenshotShieldLocked = false;
             clearInstantBlurMask(true);
         }
@@ -4298,36 +4225,21 @@
         }
 
         function clearInstantBlurMask(force = false) {
-            if (!force && (screenshotShieldLocked || Date.now() < blurLockUntil)) return;
+            if (!force && screenshotShieldLocked) return;
             screenshotShieldLocked = false;
-            blurLockUntil = 0;
             clearTimeout(tempBlurTimeout);
             clearTimeout(blurPromoteTimer);
-            clearInterval(shieldCooldownInterval);
-            shieldCooldownInterval = null;
             document.body.classList.remove('window-blurred');
             const shieldOverlay = document.getElementById('screenshot-shield-overlay');
             if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'true');
         }
 
         (function initAntiScreenshotProtection() {
-            const modifierKeys = new Set(['Meta', 'Shift', 'Control', 'Alt']);
-            window.addEventListener('keydown', (e) => {
-                if (modifierKeys.has(e.key)) heldModifiers.add(e.key);
-            }, true);
-            window.addEventListener('keyup', (e) => {
-                if (modifierKeys.has(e.key)) heldModifiers.delete(e.key);
-                if (!e.metaKey) heldModifiers.delete('Meta');
-                if (!e.shiftKey) heldModifiers.delete('Shift');
-                if (!e.ctrlKey) heldModifiers.delete('Control');
-                if (!e.altKey) heldModifiers.delete('Alt');
-            }, true);
-
             document.addEventListener('visibilitychange', () => {
                 if (!antiScreenshotEnabled) return;
                 if (document.hidden) {
                     if (isActiveExamContext()) {
-                        lockScreenshotShield('偵測到切換分頁或隱藏視窗，試題已強制鎖定', 1200);
+                        lockScreenshotShield('偵測到切換分頁或隱藏視窗，試題已強制鎖定');
                     } else {
                         applyInstantBlurMask(true);
                     }
@@ -4337,20 +4249,20 @@
             });
 
             window.addEventListener('blur', () => {
-                heldModifiers.clear();
                 if (!antiScreenshotEnabled) return;
+                if (Date.now() < shieldUnlockGraceUntil) return;
                 if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
                 applyInstantBlurMask(true);
                 clearTimeout(blurPromoteTimer);
                 blurPromoteTimer = setTimeout(() => {
-                    if (!antiScreenshotEnabled) return;
+                    if (!antiScreenshotEnabled || Date.now() < shieldUnlockGraceUntil) return;
                     if (document.activeElement && document.activeElement.tagName === 'SELECT') {
                         if (!screenshotShieldLocked) clearInstantBlurMask(false);
                         return;
                     }
                     if (document.hidden || !document.hasFocus()) {
                         if (isActiveExamContext()) {
-                            lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定', 1200);
+                            lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定');
                         }
                     } else if (!screenshotShieldLocked) {
                         clearInstantBlurMask(false);
@@ -4359,10 +4271,9 @@
             });
 
             window.addEventListener('pagehide', () => {
-                heldModifiers.clear();
                 if (!antiScreenshotEnabled) return;
                 if (isActiveExamContext()) {
-                    lockScreenshotShield('偵測到離開頁面，試題已強制鎖定', 1200);
+                    lockScreenshotShield('偵測到離開頁面，試題已強制鎖定');
                 } else {
                     applyInstantBlurMask(true);
                 }
@@ -4374,17 +4285,18 @@
             // 定期檢查測驗中是否失去焦點（可攔截不觸發單次 blur 的系統工具列截圖狀態）
             focusGuardInterval = setInterval(() => {
                 if (!antiScreenshotEnabled || screenshotShieldLocked) return;
+                if (Date.now() < shieldUnlockGraceUntil) return;
                 if (!isActiveExamContext()) return;
                 if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
                 if (document.hidden || !document.hasFocus()) {
-                    lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定', 1200);
+                    lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定');
                 }
             }, 250);
 
             // 僅於非強制鎖定狀態、點擊畫面時清除殘留軟遮罩（強制鎖定必須點擊 #shield-resume-btn）
             ['pointerdown', 'touchstart', 'mousedown'].forEach(evt => {
                 window.addEventListener(evt, () => {
-                    if (!document.hidden && !screenshotShieldLocked && document.body.classList.contains('window-blurred') && Date.now() >= blurLockUntil) {
+                    if (!document.hidden && !screenshotShieldLocked && document.body.classList.contains('window-blurred')) {
                         clearInstantBlurMask(false);
                     }
                 }, true);
@@ -4405,7 +4317,7 @@
                 });
             });
 
-            // 捕獲階段即時偵測截圖／列印／開發者工具快捷鍵：觸發後永久鎖定直到使用者手動點擊恢復
+            // 捕獲階段即時偵測截圖／列印／開發者工具快捷鍵：觸發後鎖定畫面，點擊按鈕可立即恢復
             const handleScreenshotKey = (e) => {
                 if (!antiScreenshotEnabled) return;
                 const key = (e.key || '').toLowerCase();
@@ -4425,7 +4337,7 @@
 
                 if (isDevToolsKey) {
                     e.preventDefault();
-                    lockScreenshotShield('偵測到開發者工具快捷鍵，試題已強制鎖定', 1200);
+                    lockScreenshotShield('偵測到開發者工具快捷鍵，試題已強制鎖定');
                     return;
                 }
 
@@ -4433,7 +4345,7 @@
                     if (isPrintScreen || isMacDigitShot || isWinShot || isPrintOrSave) {
                         e.preventDefault();
                     }
-                    lockScreenshotShield('偵測到截圖或列印快捷鍵操作，試題已強制鎖定', 1200);
+                    lockScreenshotShield('偵測到截圖或列印快捷鍵操作，試題已強制鎖定');
                     if ((isPrintScreen || isMacDigitShot || isWinShot) && navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText('本測驗系統已啟用防截圖保護').catch(() => {});
                     }
@@ -4443,7 +4355,7 @@
             window.addEventListener('keyup', (e) => {
                 if (!antiScreenshotEnabled) return;
                 if (e.key === 'PrintScreen' || e.code === 'PrintScreen' || e.keyCode === 44) {
-                    lockScreenshotShield('偵測到 PrintScreen 截圖按鍵，試題已強制鎖定', 1200);
+                    lockScreenshotShield('偵測到 PrintScreen 截圖按鍵，試題已強制鎖定');
                 }
             }, true);
         })();
