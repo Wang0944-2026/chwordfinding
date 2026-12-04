@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v11.9</title>
+    <title>國語詞語探索遊戲 v12.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -292,7 +292,7 @@
         .article-box::-webkit-scrollbar-track { background: transparent; }
         .article-box::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
 
-        .article-box { background: white; padding: 26px 30px; border-radius: 20px; font-size: 1.22rem; line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: background-color 0.24s ease; flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
+        .article-box { background: white; padding: 26px 30px; border-radius: 20px; font-size: 1.22rem; line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: background-color 0.24s ease; flex: 1; min-height: 0; overflow-y: auto; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
         .article-box.drawer-open { background-color: #F4F2EE; }
 
         /* 短文首行標題（如《冰星求生》）置中顯示 */
@@ -554,8 +554,8 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.9 (v11.9)</div>
-    <div id="toast-container"></div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.0 (v12.0)</div>
+    <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="anti-cheat-watermark" aria-hidden="true"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -727,7 +727,7 @@
     <div id="game-over-modal" class="modal-overlay">
         <div class="modal-content overflow-hidden" style="width: 440px; max-width: 92%; padding: 38px 26px 26px 26px;">
             <div class="modal-header-bar" style="background: var(--btn-orange)"></div>
-            <button onclick="document.getElementById('game-over-modal').classList.remove('show')" class="close-btn"><i class="fas fa-times"></i></button>
+            <button type="button" onclick="closeGameOverModal()" class="close-btn"><i class="fas fa-times"></i></button>
 
             <i class="fas fa-trophy text-6xl mb-3 mt-1 text-yellow-400" style="filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));"></i>
             <h2 class="text-3xl font-black mb-4 text-gray-700">過關！</h2>
@@ -1019,6 +1019,8 @@
         let lastLbHash = "";
 
         // 視窗失焦遮蔽與防截圖保護狀態
+        let startGameToken = 0;
+        let resizeRafId = null;
         let antiScreenshotEnabled = true;
         let tempBlurTimeout = null;
 
@@ -1080,7 +1082,8 @@
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // 防止段落或說明文字最末端出現單一個字或單一標點符號成行
@@ -1465,6 +1468,10 @@
 
             currentUser = rawVal;
             isAdmin = adminWhitelist.includes(rawVal);
+            if (!isAdmin) {
+                antiScreenshotEnabled = true;
+                syncAntiScreenshotToggleBtnUI();
+            }
             saveAuthToStorage();
             loadSavesFromStorage();
             loadRecordsFromStorage();
@@ -1510,10 +1517,13 @@
             closeModal(true);
             closeFillBlankModal(true);
             closeLeaderboardModal();
-            document.getElementById('game-over-modal').classList.remove('show');
+            closeGameOverModal();
+            startGameToken++;
 
             currentUser = "";
             isAdmin = false;
+            antiScreenshotEnabled = true;
+            syncAntiScreenshotToggleBtnUI();
             currentLessonName = "";
             savedGameStates = {};
             lessonRecords = {};
@@ -1748,6 +1758,7 @@
         // 開始進入單元（進度與題庫分離熱更新）
         // =========================================
         async function startGame(unitName, forceNew = false) {
+            const reqToken = ++startGameToken;
             // 切換至遊戲畫面並隱藏大廳前，先解除大廳按鈕焦點，防止 Safari/Chrome 誤觸 window.blur 導致畫面空白
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
@@ -1760,7 +1771,7 @@
             stopTimer();
             closeModal(true);
             closeFillBlankModal(true);
-            document.getElementById('game-over-modal').classList.remove('show');
+            closeGameOverModal();
 
             let fetchedWords = [];
             let fetchedStories = [];
@@ -1772,16 +1783,19 @@
                 try {
                     const refreshParam = isAdmin ? '&refresh=1' : '';
                     const data = await fetchWithRetry(`${GAS_API_URL}?action=getUnit&unitName=${encodeURIComponent(unitName)}${refreshParam}`);
+                    if (reqToken !== startGameToken) return;
                     if (data.error) throw new Error(data.error);
                     fetchedWords = normalizeWordRows(data.words);
                     fetchedStories = (data.stories && Array.isArray(data.stories[unitName])) ? data.stories[unitName] : [];
                 } catch (err) {
+                    if (reqToken !== startGameToken) return;
                     hideLoader();
                     showToast(`<i class="fas fa-exclamation-triangle text-red-400"></i> 載入單元失敗：${escapeHtml(err.message)}`, 4000);
                     return;
                 }
             }
 
+            if (reqToken !== startGameToken) return;
             if (fetchedWords.length === 0) {
                 hideLoader();
                 showToast('<i class="fas fa-exclamation-circle text-yellow-300"></i> 此單元尚未設定語詞題庫');
@@ -1930,7 +1944,9 @@
         }
 
         function returnToLobby() {
+            startGameToken++;
             stopTimer();
+            startCell = null;
             clearPreviewLine();
             saveCurrentGameProgress();
             document.getElementById('game-container').style.display = 'none';
@@ -2018,68 +2034,71 @@
             GRID_SIZE = Math.max(8, maxLen + 2, Math.ceil(Math.sqrt(totalChars * 2.1)));
             GRID_SIZE = Math.min(16, GRID_SIZE);
 
-            // 最多嘗試擴張尺寸確保所有語詞成功放入（放寬至 20x20 作為極端防呆）
+            const dirs = [
+                { dr: 0, dc: 1 },  // 水平向右
+                { dr: 1, dc: 0 },  // 垂直向下
+                { dr: 1, dc: 1 }   // 右下斜向
+            ];
+
+            // 每個尺寸最多整盤重試 3 次，並支援擴張至 20x20 作為極端防呆
             for (let sizeTry = GRID_SIZE; sizeTry <= 20; sizeTry++) {
                 GRID_SIZE = sizeTry;
-                const board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
-                const placed = [];
-                const dirs = [
-                    { dr: 0, dc: 1 },  // 水平向右
-                    { dr: 1, dc: 0 },  // 垂直向下
-                    { dr: 1, dc: 1 }   // 右下斜向
-                ];
+                for (let boardRetry = 0; boardRetry < 3; boardRetry++) {
+                    const board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+                    const placed = [];
+                    let allPlaced = true;
 
-                let allPlaced = true;
-                for (const word of words) {
-                    let success = false;
-                    for (let attempt = 0; attempt < 250; attempt++) {
-                        const dir = dirs[Math.floor(Math.random() * dirs.length)];
-                        const maxR = dir.dr === 0 ? GRID_SIZE - 1 : GRID_SIZE - word.length;
-                        const maxC = dir.dc === 0 ? GRID_SIZE - 1 : GRID_SIZE - word.length;
-                        if (maxR < 0 || maxC < 0) continue;
+                    for (const word of words) {
+                        let success = false;
+                        for (let attempt = 0; attempt < 250; attempt++) {
+                            const dir = dirs[Math.floor(Math.random() * dirs.length)];
+                            const maxR = dir.dr === 0 ? GRID_SIZE - 1 : GRID_SIZE - word.length;
+                            const maxC = dir.dc === 0 ? GRID_SIZE - 1 : GRID_SIZE - word.length;
+                            if (maxR < 0 || maxC < 0) continue;
 
-                        const r0 = Math.floor(Math.random() * (maxR + 1));
-                        const c0 = Math.floor(Math.random() * (maxC + 1));
+                            const r0 = Math.floor(Math.random() * (maxR + 1));
+                            const c0 = Math.floor(Math.random() * (maxC + 1));
 
-                        let canPlace = true;
-                        for (let i = 0; i < word.length; i++) {
-                            const ch = board[r0 + i * dir.dr][c0 + i * dir.dc];
-                            if (ch !== '' && ch !== word[i]) {
-                                canPlace = false;
+                            let canPlace = true;
+                            for (let i = 0; i < word.length; i++) {
+                                const ch = board[r0 + i * dir.dr][c0 + i * dir.dc];
+                                if (ch !== '' && ch !== word[i]) {
+                                    canPlace = false;
+                                    break;
+                                }
+                            }
+
+                            if (canPlace) {
+                                const cells = [];
+                                for (let i = 0; i < word.length; i++) {
+                                    const rr = r0 + i * dir.dr;
+                                    const cc = c0 + i * dir.dc;
+                                    board[rr][cc] = word[i];
+                                    cells.push({ r: rr, c: cc });
+                                }
+                                placed.push({ word, cells });
+                                success = true;
                                 break;
                             }
                         }
-
-                        if (canPlace) {
-                            const cells = [];
-                            for (let i = 0; i < word.length; i++) {
-                                const rr = r0 + i * dir.dr;
-                                const cc = c0 + i * dir.dc;
-                                board[rr][cc] = word[i];
-                                cells.push({ r: rr, c: cc });
-                            }
-                            placed.push({ word, cells });
-                            success = true;
+                        if (!success) {
+                            allPlaced = false;
                             break;
                         }
                     }
-                    if (!success) {
-                        allPlaced = false;
-                        break;
-                    }
-                }
 
-                if (allPlaced) {
-                    for (let r = 0; r < GRID_SIZE; r++) {
-                        for (let c = 0; c < GRID_SIZE; c++) {
-                            if (board[r][c] === '') {
-                                board[r][c] = FILLER_CHARS[Math.floor(Math.random() * FILLER_CHARS.length)];
+                    if (allPlaced) {
+                        for (let r = 0; r < GRID_SIZE; r++) {
+                            for (let c = 0; c < GRID_SIZE; c++) {
+                                if (board[r][c] === '') {
+                                    board[r][c] = FILLER_CHARS[Math.floor(Math.random() * FILLER_CHARS.length)];
+                                }
                             }
                         }
+                        grid = board;
+                        placedWordsInfo = placed;
+                        return;
                     }
-                    grid = board;
-                    placedWordsInfo = placed;
-                    return;
                 }
             }
         }
@@ -2110,27 +2129,53 @@
             gridEl.style.setProperty('--cell-font-size', `${fontPx}px`);
         }
 
+        function ensureGridPreviewLine(container) {
+            if (!container) return null;
+            if (!previewLine || previewLine.parentNode !== container) {
+                previewLine = document.createElement('div');
+                previewLine.id = 'grid-preview-line';
+                previewLine.className = 'preview-line';
+                previewLine.style.display = 'none';
+                container.appendChild(previewLine);
+            }
+            return previewLine;
+        }
+
         function renderGrid() {
             const container = document.getElementById('grid-container');
             container.innerHTML = '';
             container.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
             container.style.gridTemplateRows = `repeat(${GRID_SIZE}, 1fr)`;
 
+            if (!container.dataset.gridBound) {
+                container.dataset.gridBound = '1';
+                container.addEventListener('click', (e) => {
+                    const cellEl = e.target.closest('.cell');
+                    if (!cellEl || !container.contains(cellEl)) return;
+                    handleCellClick(Number(cellEl.dataset.r), Number(cellEl.dataset.c));
+                });
+                container.addEventListener('mouseover', (e) => {
+                    if (!startCell) return;
+                    const cellEl = e.target.closest('.cell');
+                    if (!cellEl || !container.contains(cellEl)) return;
+                    updatePreviewPath(startCell, { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c) });
+                });
+            }
+
+            const frag = document.createDocumentFragment();
             for (let r = 0; r < GRID_SIZE; r++) {
                 for (let c = 0; c < GRID_SIZE; c++) {
                     const cell = document.createElement('div');
                     cell.className = 'cell';
                     cell.dataset.r = r;
                     cell.dataset.c = c;
-                    cell.innerText = grid[r][c];
-
-                    cell.addEventListener('click', () => handleCellClick(r, c));
-                    cell.addEventListener('mouseenter', () => {
-                        if (startCell) updatePreviewPath(startCell, { r, c });
-                    });
-                    container.appendChild(cell);
+                    cell.textContent = grid[r][c];
+                    frag.appendChild(cell);
                 }
             }
+            container.appendChild(frag);
+            previewLine = null;
+            ensureGridPreviewLine(container);
             requestAnimationFrame(resizeGrid);
         }
 
@@ -2156,8 +2201,7 @@
 
         function clearPreviewLine() {
             if (previewLine) {
-                previewLine.remove();
-                previewLine = null;
+                previewLine.style.display = 'none';
             }
             document.querySelectorAll('#grid-container .cell.path-preview').forEach(el => el.classList.remove('path-preview'));
         }
@@ -2185,15 +2229,16 @@
             const y2 = endEl.offsetTop + endEl.offsetHeight / 2;
             const dist = Math.hypot(x2 - x1, y2 - y1);
             const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
+            const lineH = Math.max(12, startEl.offsetHeight * 0.52);
 
-            previewLine = document.createElement('div');
-            previewLine.className = 'preview-line';
-            previewLine.style.width = `${dist}px`;
-            previewLine.style.height = `${Math.max(12, startEl.offsetHeight * 0.52)}px`;
-            previewLine.style.left = `${x1}px`;
-            previewLine.style.top = `${y1 - Math.max(12, startEl.offsetHeight * 0.52) / 2}px`;
-            previewLine.style.transform = `rotate(${angle}deg)`;
-            container.appendChild(previewLine);
+            const lineEl = ensureGridPreviewLine(container);
+            if (!lineEl) return;
+            lineEl.style.width = `${dist}px`;
+            lineEl.style.height = `${lineH}px`;
+            lineEl.style.left = `${x1}px`;
+            lineEl.style.top = `${y1 - lineH / 2}px`;
+            lineEl.style.transform = `rotate(${angle}deg)`;
+            lineEl.style.display = 'block';
         }
 
         function handleCellClick(r, c) {
@@ -2429,6 +2474,7 @@
                 if (aFound !== bFound) return aFound - bFound;
                 return a.word.length - b.word.length;
             });
+            const listFrag = document.createDocumentFragment();
             sorted.forEach(item => {
                 const tag = document.createElement('div');
                 const isFound = foundWords.includes(item.word);
@@ -2449,8 +2495,9 @@
                 if (isFound) {
                     tag.onclick = () => openModal(item.word, false);
                 }
-                container.appendChild(tag);
+                listFrag.appendChild(tag);
             });
+            container.appendChild(listFrag);
 
             document.getElementById('found-count').innerText = foundWords.length;
             document.getElementById('total-count').innerText = currentLessonData.length;
@@ -2653,6 +2700,10 @@
 
         function startFillInTheBlankTest() {
             if (isCheckingAnswers) return;
+            if (isEndGameTriggered) {
+                document.getElementById('game-over-modal').classList.add('show');
+                return;
+            }
             if (phase1BaseScore === null) {
                 phase1BaseScore = score;
             } else if (score !== phase1BaseScore) {
@@ -2822,13 +2873,16 @@
             const allWords = currentLessonData.map(item => item.word);
             const maxBlanks = getMaxBlanksForUnit(currentLessonName);
 
-            // 長詞優先比對並使用佔位符，避免長詞包含短詞與切斷 <u> 標籤
+            // 長詞優先比對並遮罩已占用區段，避免長短詞重疊搶格，同時使用函數式替換避免 $ 字元干擾
             const sortedWords = [...allWords].sort((a, b) => b.length - a.length);
             const matchedInText = [];
+            let scanText = aiText;
             sortedWords.forEach(w => {
-                const flexRegex = new RegExp(w.split('').map(ch => escapeRegExp(ch)).join('(?:<\\/?u>)*'));
-                if (flexRegex.test(aiText)) {
+                const flexRegex = new RegExp(Array.from(w).map(ch => escapeRegExp(ch)).join('(?:<\\/?u>)*'));
+                const m = scanText.match(flexRegex);
+                if (m) {
                     matchedInText.push(w);
+                    scanText = scanText.replace(flexRegex, (hit) => '\u0000'.repeat(hit.length));
                 }
             });
 
@@ -2838,7 +2892,7 @@
 
             blankOrderSorted.forEach((w, idx) => {
                 const ph = `__PH_${idx}__`;
-                const flexRegex = new RegExp(w.split('').map(ch => escapeRegExp(ch)).join('(?:<\\/?u>)*'));
+                const flexRegex = new RegExp(Array.from(w).map(ch => escapeRegExp(ch)).join('(?:<\\/?u>)*'));
                 aiText = aiText.replace(flexRegex, (matchedStr) => {
                     // 保護 <u> 標籤閉合，防止專名號底線外溢
                     const openCount = (matchedStr.match(/<u>/g) || []).length;
@@ -2853,7 +2907,7 @@
             });
 
             Object.keys(placeholders).forEach(ph => {
-                aiText = aiText.replace(ph, placeholders[ph]);
+                aiText = aiText.replace(ph, () => placeholders[ph]);
             });
 
             // 清除空的 <u></u> 標籤，防止殘留空底線
@@ -3687,9 +3741,19 @@
             });
         }
 
-        function openLeaderboardFromGameOver() {
-            document.getElementById('game-over-modal').classList.remove('show');
+        function closeGameOverModal() {
+            const modal = document.getElementById('game-over-modal');
+            if (modal) modal.classList.remove('show');
             stopFireworks();
+        }
+
+        function openLeaderboardFromGameOver() {
+            closeGameOverModal();
+            currentRankSort = 'score';
+            ['score', 'time', 'incomplete'].forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                if (el) el.classList.toggle('active', tab === 'score');
+            });
             openLeaderboardModal(currentLessonName);
         }
 
@@ -3782,6 +3846,7 @@
                         lastLbHash = hash;
                         globalLeaderboard = data.leaderboard;
                         syncCloudRecordsToLobby();
+                        renderLobbyButtons();
                         if (document.getElementById('leaderboard-modal').classList.contains('show')) {
                             renderLeaderboard(force);
                         }
@@ -4016,21 +4081,24 @@
             updateCheckButtonVisibility();
         }
 
+        function syncAntiScreenshotToggleBtnUI() {
+            const btn = document.getElementById('debug-anticheat-btn');
+            if (!btn) return;
+            if (antiScreenshotEnabled) {
+                btn.innerText = '3. 防截圖保護：開啟';
+                btn.className = 'bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
+            } else {
+                btn.innerText = '3. 防截圖保護：關閉';
+                btn.className = 'bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
+            }
+        }
+
         function debugToggleAntiScreenshot() {
             if (!isAdmin) return;
             antiScreenshotEnabled = !antiScreenshotEnabled;
             if (!antiScreenshotEnabled) clearInstantBlurMask(true);
             updateAntiCheatWatermark();
-            const btn = document.getElementById('debug-anticheat-btn');
-            if (btn) {
-                if (antiScreenshotEnabled) {
-                    btn.innerText = '3. 防截圖保護：開啟';
-                    btn.className = 'bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
-                } else {
-                    btn.innerText = '3. 防截圖保護：關閉';
-                    btn.className = 'bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full';
-                }
-            }
+            syncAntiScreenshotToggleBtnUI();
             showToast(antiScreenshotEnabled ? '<i class="fas fa-shield-alt text-green-400"></i> 防截圖保護已開啟' : '<i class="fas fa-shield-alt text-gray-400"></i> 防截圖保護已暫時關閉');
         }
 
@@ -4115,8 +4183,7 @@
                 wm.style.backgroundImage = '';
                 return;
             }
-            const label = `${currentUser} · 課堂測驗禁止截圖`;
-            const safeLabel = label.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const safeLabel = escapeHtml(`${currentUser} · 課堂測驗禁止截圖`);
             const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><text x="160" y="95" text-anchor="middle" fill="#696561" fill-opacity="0.065" font-size="14" font-weight="700" font-family="sans-serif" transform="rotate(-24 160 90)">${safeLabel}</text></svg>`;
             wm.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
             wm.classList.add('active');
@@ -4168,6 +4235,8 @@
             screenshotShieldLocked = true;
             blurLockUntil = Math.max(blurLockUntil, now + cooldownMs);
             document.body.classList.add('window-blurred');
+            const shieldOverlay = document.getElementById('screenshot-shield-overlay');
+            if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'false');
 
             const titleEl = document.getElementById('shield-title');
             const reasonEl = document.getElementById('shield-reason');
@@ -4211,6 +4280,8 @@
         function applyInstantBlurMask(softOnly = true) {
             if (!antiScreenshotEnabled) return;
             document.body.classList.add('window-blurred');
+            const shieldOverlay = document.getElementById('screenshot-shield-overlay');
+            if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'false');
             clearTimeout(tempBlurTimeout);
             if (!screenshotShieldLocked) {
                 const titleEl = document.getElementById('shield-title');
@@ -4235,6 +4306,8 @@
             clearInterval(shieldCooldownInterval);
             shieldCooldownInterval = null;
             document.body.classList.remove('window-blurred');
+            const shieldOverlay = document.getElementById('screenshot-shield-overlay');
+            if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'true');
         }
 
         (function initAntiScreenshotProtection() {
@@ -4448,24 +4521,45 @@
         }
 
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const closeEssayConfirm = document.getElementById('close-essay-confirm-modal');
-                if (closeEssayConfirm && closeEssayConfirm.classList.contains('show')) {
-                    closeEssayConfirmModal();
-                } else if (activeBlankZone) {
-                    closeWordDrawer();
-                }
+            if (e.key !== 'Escape') return;
+            if (screenshotShieldLocked) return;
+
+            if (document.getElementById('close-essay-confirm-modal')?.classList.contains('show')) {
+                closeEssayConfirmModal();
+            } else if (document.getElementById('logout-confirm-modal')?.classList.contains('show')) {
+                closeLogoutConfirmModal();
+            } else if (document.getElementById('login-modal')?.classList.contains('show')) {
+                closeLoginModal();
+            } else if (document.getElementById('leaderboard-modal')?.classList.contains('show')) {
+                closeLeaderboardModal();
+            } else if (document.getElementById('game-over-modal')?.classList.contains('show')) {
+                closeGameOverModal();
+            } else if (document.getElementById('learning-modal')?.classList.contains('show')) {
+                closeModal(false);
+            } else if (activeBlankZone) {
+                closeWordDrawer();
             }
         });
 
         window.addEventListener('resize', () => {
-            if (document.getElementById('game-container').style.display === 'flex') {
-                resizeGrid();
-                updateWordListScrollHint();
-            }
-            if (activeBlankZone) {
-                centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
-            }
+            if (resizeRafId) return;
+            resizeRafId = requestAnimationFrame(() => {
+                resizeRafId = null;
+                if (document.getElementById('game-container').style.display === 'flex') {
+                    resizeGrid();
+                    updateWordListScrollHint();
+                }
+                if (activeBlankZone) {
+                    centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
+                }
+                const debugPanel = document.getElementById('debug-panel');
+                if (debugPanel && debugPanel.style.left) {
+                    const maxX = Math.max(8, window.innerWidth - debugPanel.offsetWidth - 8);
+                    const maxY = Math.max(8, window.innerHeight - debugPanel.offsetHeight - 8);
+                    debugPanel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(debugPanel.style.left) || 8))}px`;
+                    debugPanel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(debugPanel.style.top) || 8))}px`;
+                }
+            });
         });
 
         window.addEventListener('DOMContentLoaded', initApp);
