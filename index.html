@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.5</title>
+    <title>國語找字遊戲 v11.6</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="zhuyin_dict.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -276,6 +276,7 @@
         .article-para {
             text-align: justify;
             text-justify: inter-ideograph;
+            text-indent: 2em;
             line-break: strict;
             word-break: normal;
             overflow-wrap: break-word;
@@ -359,62 +360,95 @@
             display: inline;
         }
 
-        /* 短文測驗直式注音排版（台灣國小課本右側旁注樣式） */
+        /* 短文測驗直式注音排版（台灣國小課本右側旁注樣式：國字維持原字級、每段嚴格空兩格、左右對齊） */
         .article-box.show-zhuyin {
             line-height: 2.55;
-            letter-spacing: 0.02em;
+            letter-spacing: 0;
         }
-        #article-container:not(.show-zhuyin) .zy-box {
+        #article-container.show-zhuyin .article-para {
+            text-align: justify;
+            text-justify: inter-word;
+            text-indent: 3.12em;
+            text-wrap: normal;
+        }
+        #article-container.show-zhuyin .article-title {
+            text-indent: 0;
+        }
+        #article-container:not(.show-zhuyin) .zy-box,
+        #article-container:not(.show-zhuyin) .zy-sp {
             display: none !important;
+        }
+        #article-container.show-zhuyin .zy-sp {
+            display: inline;
+            font-size: 0.06em;
+            text-indent: 0;
         }
         #article-container.show-zhuyin .zy-char {
             display: inline-flex;
             align-items: center;
+            justify-content: flex-start;
+            width: 1.54em;
+            font-size: 1em;
+            font-family: inherit;
+            font-weight: inherit;
             vertical-align: baseline;
-            margin-right: 0.14em;
-            line-height: 1.15;
+            line-height: 1.1;
+            text-indent: 0;
         }
         #article-container.show-zhuyin .zy-han {
             display: inline-block;
-            line-height: 1.15;
+            width: 1em;
+            font-size: 1em;
+            font-family: inherit;
+            font-weight: inherit;
+            text-align: center;
+            line-height: 1.1;
+            flex-shrink: 0;
+            text-indent: 0;
         }
         #article-container.show-zhuyin .zy-box {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            margin-left: 0.04em;
+            justify-content: flex-start;
+            width: 0.54em;
+            height: 1.06em;
+            padding-left: 0.04em;
+            box-sizing: border-box;
+            flex-shrink: 0;
             line-height: 1;
             font-family: 'BiauKai', 'DFKai-SB', 'PingFang TC', 'Noto Sans TC', sans-serif;
             color: #5C5650;
             font-weight: 600;
             user-select: none;
             -webkit-user-select: none;
+            text-indent: 0;
         }
         #article-container.show-zhuyin .zy-box.zy-neutral {
             flex-direction: column;
+            justify-content: center;
         }
         #article-container.show-zhuyin .zy-dot {
-            font-size: 0.4em;
-            line-height: 0.52;
-            margin-bottom: 0.05em;
+            font-size: 0.34em;
+            line-height: 0.5;
+            margin-bottom: 0.04em;
         }
         #article-container.show-zhuyin .zy-syms {
             display: inline-flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 0.42em;
+            font-size: 0.34em;
             line-height: 1.02;
         }
         #article-container.show-zhuyin .zy-tone {
-            font-size: 0.44em;
+            font-size: 0.36em;
             line-height: 1;
-            margin-left: 0.03em;
-            transform: translateY(-0.06em);
+            margin-left: 0.02em;
+            transform: translateY(-0.04em);
         }
 
         /* 使用 em 相對單位，讓填空框隨文章字體大小自動等比例縮放，並支援題號 ① ② ③ 顯示 */
-        .dropzone { display: inline-block; min-width: 4.2em; height: 1.9em; margin: 0 0.25em; border-bottom: 3px solid var(--btn-blue); background: #EDF1F4; vertical-align: middle; text-align: center; line-height: 1.9em; border-radius: 8px 8px 0 0; color: var(--btn-blue); font-weight: bold; transition: all 0.25s; cursor: pointer; padding: 0 0.55em; position: relative; font-size: 0.95em; }
+        .dropzone { display: inline-block; min-width: 4.2em; height: 1.9em; margin: 0 0.25em; border-bottom: 3px solid var(--btn-blue); background: #EDF1F4; vertical-align: middle; text-align: center; text-indent: 0; line-height: 1.9em; border-radius: 8px 8px 0 0; color: var(--btn-blue); font-weight: bold; transition: all 0.25s; cursor: pointer; padding: 0 0.55em; position: relative; font-size: 0.95em; }
         /* 空格尚未填入時顯示題號 ① ② ③，不影響 zone.innerText 判斷 */
         .dropzone:not(.filled):not(.correct)::before {
             content: attr(data-circled);
@@ -500,7 +534,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.5 (v11.5)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.6 (v11.6)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -2782,13 +2816,14 @@
             aiText = aiText.replace(/<u>\s*(<span class="dropzone"[^>]*><\/span>)\s*<\/u>/g, '$1');
             aiText = aiText.replace(/<u>\s*<\/u>/g, '');
 
-            // 將文章依段落分割，首行篇名置中渲染，內文套用左右對齊、標點綁定與段尾防孤字保護
+            // 將文章依段落分割，首行篇名置中渲染，內文移除原始段首空白改由 CSS text-indent 嚴格控制首行空兩格
             const titleHtml = storyTitleLine ? `<div class="article-title">${storyTitleLine}</div>` : '';
             const rawParas = aiText.split(/\r?\n/).filter(p => p.trim() !== '');
             const paragraphsHtml = rawParas
                 .map((p) => {
-                    let processedP = preventOrphanText(p);
-                    // 在單一段落內將填空框與前後緊鄰的引號或標點符號綁定，不跨行也不吞噬段首全形縮排空白
+                    const cleanP = p.replace(/^[\s\u3000]+/, '');
+                    let processedP = preventOrphanText(cleanP);
+                    // 在單一段落內將填空框與前後緊鄰的引號或標點符號綁定，不跨行也不影響段首縮排
                     processedP = processedP.replace(
                         /([「『（《〈“‘]?<span class="dropzone"[^>]*><\/span>[」』）》〉”’，。、！？；：…—.!?;:)]*)/g,
                         '<span class="nowrap-zone">$1</span>'
@@ -2954,7 +2989,15 @@
         function annotateArticleWithZhuyin(articleContainer) {
             if (!articleContainer || !window.ZHUYIN_DICT) return;
             const blocks = articleContainer.querySelectorAll('.article-title, .article-para');
+            const makeSpaceNode = () => {
+                const sp = document.createElement('span');
+                sp.className = 'zy-sp';
+                sp.textContent = ' ';
+                return sp;
+            };
+
             blocks.forEach(block => {
+                const isPara = block.classList.contains('article-para');
                 // 依 .dropzone 切分連續文字區段，確保跨 <u> 專名號仍可做完整詞彙破音字比對
                 const segments = [];
                 let currentSeg = [];
@@ -2974,7 +3017,7 @@
                         }
                         return;
                     }
-                    if (node.classList.contains('zy-char')) return;
+                    if (node.classList.contains('zy-char') || node.classList.contains('zy-sp')) return;
                     Array.from(node.childNodes).forEach(walk);
                 };
                 walk(block);
@@ -3034,6 +3077,10 @@
                                 } else {
                                     frag.appendChild(zyNode);
                                 }
+                                // 在字與字之間插入可斷行對齊用的微空白，使左右對齊 (text-align: justify) 於注音模式下完全生效
+                                if (isPara) {
+                                    frag.appendChild(makeSpaceNode());
+                                }
                             } else {
                                 plainBuf += val[j];
                             }
@@ -3045,6 +3092,20 @@
                         node.parentNode.replaceChild(frag, node);
                     });
                 });
+
+                // 在 .nowrap-zone（填空框）後方也補上可對齊微空白，並移除段落最末端的尾隨微空白
+                if (isPara) {
+                    block.querySelectorAll('.nowrap-zone').forEach(nz => {
+                        if (nz.nextSibling && !(nz.nextSibling.nodeType === Node.ELEMENT_NODE && nz.nextSibling.classList.contains('zy-sp'))) {
+                            nz.parentNode.insertBefore(makeSpaceNode(), nz.nextSibling);
+                        }
+                    });
+                    const allSpaces = block.querySelectorAll('.zy-sp');
+                    if (allSpaces.length > 0) {
+                        const lastSp = allSpaces[allSpaces.length - 1];
+                        if (!lastSp.nextSibling) lastSp.remove();
+                    }
+                }
             });
             articleContainer.dataset.zhuyinReady = '1';
         }
