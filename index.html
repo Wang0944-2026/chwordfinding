@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語找字遊戲 v11.6</title>
+    <title>國語找字遊戲 v11.7</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="zhuyin_dict.js" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -448,7 +448,7 @@
         }
 
         /* 使用 em 相對單位，讓填空框隨文章字體大小自動等比例縮放，並支援題號 ① ② ③ 顯示 */
-        .dropzone { display: inline-block; min-width: 4.2em; height: 1.9em; margin: 0 0.25em; border-bottom: 3px solid var(--btn-blue); background: #EDF1F4; vertical-align: middle; text-align: center; text-indent: 0; line-height: 1.9em; border-radius: 8px 8px 0 0; color: var(--btn-blue); font-weight: bold; transition: all 0.25s; cursor: pointer; padding: 0 0.55em; position: relative; font-size: 0.95em; }
+        .dropzone { display: inline-block; min-width: 4.2em; height: 1.9em; margin: 0 0.25em; border-bottom: 3px solid var(--btn-blue); background: #EDF1F4; vertical-align: middle; text-align: center; text-indent: 0; line-height: 1.9em; border-radius: 8px 8px 0 0; color: var(--btn-blue); font-weight: bold; transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease; cursor: pointer; padding: 0 0.55em; position: relative; font-size: 0.95em; }
         /* 空格尚未填入時顯示題號 ① ② ③，不影響 zone.innerText 判斷 */
         .dropzone:not(.filled):not(.correct)::before {
             content: attr(data-circled);
@@ -477,12 +477,12 @@
             pointer-events: none;
         }
         .dropzone.active-target { background: #D5E1E8; border-bottom-color: var(--btn-orange); }
-        .dropzone.correct { background: var(--cell-found-bg); border-bottom-color: var(--cell-found-border); color: white; pointer-events: none; transform: scale(1.05); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .dropzone.wrong { background: #FCE8E8; border-bottom-color: #E74C3C; color: #C0392B; animation: shake 0.4s; }
+        .dropzone.correct { background: var(--cell-found-bg); border-bottom-color: var(--cell-found-border); color: white; pointer-events: none; transform: scale(1.03); box-shadow: 0 4px 10px rgba(188, 138, 89, 0.24); animation: correctPop 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+        .dropzone.wrong { background: #FCE8E8; border-bottom-color: #E74C3C; color: #C0392B; animation: shake 0.48s ease-in-out; }
         .dropzone.filled { background: var(--btn-blue); color: white; border-bottom-color: var(--btn-blue-hover); }
-        .dropzone.checking { animation: pulseCheck 0.5s infinite; border-bottom-color: var(--btn-orange); background: #FFF3E0; color: var(--text-main); }
+        .dropzone.checking { animation: pulseCheck 0.78s ease-in-out infinite; border-bottom-color: var(--btn-orange); background: #FFF7EB; color: var(--text-main); box-shadow: 0 0 0 5px rgba(212, 187, 165, 0.42); }
 
-        .coin-popup { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); color: #F1C40F; font-weight: 900; font-size: 1.2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2); pointer-events: none; z-index: 50; animation: floatUp 0.8s forwards ease-out; opacity: 0; }
+        .coin-popup { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); color: #F1C40F; font-weight: 900; font-size: 1.2rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2); pointer-events: none; z-index: 50; animation: floatUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; opacity: 0; }
 
         .guide-arrow { position: absolute; top: -55px; left: 50%; transform: translateX(-50%); animation: bounceUpDown 1s infinite; color: var(--btn-orange); font-size: 2rem; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.15)); z-index: 20; pointer-events: none; }
         @keyframes bounceUpDown { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -10px); } }
@@ -492,28 +492,6 @@
         .drag-word:hover { background: #EDF1F4; transform: translateY(-1px); }
         .drag-word:active { transform: translateY(3px); box-shadow: none; }
         .drag-word.selected-option { background: var(--btn-blue); color: #FFFFFF; box-shadow: 0 3px 0 var(--btn-blue-hover); }
-        .drag-word.used-elsewhere {
-            background: #F3F4F6;
-            border-color: #D1D5DB;
-            color: #9CA3AF;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
-        .drag-word.used-elsewhere:hover {
-            background: #F3F4F6;
-            transform: none;
-        }
-        .drag-word .used-badge {
-            display: inline-block;
-            font-size: 0.72rem;
-            background: #E5E7EB;
-            color: #6B7280;
-            padding: 1px 6px;
-            border-radius: 999px;
-            margin-left: 5px;
-            font-weight: 700;
-            vertical-align: middle;
-        }
 
         #toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 10050; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 92vw; }
         .toast-item { background: rgba(45, 43, 40, 0.92); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 0.92rem; font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.18); display: inline-flex; align-items: center; gap: 8px; animation: fadeIn 0.25s ease; }
@@ -526,15 +504,16 @@
         @keyframes pop { 0% { transform: scale(0.9); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-        @keyframes pulseCheck { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-        @keyframes floatUp { 0% { transform: translate(-50%, 0) scale(0.8); opacity: 1; } 100% { transform: translate(-50%, -40px) scale(1.2); opacity: 0; } }
+        @keyframes pulseCheck { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        @keyframes correctPop { 0% { transform: scale(0.96); } 55% { transform: scale(1.08); } 100% { transform: scale(1.03); } }
+        @keyframes floatUp { 0% { transform: translate(-50%, 4px) scale(0.85); opacity: 0; } 22% { opacity: 1; } 100% { transform: translate(-50%, -44px) scale(1.12); opacity: 0; } }
         @keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
         @keyframes progress-stripes { from { background-position: 1rem 0; } to { background-position: 0 0; } }
     </style>
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 11.6 (v11.6)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 11.7 (v11.7)</div>
     <div id="toast-container"></div>
 
     <div id="init-loader">
@@ -3195,20 +3174,6 @@
             }
         }
 
-        function getWordsUsedInOtherBlanks(excludeZone) {
-            const usedMap = {};
-            document.querySelectorAll('#article-container .dropzone').forEach(z => {
-                if (z === excludeZone) return;
-                if (z.classList.contains('filled') || z.classList.contains('correct')) {
-                    const txt = z.innerText.trim();
-                    if (txt && !usedMap[txt]) {
-                        usedMap[txt] = z.dataset.circled || `(${z.dataset.num || ''})`;
-                    }
-                }
-            });
-            return usedMap;
-        }
-
         function renderWordBankForZone(zone) {
             const bank = document.getElementById('word-bank-container');
             if (!bank || !zone) return;
@@ -3220,32 +3185,20 @@
             }
 
             const currentFilled = zone.classList.contains('filled') ? zone.innerText.trim() : '';
-            const usedElsewhereMap = getWordsUsedInOtherBlanks(zone);
 
             zone._drawerOptions.forEach(w => {
                 const el = document.createElement('button');
                 el.type = 'button';
-                const usedIn = (currentFilled !== w) ? usedElsewhereMap[w] : '';
-                if (usedIn) {
-                    el.className = 'drag-word used-elsewhere';
-                    el.dataset.word = w;
-                    el.dataset.usedIn = usedIn;
-                    el.innerHTML = `<span>${escapeHtml(w)}</span><span class="used-badge">已填於${escapeHtml(usedIn)}</span>`;
-                    el.addEventListener('click', () => {
-                        showToast(`<i class="fas fa-ban text-orange-300"></i> 「${escapeHtml(w)}」已填在第 ${escapeHtml(usedIn)} 格，同篇文章不可重複填入喔！`);
-                    });
-                } else {
-                    el.className = 'drag-word' + (currentFilled === w ? ' selected-option' : '');
-                    el.dataset.word = w;
-                    el.innerText = w;
-                    el.addEventListener('click', () => {
-                        if (isCheckingAnswers || !activeBlankZone) return;
-                        const targetZone = activeBlankZone;
-                        if (placeWordIntoZone(w, targetZone)) {
-                            closeWordDrawer();
-                        }
-                    });
-                }
+                el.className = 'drag-word' + (currentFilled === w ? ' selected-option' : '');
+                el.dataset.word = w;
+                el.innerText = w;
+                el.addEventListener('click', () => {
+                    if (isCheckingAnswers || !activeBlankZone) return;
+                    const targetZone = activeBlankZone;
+                    if (placeWordIntoZone(w, targetZone)) {
+                        closeWordDrawer();
+                    }
+                });
 
                 bank.appendChild(el);
             });
@@ -3393,11 +3346,6 @@
 
         function placeWordIntoZone(wordStr, zone) {
             if (!wordStr || !zone || isCheckingAnswers || zone.classList.contains('correct')) return false;
-            const usedIn = getWordsUsedInOtherBlanks(zone)[wordStr];
-            if (usedIn) {
-                showToast(`<i class="fas fa-ban text-orange-300"></i> 「${escapeHtml(wordStr)}」已填在第 ${escapeHtml(usedIn)} 格，同篇文章不可重複填入喔！`);
-                return false;
-            }
             zone.innerText = wordStr;
             zone.classList.remove('wrong');
             zone.classList.add('filled');
@@ -3444,7 +3392,7 @@
             }
         }
 
-        // 動態巡航批改答案
+        // 動態巡航批改答案（從容自然的節奏，僅在空格超出舒適視野時平滑捲動）
         async function checkAllAnswers() {
             if (isCheckingAnswers) return;
             closeWordDrawer();
@@ -3454,15 +3402,28 @@
             checkBtn.disabled = true;
 
             try {
+                const articleBox = document.getElementById('article-container');
                 const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
                 const wrongDetails = [];
 
                 for (const zone of zones) {
                     if (token !== essaySessionToken) return;
                     if (zone.classList.contains('correct')) continue;
-                    scrollZoneInsideArticle(zone, 'center');
+
+                    // 僅當目前空格接近視野邊緣或超出可視區時才平滑捲動，避免每格都跳動捲軸
+                    if (articleBox) {
+                        const boxRect = articleBox.getBoundingClientRect();
+                        const zRect = zone.getBoundingClientRect();
+                        const relTop = (zRect.top - boxRect.top) / Math.max(1, boxRect.height);
+                        if (relTop < 0.16 || relTop > 0.72) {
+                            scrollZoneInsideArticle(zone, 'center');
+                            await new Promise(r => setTimeout(r, 320));
+                            if (token !== essaySessionToken) return;
+                        }
+                    }
+
                     zone.classList.add('checking');
-                    await new Promise(r => setTimeout(r, 220));
+                    await new Promise(r => setTimeout(r, 420));
                     zone.classList.remove('checking');
                     if (token !== essaySessionToken) return;
 
@@ -3479,7 +3440,7 @@
                             coin.className = 'coin-popup';
                             coin.innerText = '+20';
                             zone.appendChild(coin);
-                            setTimeout(() => coin.remove(), 850);
+                            setTimeout(() => coin.remove(), 1200);
                         }
                     } else {
                         zone.dataset.failed = '1';
@@ -3487,6 +3448,9 @@
                         zone.classList.add('wrong');
                         wrongDetails.push({ num: zone.dataset.num, filledWord: userWord, zone });
                     }
+
+                    // 揭曉該格對錯後稍作停頓，再自然移動至下一格
+                    await new Promise(r => setTimeout(r, 320));
                 }
 
                 if (token !== essaySessionToken) return;
@@ -3507,7 +3471,7 @@
                         </div>
                     `;
 
-                    await new Promise(r => setTimeout(r, 750));
+                    await new Promise(r => setTimeout(r, 1200));
                     if (token !== essaySessionToken) return;
                     wrongDetails.forEach(d => returnWordFromZone(d.zone, true));
                 } else {
