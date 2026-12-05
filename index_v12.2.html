@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.1</title>
+    <title>國語詞語探索遊戲 v12.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -300,29 +300,26 @@
             text-wrap: pretty;
             margin: 0 0 0.35em 0;
             border-radius: 14px;
-            padding: 6px 10px;
+            padding: 10px 14px;
             border: 2px solid transparent;
-            transition: filter 0.24s ease, opacity 0.24s ease, transform 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, padding 0.24s ease;
+            transition: filter 0.24s ease, opacity 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
         }
         .article-para:last-child {
             margin-bottom: 0;
         }
 
-        /* 選詞抽屜開啟時：背景文章與非當前段落霧化，僅保留正在填答的段落清晰並置中聚焦 */
+        /* 選詞抽屜開啟時：僅霧化其餘段落，聚焦段落保持完全相同的版面尺寸、單行字數與行距，不重排跳動 */
         #article-container.drawer-open .article-title,
         #article-container.drawer-open .article-para:not(.focus-para) {
             filter: blur(6px);
             opacity: 0.22;
-            transform: scale(0.985);
         }
         #article-container.drawer-open .article-para.focus-para {
             filter: none;
             opacity: 1;
-            transform: scale(1);
             background-color: #FFFFFF;
             border-color: rgba(168, 184, 194, 0.55);
             box-shadow: 0 12px 32px rgba(74, 85, 84, 0.16), 0 2px 8px rgba(74, 85, 84, 0.08);
-            padding: 14px 18px;
             position: relative;
             z-index: 5;
         }
@@ -538,13 +535,13 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.1 (v12.1)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.2 (v12.2)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
             <i class="fas fa-shield-alt text-5xl" style="color: var(--btn-orange);"></i>
             <div id="shield-title" class="text-xl md:text-2xl font-black text-gray-700">防截圖保護已鎖定畫面</div>
-            <div id="shield-reason" class="text-sm font-bold text-red-500">偵測到截圖操作或視窗失焦，試題已強制隱藏</div>
+            <div id="shield-reason" class="text-sm font-bold text-red-500">偵測到截圖或列印快捷鍵操作，試題已強制隱藏</div>
             <div id="shield-hint" class="text-xs md:text-sm font-bold text-gray-500 leading-relaxed">
                 為防止延遲截圖，畫面不會自動恢復。<br>請先取消截圖或關閉外部工具，再點擊下方按鈕繼續作答。
             </div>
@@ -4130,27 +4127,14 @@
         })();
 
         // =========================================
-        // 防截圖保護（即時遮蔽 + 無等待一鍵恢復作答 + 焦點輪詢 + 開發者工具封鎖）
+        // 防截圖保護（僅於截圖／列印／開發者工具快捷鍵時啟動鎖定，切換分頁／視窗不鎖定）
         // =========================================
         let screenshotShieldLocked = false;
         let screenshotTriggerCount = 0;
         let lastTriggerTimestamp = 0;
-        let shieldUnlockGraceUntil = 0;
-        let blurPromoteTimer = null;
-        let focusGuardInterval = null;
 
-        function isActiveExamContext() {
-            const gameEl = document.getElementById('game-container');
-            const fbModal = document.getElementById('fill-blank-modal');
-            return Boolean(
-                (gameEl && gameEl.style.display === 'flex') ||
-                (fbModal && fbModal.classList.contains('show'))
-            );
-        }
-
-        function lockScreenshotShield(reasonText = '偵測到截圖操作或視窗失焦，試題已強制隱藏') {
+        function lockScreenshotShield(reasonText = '偵測到截圖或列印快捷鍵操作，試題已強制鎖定') {
             if (!antiScreenshotEnabled) return;
-            clearTimeout(blurPromoteTimer);
             clearTimeout(tempBlurTimeout);
 
             const now = Date.now();
@@ -4199,109 +4183,20 @@
             if (event && event.currentTarget && typeof event.currentTarget.blur === 'function') {
                 event.currentTarget.blur();
             }
-            shieldUnlockGraceUntil = Date.now() + 350;
             screenshotShieldLocked = false;
             clearInstantBlurMask(true);
-        }
-
-        function applyInstantBlurMask(softOnly = true) {
-            if (!antiScreenshotEnabled) return;
-            document.body.classList.add('window-blurred');
-            const shieldOverlay = document.getElementById('screenshot-shield-overlay');
-            if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'false');
-            clearTimeout(tempBlurTimeout);
-            if (!screenshotShieldLocked) {
-                const titleEl = document.getElementById('shield-title');
-                const reasonEl = document.getElementById('shield-reason');
-                const hintEl = document.getElementById('shield-hint');
-                const badgeEl = document.getElementById('shield-count-badge');
-                const btn = document.getElementById('shield-resume-btn');
-                if (titleEl) titleEl.innerText = '防截圖保護已啟動';
-                if (reasonEl) reasonEl.innerText = '視窗目前處於背景或失焦狀態';
-                if (hintEl) hintEl.innerHTML = '切回本測驗視窗後即可繼續瀏覽。';
-                if (badgeEl) badgeEl.classList.add('hidden');
-                if (btn) btn.classList.add('hidden');
-            }
         }
 
         function clearInstantBlurMask(force = false) {
             if (!force && screenshotShieldLocked) return;
             screenshotShieldLocked = false;
             clearTimeout(tempBlurTimeout);
-            clearTimeout(blurPromoteTimer);
             document.body.classList.remove('window-blurred');
             const shieldOverlay = document.getElementById('screenshot-shield-overlay');
             if (shieldOverlay) shieldOverlay.setAttribute('aria-hidden', 'true');
         }
 
         (function initAntiScreenshotProtection() {
-            document.addEventListener('visibilitychange', () => {
-                if (!antiScreenshotEnabled) return;
-                if (document.hidden) {
-                    if (isActiveExamContext()) {
-                        lockScreenshotShield('偵測到切換分頁或隱藏視窗，試題已強制鎖定');
-                    } else {
-                        applyInstantBlurMask(true);
-                    }
-                } else {
-                    clearInstantBlurMask(false);
-                }
-            });
-
-            window.addEventListener('blur', () => {
-                if (!antiScreenshotEnabled) return;
-                if (Date.now() < shieldUnlockGraceUntil) return;
-                if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
-                applyInstantBlurMask(true);
-                clearTimeout(blurPromoteTimer);
-                blurPromoteTimer = setTimeout(() => {
-                    if (!antiScreenshotEnabled || Date.now() < shieldUnlockGraceUntil) return;
-                    if (document.activeElement && document.activeElement.tagName === 'SELECT') {
-                        if (!screenshotShieldLocked) clearInstantBlurMask(false);
-                        return;
-                    }
-                    if (document.hidden || !document.hasFocus()) {
-                        if (isActiveExamContext()) {
-                            lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定');
-                        }
-                    } else if (!screenshotShieldLocked) {
-                        clearInstantBlurMask(false);
-                    }
-                }, 200);
-            });
-
-            window.addEventListener('pagehide', () => {
-                if (!antiScreenshotEnabled) return;
-                if (isActiveExamContext()) {
-                    lockScreenshotShield('偵測到離開頁面，試題已強制鎖定');
-                } else {
-                    applyInstantBlurMask(true);
-                }
-            });
-
-            window.addEventListener('focus', () => clearInstantBlurMask(false));
-            window.addEventListener('pageshow', () => clearInstantBlurMask(false));
-
-            // 定期檢查測驗中是否失去焦點（可攔截不觸發單次 blur 的系統工具列截圖狀態）
-            focusGuardInterval = setInterval(() => {
-                if (!antiScreenshotEnabled || screenshotShieldLocked) return;
-                if (Date.now() < shieldUnlockGraceUntil) return;
-                if (!isActiveExamContext()) return;
-                if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
-                if (document.hidden || !document.hasFocus()) {
-                    lockScreenshotShield('偵測到視窗失焦或開啟外部擷取工具，試題已強制鎖定');
-                }
-            }, 250);
-
-            // 僅於非強制鎖定狀態、點擊畫面時清除殘留軟遮罩（強制鎖定必須點擊 #shield-resume-btn）
-            ['pointerdown', 'touchstart', 'mousedown'].forEach(evt => {
-                window.addEventListener(evt, () => {
-                    if (!document.hidden && !screenshotShieldLocked && document.body.classList.contains('window-blurred')) {
-                        clearInstantBlurMask(false);
-                    }
-                }, true);
-            });
-
             // 封鎖右鍵選單與複製剪下
             document.addEventListener('contextmenu', (e) => {
                 if (!antiScreenshotEnabled) return;
