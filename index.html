@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.6</title>
+    <title>國語詞語探索遊戲 v12.7</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -139,17 +139,26 @@
 
         #lobby-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
         .lobby-panel { background: var(--panel-bg); padding: 40px; border-radius: 30px; box-shadow: 0 15px 35px rgba(105, 101, 97, 0.08); max-width: 1200px; width: 100%; margin: auto; flex-shrink: 0; text-align: center; border-top: 8px solid var(--grid-border); }
-        .lesson-btn { background: var(--lobby-btn-bg); color: var(--text-main); border: 3px solid var(--lobby-btn-border); border-radius: 20px; padding: 20px; font-size: 1.25rem; font-weight: bold; transition: all 0.2s ease; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 6px 0 var(--lobby-btn-border); }
+        .lesson-btn { position: relative; background: var(--lobby-btn-bg); color: var(--text-main); border: 3px solid var(--lobby-btn-border); border-radius: 20px; padding: 20px; font-size: 1.25rem; font-weight: bold; transition: all 0.2s ease; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 6px 0 var(--lobby-btn-border); }
+        .lesson-btn.admin-card { padding-top: 42px; }
         .lesson-btn:hover { background: var(--lobby-btn-hover); transform: translateY(-2px); box-shadow: 0 8px 0 var(--lobby-btn-border); }
         .lesson-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--lobby-btn-border); }
         .lesson-btn.lesson-btn-hidden { background: #EFECE8; border-style: dashed; border-color: #C7C1BA; opacity: 0.72; box-shadow: 0 4px 0 #D6D0C9; }
         .lesson-btn.lesson-btn-hidden:hover { background: #EAE5DF; opacity: 0.9; }
-        .admin-vis-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; border: 1.5px solid transparent; cursor: pointer; transition: all 0.18s ease; margin-top: 2px; }
-        .admin-vis-toggle.is-visible { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
-        .admin-vis-toggle.is-visible:hover { background: #D1FAE5; }
-        .admin-vis-toggle.is-hidden { background: #F3F4F6; color: #6B7280; border-color: #D1D5DB; }
-        .admin-vis-toggle.is-hidden:hover { background: #E5E7EB; color: #374151; }
-        .admin-vis-toggle:disabled { opacity: 0.65; cursor: wait; }
+        .lesson-btn.sorting-card { cursor: grab; border-color: #A8B8C2; }
+        .lesson-btn.sorting-card:active { cursor: grabbing; transform: none; box-shadow: 0 6px 0 var(--lobby-btn-border); }
+        .lesson-btn.drag-over { border-color: #D97706 !important; background: #FFFBEB !important; transform: scale(1.02); }
+        .admin-vis-pill { position: absolute; top: 10px; right: 12px; z-index: 5; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 0.72rem; font-weight: 800; border: 1.5px solid transparent; cursor: pointer; transition: all 0.18s ease; line-height: 1.3; }
+        .admin-vis-pill.is-visible { background: #ECFDF5; color: #047857; border-color: #A7F3D0; }
+        .admin-vis-pill.is-visible:hover:not(:disabled) { background: #D1FAE5; }
+        .admin-vis-pill.is-hidden { background: #F3F4F6; color: #6B7280; border-color: #D1D5DB; }
+        .admin-vis-pill.is-hidden:hover:not(:disabled) { background: #E5E7EB; color: #374151; }
+        .admin-vis-pill:disabled { opacity: 0.65; cursor: not-allowed; }
+        .sort-controls { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 4px 10px; border-radius: 9999px; background: #FFFFFF; border: 1.5px solid #D4CFC9; }
+        .sort-move-btn { width: 28px; height: 28px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; background: #F8F6F4; color: #57534E; border: 1.5px solid #D4CFC9; cursor: pointer; transition: all 0.15s ease; }
+        .sort-move-btn:hover:not(:disabled) { background: #E2DDD6; color: #1C1917; }
+        .sort-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .sort-index-badge { font-size: 0.78rem; font-weight: 800; color: #92400E; min-width: 28px; text-align: center; }
 
         #game-container { max-width: 1200px; width: 100%; margin: 0 auto; height: 100dvh; display: none; flex-direction: column; align-items: center; padding: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
         @media (min-width: 768px) { #game-container { padding: 15px; } }
@@ -542,7 +551,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.6 (v12.6)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.7 (v12.7)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1010,6 +1019,10 @@
         let customTargetRatios = {};
         let isAdmin = false;
         let togglingUnitMap = {};
+        let isSortingUnits = false;
+        let unitOrderBackup = null;
+        let isSavingUnitOrder = false;
+        let dragUnitName = '';
 
         let uniqueClasses = [];
         let studentsByClass = {};
@@ -1543,6 +1556,10 @@
 
             currentUser = "";
             isAdmin = false;
+            isSortingUnits = false;
+            unitOrderBackup = null;
+            isSavingUnitOrder = false;
+            dragUnitName = '';
             antiScreenshotEnabled = true;
             syncAntiScreenshotToggleBtnUI();
             currentLessonName = "";
@@ -1647,7 +1664,9 @@
             try {
                 const data = await fetchWithRetry(`${GAS_API_URL}?action=init${force ? '&refresh=1' : ''}`, {}, 1, 8000);
                 if (data && Array.isArray(data.units)) {
-                    unitList = data.units;
+                    if (!isSortingUnits) {
+                        unitList = data.units;
+                    }
                     if (Array.isArray(data.leaderboard)) globalLeaderboard = data.leaderboard;
                     if (Array.isArray(data.whitelist)) studentWhitelist = data.whitelist;
                     if (Array.isArray(data.adminList)) adminWhitelist = data.adminList;
@@ -1702,6 +1721,103 @@
             }
         }
 
+        function enterUnitSortMode() {
+            if (!isAdmin || unitList.length === 0 || isSavingUnitOrder) return;
+            unitOrderBackup = unitList.map(u => u.name);
+            isSortingUnits = true;
+            dragUnitName = '';
+            renderLobbyButtons();
+        }
+
+        function cancelUnitSortMode() {
+            if (isSavingUnitOrder) return;
+            if (Array.isArray(unitOrderBackup)) {
+                const mapByName = {};
+                unitList.forEach(u => { mapByName[u.name] = u; });
+                const restored = [];
+                unitOrderBackup.forEach(name => {
+                    if (mapByName[name]) {
+                        restored.push(mapByName[name]);
+                        delete mapByName[name];
+                    }
+                });
+                Object.keys(mapByName).forEach(name => restored.push(mapByName[name]));
+                unitList = restored;
+            }
+            isSortingUnits = false;
+            unitOrderBackup = null;
+            dragUnitName = '';
+            renderLobbyButtons();
+        }
+
+        function moveUnitInOrder(unitName, delta, event) {
+            if (event) event.stopPropagation();
+            if (!isAdmin || !isSortingUnits || isSavingUnitOrder) return;
+            const idx = unitList.findIndex(u => u.name === unitName);
+            const targetIdx = idx + delta;
+            if (idx === -1 || targetIdx < 0 || targetIdx >= unitList.length) return;
+            const [moved] = unitList.splice(idx, 1);
+            unitList.splice(targetIdx, 0, moved);
+            renderLobbyButtons();
+        }
+
+        function reorderUnitByDrop(fromName, toName) {
+            if (!isAdmin || !isSortingUnits || isSavingUnitOrder) return;
+            if (!fromName || !toName || fromName === toName) return;
+            const fromIdx = unitList.findIndex(u => u.name === fromName);
+            const toIdx = unitList.findIndex(u => u.name === toName);
+            if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+            const [moved] = unitList.splice(fromIdx, 1);
+            unitList.splice(toIdx, 0, moved);
+            renderLobbyButtons();
+        }
+
+        async function saveUnitOrder() {
+            if (!isAdmin || !isSortingUnits || !currentUser || isSavingUnitOrder) return;
+            const orderNames = unitList.map(u => u.name).filter(n => n && n !== '展示單元（離線）');
+            if (orderNames.length === 0) return;
+
+            isSavingUnitOrder = true;
+            renderLobbyButtons();
+
+            try {
+                const res = await fetchWithRetry(GAS_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'setUnitOrder',
+                        order: orderNames,
+                        username: currentUser
+                    })
+                });
+                if (!res || res.status !== 'success') {
+                    throw new Error((res && res.error) ? res.error : '儲存排序失敗');
+                }
+                if (Array.isArray(res.order) && res.order.length > 0) {
+                    const mapByName = {};
+                    unitList.forEach(u => { mapByName[u.name] = u; });
+                    const sorted = [];
+                    res.order.forEach(name => {
+                        if (mapByName[name]) {
+                            sorted.push(mapByName[name]);
+                            delete mapByName[name];
+                        }
+                    });
+                    Object.keys(mapByName).forEach(name => sorted.push(mapByName[name]));
+                    unitList = sorted;
+                }
+                isSortingUnits = false;
+                unitOrderBackup = null;
+                dragUnitName = '';
+                showToast('<i class="fas fa-check-circle text-emerald-300"></i> 單元排序已儲存並同步至雲端');
+            } catch (err) {
+                showToast(`<i class="fas fa-exclamation-triangle text-red-400"></i> 儲存排序失敗：${escapeHtml(err.message)}`, 3600);
+            } finally {
+                isSavingUnitOrder = false;
+                renderLobbyButtons();
+            }
+        }
+
         function renderLobbyButtons() {
             const container = document.getElementById('lesson-buttons');
             const banner = document.getElementById('admin-lobby-banner');
@@ -1712,7 +1828,26 @@
                 if (isAdmin && unitList.length > 0) {
                     const visCount = getVisibleUnits().length;
                     const hidCount = unitList.length - visCount;
-                    banner.innerHTML = `<i class="fas fa-crown text-amber-600"></i> <span>管理員模式：共 ${unitList.length} 課（開放顯示 ${visCount} 課／已隱藏 ${hidCount} 課），點擊卡片下方按鈕可即時切換學生端顯示狀態</span>`;
+                    if (isSortingUnits) {
+                        banner.innerHTML = `
+                            <i class="fas fa-arrows-alt text-amber-600"></i>
+                            <span>排序模式：可拖曳卡片或使用左／右箭頭調整順序</span>
+                            <button type="button" id="save-unit-order-btn" onclick="saveUnitOrder()" ${isSavingUnitOrder ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm disabled:opacity-60">
+                                ${isSavingUnitOrder ? '<i class="fas fa-circle-notch fa-spin"></i> 儲存中...' : '<i class="fas fa-save"></i> 儲存排序'}
+                            </button>
+                            <button type="button" id="cancel-unit-order-btn" onclick="cancelUnitSortMode()" ${isSavingUnitOrder ? 'disabled' : ''} class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 text-xs font-extrabold cursor-pointer transition disabled:opacity-60">
+                                <i class="fas fa-times"></i> 取消
+                            </button>
+                        `;
+                    } else {
+                        banner.innerHTML = `
+                            <i class="fas fa-crown text-amber-600"></i>
+                            <span>管理員模式：共 ${unitList.length} 課（開放顯示 ${visCount} 課／已隱藏 ${hidCount} 課），點擊卡片右上角膠囊可切換顯示</span>
+                            <button type="button" id="enter-sort-mode-btn" onclick="enterUnitSortMode()" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm">
+                                <i class="fas fa-sort"></i> 排序單元
+                            </button>
+                        `;
+                    }
                     banner.classList.remove('hidden');
                 } else {
                     banner.classList.add('hidden');
@@ -1733,7 +1868,8 @@
                 const btn = document.createElement('div');
                 btn.setAttribute('role', 'button');
                 btn.tabIndex = 0;
-                btn.className = `lesson-btn${(isAdmin && !isVis) ? ' lesson-btn-hidden' : ''}`;
+                btn.className = `lesson-btn${isAdmin ? ' admin-card' : ''}${(isAdmin && !isVis) ? ' lesson-btn-hidden' : ''}${isSortingUnits ? ' sorting-card' : ''}`;
+                btn.draggable = Boolean(isAdmin && isSortingUnits && !isSavingUnitOrder);
 
                 const accentColor = lobbyColors[idx % lobbyColors.length];
                 const rec = lessonRecords[unit.name];
@@ -1762,28 +1898,86 @@
                     const toggleInner = isSaving
                         ? `<i class="fas fa-circle-notch fa-spin"></i> <span>同步中...</span>`
                         : (isVis
-                            ? `<i class="fas fa-eye"></i> <span>學生可見：顯示中</span>`
-                            : `<i class="fas fa-eye-slash"></i> <span>學生端：已隱藏</span>`);
-                    toggleHtml = `<button type="button" class="admin-vis-toggle ${toggleCls}" ${isSaving ? 'disabled' : ''} title="切換學生端是否顯示此單元">${toggleInner}</button>`;
+                            ? `<i class="fas fa-eye"></i> <span>顯示中</span>`
+                            : `<i class="fas fa-eye-slash"></i> <span>已隱藏</span>`);
+                    toggleHtml = `<button type="button" class="admin-vis-pill ${toggleCls}" ${(isSaving || isSortingUnits) ? 'disabled' : ''} title="切換學生端是否顯示此單元">${toggleInner}</button>`;
+                }
+
+                let sortControlsHtml = '';
+                if (isAdmin && isSortingUnits) {
+                    const disablePrev = idx === 0 || isSavingUnitOrder;
+                    const disableNext = idx === displayUnits.length - 1 || isSavingUnitOrder;
+                    sortControlsHtml = `
+                        <div class="sort-controls">
+                            <button type="button" class="sort-move-btn sort-prev-btn" ${disablePrev ? 'disabled' : ''} title="往前移一格"><i class="fas fa-chevron-left"></i></button>
+                            <span class="sort-index-badge">#${idx + 1}</span>
+                            <button type="button" class="sort-move-btn sort-next-btn" ${disableNext ? 'disabled' : ''} title="往後移一格"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    `;
                 }
 
                 btn.innerHTML = `
+                    ${toggleHtml}
                     <span class="text-xl tracking-wide flex items-center justify-center gap-2" style="color: ${accentColor};">
                         <i class="fas fa-book"></i> ${escapeHtml(unit.name)}
                     </span>
                     <span class="text-sm px-4 py-1 rounded-full border-2 font-bold bg-white" style="border-color: var(--grid-border); color: var(--text-light);">包含 ${unit.wordCount} 個語詞</span>
                     ${statusHtml ? `<div class="flex flex-wrap justify-center gap-1.5 mt-1">${statusHtml}</div>` : ''}
-                    ${toggleHtml}
+                    ${sortControlsHtml}
                 `;
 
-                const toggleBtn = btn.querySelector('.admin-vis-toggle');
+                const toggleBtn = btn.querySelector('.admin-vis-pill');
                 if (toggleBtn) {
                     toggleBtn.addEventListener('click', (e) => {
+                        if (isSortingUnits) {
+                            e.stopPropagation();
+                            return;
+                        }
                         toggleUnitVisibility(unit.name, e);
                     });
                 }
 
+                if (isSortingUnits) {
+                    const prevBtn = btn.querySelector('.sort-prev-btn');
+                    const nextBtn = btn.querySelector('.sort-next-btn');
+                    if (prevBtn) {
+                        prevBtn.addEventListener('click', (e) => moveUnitInOrder(unit.name, -1, e));
+                    }
+                    if (nextBtn) {
+                        nextBtn.addEventListener('click', (e) => moveUnitInOrder(unit.name, 1, e));
+                    }
+                    btn.addEventListener('dragstart', (e) => {
+                        dragUnitName = unit.name;
+                        btn.style.opacity = '0.5';
+                        if (e.dataTransfer) {
+                            e.dataTransfer.effectAllowed = 'move';
+                            e.dataTransfer.setData('text/plain', unit.name);
+                        }
+                    });
+                    btn.addEventListener('dragover', (e) => {
+                        if (!dragUnitName || dragUnitName === unit.name) return;
+                        e.preventDefault();
+                        btn.classList.add('drag-over');
+                    });
+                    btn.addEventListener('dragleave', () => {
+                        btn.classList.remove('drag-over');
+                    });
+                    btn.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        btn.classList.remove('drag-over');
+                        const fromName = dragUnitName || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : '');
+                        dragUnitName = '';
+                        reorderUnitByDrop(fromName, unit.name);
+                    });
+                    btn.addEventListener('dragend', () => {
+                        btn.style.opacity = '';
+                        dragUnitName = '';
+                        container.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+                    });
+                }
+
                 const openUnit = () => {
+                    if (isSortingUnits) return;
                     if (!currentUser && studentWhitelist.length > 0) {
                         openLoginModal(unit.name);
                     } else {
@@ -1791,11 +1985,12 @@
                     }
                 };
                 btn.addEventListener('click', (e) => {
-                    if (e.target && e.target.closest('.admin-vis-toggle')) return;
+                    if (isSortingUnits) return;
+                    if (e.target && (e.target.closest('.admin-vis-pill') || e.target.closest('.sort-controls'))) return;
                     openUnit();
                 });
                 btn.addEventListener('keydown', (e) => {
-                    if (e.target !== btn) return;
+                    if (e.target !== btn || isSortingUnits) return;
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
                         openUnit();
