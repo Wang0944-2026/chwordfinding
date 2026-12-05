@@ -219,7 +219,7 @@ def load_live_dataset(refresh: bool = False):
             return json.load(f)
     with urllib.request.urlopen(LIVE_API_URL + "?action=init", timeout=30) as r:
         init_data = json.loads(r.read().decode("utf-8"))
-    units = init_data.get("unitList") or []
+    units = init_data.get("units") or init_data.get("unitList") or []
     all_data = {"init": init_data, "units": {}}
     for u in units:
         uname = u if isinstance(u, str) else u.get("name")

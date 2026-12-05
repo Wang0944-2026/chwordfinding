@@ -1,5 +1,5 @@
 // =========================================================
-// 國語找字遊戲 後端資料庫系統 Version 11.2 (v11.2)
+// 國語找字遊戲 後端資料庫系統 Version 11.3 (v11.3)
 // 1. 強制鎖定排行榜 A~F 欄座標：A單元、B姓名、C花費時間、D分數、E時間戳記、F設備資訊
 // 2. 採取「同單元、同學生唯一最佳紀錄制 (Upsert)」，保留最高分（同分取最快時間）且不重複堆疊資料列
 // 3. 「學生名單」D欄為特殊生（依欄位內的 % 數動態調整目標分數標準，無標籤化處理）、E欄為管理員（具備開發者功能）
@@ -10,9 +10,9 @@
 var SYSTEM_SHEETS = ['排行榜', '學生名單', '管理員名單', '設定', '說明', '成績紀錄'];
 
 // 快取鍵值設定（升級版次時同步更新，避免殘留舊快取）
-var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V112';
-var CACHE_KEY_LB = 'CHWORD_LB_V112';
-var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V112_';
+var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V113';
+var CACHE_KEY_LB = 'CHWORD_LB_V113';
+var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V113_';
 
 // =========================================
 // 輔助函式：CacheService 快取讀寫封裝
@@ -69,29 +69,15 @@ function onEdit(e) {
 
 // =========================================
 // 輔助函式：判斷單元每篇短文的挖空數量上限
-// 第八課(含)以後為 10 格，第七課以前維持 7 格
+// 僅單一課次「第一課～第七課(或第1～7課)」維持 7 格；其餘第八課(含)以後與所有新建頁籤一律 10 格
 // =========================================
 function getMaxBlanksForUnit(unitName) {
-  if (!unitName) return 7;
-  var match = String(unitName).match(/第([一二三四五六七八九十百\d]+)課/);
-  if (match) {
-    var s = match[1];
-    if (/^\d+$/.test(s)) {
-      return parseInt(s, 10) >= 8 ? 10 : 7;
-    }
-    var map = {'一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9};
-    var num = 0;
-    if (s.indexOf('十') !== -1) {
-      var parts = s.split('十');
-      var tens = parts[0] ? (map[parts[0]] || 1) : 1;
-      var ones = parts[1] ? (map[parts[1]] || 0) : 0;
-      num = tens * 10 + ones;
-    } else {
-      num = map[s] || 0;
-    }
-    if (num >= 8) return 10;
+  if (!unitName) return 10;
+  var s = String(unitName).trim();
+  if (/^第([一二三四五六七1-7])課(?:\s|$)/.test(s)) {
+    return 7;
   }
-  return 7;
+  return 10;
 }
 
 // =========================================
@@ -394,7 +380,7 @@ function doGet(e) {
     if (action === 'getLeaderboard') {
       var lbData = getLeaderboardData(null, forceRefresh);
       return createJsonResponse({
-        version: 'v11.2',
+        version: 'v11.3',
         leaderboard: lbData
       });
     }
@@ -430,7 +416,7 @@ function doGet(e) {
         var emptyStories = {};
         emptyStories[unitName] = [];
         return createJsonResponse({
-          version: 'v11.2',
+          version: 'v11.3',
           unitName: unitName,
           words: [],
           stories: emptyStories
@@ -576,7 +562,7 @@ function doGet(e) {
       storiesMap[unitName] = storiesForUnit;
 
       var unitResponseObj = {
-        version: 'v11.2',
+        version: 'v11.3',
         unitName: unitName,
         words: words,
         stories: storiesMap
@@ -696,7 +682,7 @@ function doGet(e) {
     var leaderboardData = getLeaderboardData(ssInit, forceRefresh);
 
     return createJsonResponse({
-      version: 'v11.2',
+      version: 'v11.3',
       units: metaObj.units,
       leaderboard: leaderboardData,
       whitelist: metaObj.whitelist,
@@ -787,7 +773,7 @@ function doPost(e) {
 
       return createJsonResponse({
         status: 'success',
-        version: 'v11.2',
+        version: 'v11.3',
         updated: updated,
         foundExisting: foundExisting
       });
