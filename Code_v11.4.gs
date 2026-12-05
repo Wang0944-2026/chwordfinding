@@ -1,18 +1,19 @@
 // =========================================================
-// 國語找字遊戲 後端資料庫系統 Version 11.3 (v11.3)
+// 國語找字遊戲 後端資料庫系統 Version 11.4 (v11.4)
 // 1. 強制鎖定排行榜 A~F 欄座標：A單元、B姓名、C花費時間、D分數、E時間戳記、F設備資訊
 // 2. 採取「同單元、同學生唯一最佳紀錄制 (Upsert)」，保留最高分（同分取最快時間）且不重複堆疊資料列
-// 3. 「學生名單」D欄為特殊生（依欄位內的 % 數動態調整目標分數標準，無標籤化處理）、E欄為管理員（具備開發者功能）
-// 4. 試算表編輯即時清快取 (onEdit) + 60 秒快取 + 時間格式容錯解析，確保前後端讀取穩定零錯誤
+// 3. 「學生名單」D欄為特殊生（依欄位內的 % 數動態調整目標分數標準，無標籤化處理）、E欄為管理員（具備開發者與課別顯示管理權限）
+// 4. 改由系統頁籤「設定」控制各單元顯示／隱藏狀態（移除 X 前綴過濾規則），並支援前端管理員模式即時切換
+// 5. 試算表編輯即時清快取 (onEdit) + 60 秒快取 + 時間格式容錯解析，確保前後端讀取穩定零錯誤
 // =========================================================
 
 // 系統保留的工作表名稱（不會被當成測驗單元顯示在大廳）
 var SYSTEM_SHEETS = ['排行榜', '學生名單', '管理員名單', '設定', '說明', '成績紀錄'];
 
 // 快取鍵值設定（升級版次時同步更新，避免殘留舊快取）
-var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V113';
-var CACHE_KEY_LB = 'CHWORD_LB_V113';
-var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V113_';
+var CACHE_KEY_INIT_META = 'CHWORD_INIT_META_V114';
+var CACHE_KEY_LB = 'CHWORD_LB_V114';
+var CACHE_KEY_UNIT_PREFIX = 'CHWORD_UNIT_V114_';
 
 // =========================================
 // 輔助函式：CacheService 快取讀寫封裝
@@ -380,7 +381,7 @@ function doGet(e) {
     if (action === 'getLeaderboard') {
       var lbData = getLeaderboardData(null, forceRefresh);
       return createJsonResponse({
-        version: 'v11.3',
+        version: 'v11.4',
         leaderboard: lbData
       });
     }
@@ -416,7 +417,7 @@ function doGet(e) {
         var emptyStories = {};
         emptyStories[unitName] = [];
         return createJsonResponse({
-          version: 'v11.3',
+          version: 'v11.4',
           unitName: unitName,
           words: [],
           stories: emptyStories
@@ -562,7 +563,7 @@ function doGet(e) {
       storiesMap[unitName] = storiesForUnit;
 
       var unitResponseObj = {
-        version: 'v11.3',
+        version: 'v11.4',
         unitName: unitName,
         words: words,
         stories: storiesMap
@@ -582,6 +583,7 @@ function doGet(e) {
 
     if (!metaObj) {
       ssInit = SpreadsheetApp.getActiveSpreadsheet();
+      var hiddenMap = getHiddenUnitsMap(ssInit);
       var sheets = ssInit.getSheets();
       var units = [];
 
@@ -589,7 +591,7 @@ function doGet(e) {
         var s = sheets[i];
         var sheetName = s.getName();
 
-        if (SYSTEM_SHEETS.indexOf(sheetName) !== -1 || /^[xXＸ]/.test(sheetName)) {
+        if (SYSTEM_SHEETS.indexOf(sheetName) !== -1) {
           continue;
         }
 
@@ -630,50 +632,21 @@ function doGet(e) {
             name: sheetName,
             wordCount: wordCount,
             totalChars: totalChars,
-            maxScore: maxScore
+            maxScore: maxScore,
+            visible: !hiddenMap[sheetName]
           });
         }
       }
 
-      var whitelist = [];
-      var adminList = [];
-      var customTargetUsers = [];
-      var customTargetRatios = {};
-      var studentSheet = ssInit.getSheetByName('學生名單');
-
-      if (studentSheet && studentSheet.getLastRow() >= 1) {
-        var stData = studentSheet.getDataRange().getValues();
-        for (var stRow = 0; stRow < stData.length; stRow++) {
-          var firstCell = String(stData[stRow][0] || '').replace(/\s+/g, '');
-          if (!firstCell) continue;
-          if (stRow === 0 && (firstCell.indexOf('班級') !== -1 || firstCell.indexOf('帳號') !== -1 || firstCell.indexOf('姓名') !== -1 || firstCell.indexOf('學生') !== -1 || firstCell.indexOf('名單') !== -1 || firstCell.indexOf('編號') !== -1)) {
-            continue;
-          }
-
-          var parsed = parseAccountRow(stData[stRow]);
-          if (!parsed.account) continue;
-
-          if (whitelist.indexOf(parsed.account) === -1) {
-            whitelist.push(parsed.account);
-          }
-          if (parsed.specialRatio !== null) {
-            customTargetRatios[parsed.account] = parsed.specialRatio;
-            if (customTargetUsers.indexOf(parsed.account) === -1) {
-              customTargetUsers.push(parsed.account);
-            }
-          }
-          if (parsed.isAdmin && adminList.indexOf(parsed.account) === -1) {
-            adminList.push(parsed.account);
-          }
-        }
-      }
+      var accountsMeta = getStudentAccountsMeta(ssInit);
 
       metaObj = {
         units: units,
-        whitelist: whitelist,
-        adminList: adminList,
-        customTargetUsers: customTargetUsers,
-        customTargetRatios: customTargetRatios
+        hiddenUnits: Object.keys(hiddenMap),
+        whitelist: accountsMeta.whitelist,
+        adminList: accountsMeta.adminList,
+        customTargetUsers: accountsMeta.customTargetUsers,
+        customTargetRatios: accountsMeta.customTargetRatios
       };
 
       putCachedJson(CACHE_KEY_INIT_META, metaObj, 60);
@@ -682,8 +655,9 @@ function doGet(e) {
     var leaderboardData = getLeaderboardData(ssInit, forceRefresh);
 
     return createJsonResponse({
-      version: 'v11.3',
+      version: 'v11.4',
       units: metaObj.units,
+      hiddenUnits: metaObj.hiddenUnits || [],
       leaderboard: leaderboardData,
       whitelist: metaObj.whitelist,
       adminList: metaObj.adminList,
@@ -773,9 +747,39 @@ function doPost(e) {
 
       return createJsonResponse({
         status: 'success',
-        version: 'v11.3',
+        version: 'v11.4',
         updated: updated,
         foundExisting: foundExisting
+      });
+    }
+
+    if (action === 'setUnitVisibility') {
+      var targetUnit = String(payload.unitName || '').trim();
+      var actor = String(payload.username || '').replace(/\s+/g, '');
+      var nextVisible = (payload.visible !== false && payload.visible !== 'false' && payload.visible !== 0 && payload.visible !== '0');
+
+      var ssVis = SpreadsheetApp.getActiveSpreadsheet();
+      var accMeta = getStudentAccountsMeta(ssVis);
+      if (accMeta.adminList.indexOf(actor) === -1) {
+        return createJsonResponse({
+          status: 'error',
+          error: '無管理員權限，拒絕修改單元顯示狀態'
+        });
+      }
+      if (!targetUnit || SYSTEM_SHEETS.indexOf(targetUnit) !== -1 || !ssVis.getSheetByName(targetUnit)) {
+        return createJsonResponse({
+          status: 'error',
+          error: '找不到指定的有效單元工作表：' + targetUnit
+        });
+      }
+
+      setUnitVisibilityInSheet(ssVis, targetUnit, nextVisible, actor);
+
+      return createJsonResponse({
+        status: 'success',
+        version: 'v11.4',
+        unitName: targetUnit,
+        visible: nextVisible
       });
     }
 
@@ -803,4 +807,101 @@ function doOptions(e) {
 function createJsonResponse(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+// =========================================
+// 4. 系統「學生名單」與「設定（單元顯示狀態）」輔助函式
+// =========================================
+function getStudentAccountsMeta(ss) {
+  var whitelist = [];
+  var adminList = [];
+  var customTargetUsers = [];
+  var customTargetRatios = {};
+  var studentSheet = ss.getSheetByName('學生名單');
+
+  if (studentSheet && studentSheet.getLastRow() >= 1) {
+    var stData = studentSheet.getDataRange().getValues();
+    for (var stRow = 0; stRow < stData.length; stRow++) {
+      var firstCell = String(stData[stRow][0] || '').replace(/\s+/g, '');
+      if (!firstCell) continue;
+      if (stRow === 0 && (firstCell.indexOf('班級') !== -1 || firstCell.indexOf('帳號') !== -1 || firstCell.indexOf('姓名') !== -1 || firstCell.indexOf('學生') !== -1 || firstCell.indexOf('名單') !== -1 || firstCell.indexOf('編號') !== -1)) {
+        continue;
+      }
+
+      var parsed = parseAccountRow(stData[stRow]);
+      if (!parsed.account) continue;
+
+      if (whitelist.indexOf(parsed.account) === -1) {
+        whitelist.push(parsed.account);
+      }
+      if (parsed.specialRatio !== null) {
+        customTargetRatios[parsed.account] = parsed.specialRatio;
+        if (customTargetUsers.indexOf(parsed.account) === -1) {
+          customTargetUsers.push(parsed.account);
+        }
+      }
+      if (parsed.isAdmin && adminList.indexOf(parsed.account) === -1) {
+        adminList.push(parsed.account);
+      }
+    }
+  }
+
+  return {
+    whitelist: whitelist,
+    adminList: adminList,
+    customTargetUsers: customTargetUsers,
+    customTargetRatios: customTargetRatios
+  };
+}
+
+function getHiddenUnitsMap(ss) {
+  var hiddenMap = {};
+  if (!ss) return hiddenMap;
+  var settingsSheet = ss.getSheetByName('設定');
+  if (!settingsSheet || settingsSheet.getLastRow() <= 1) return hiddenMap;
+
+  var vals = settingsSheet.getDataRange().getValues();
+  for (var r = 1; r < vals.length; r++) {
+    var uName = String(vals[r][0] || '').trim();
+    if (!uName) continue;
+    var rawFlag = String(vals[r][1] || '').trim().toLowerCase();
+    if (rawFlag === '隱藏' || rawFlag === '否' || rawFlag === 'false' || rawFlag === '0' || rawFlag === 'hidden') {
+      hiddenMap[uName] = true;
+    }
+  }
+  return hiddenMap;
+}
+
+function setUnitVisibilityInSheet(ss, unitName, visible, actor) {
+  var settingsSheet = ss.getSheetByName('設定');
+  if (!settingsSheet) {
+    settingsSheet = ss.insertSheet('設定');
+  }
+  if (settingsSheet.getLastRow() === 0) {
+    settingsSheet.getRange(1, 1, 1, 4).setValues([['單元名稱', '是否顯示', '最後更新時間', '更新者']]);
+    settingsSheet.setFrozenRows(1);
+  }
+
+  var nowStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy/MM/dd HH:mm:ss');
+  var statusLabel = visible ? '顯示' : '隱藏';
+  var rowVals = [unitName, statusLabel, nowStr, actor || 'system'];
+  var lastRow = settingsSheet.getLastRow();
+  var updated = false;
+
+  if (lastRow >= 2) {
+    var rows = settingsSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (var r = 0; r < rows.length; r++) {
+      if (String(rows[r][0] || '').trim() === unitName) {
+        settingsSheet.getRange(r + 2, 1, 1, 4).setValues([rowVals]);
+        updated = true;
+        break;
+      }
+    }
+  }
+  if (!updated) {
+    settingsSheet.getRange(lastRow + 1, 1, 1, 4).setValues([rowVals]);
+  }
+
+  SpreadsheetApp.flush();
+  removeCacheKeys([CACHE_KEY_INIT_META]);
 }
