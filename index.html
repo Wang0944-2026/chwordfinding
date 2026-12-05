@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.7</title>
+    <title>國語詞語探索遊戲 v12.8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -551,7 +551,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.7 (v12.7)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.8 (v12.8)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -599,6 +599,8 @@
             <button onclick="openLeaderboardModal()" class="btn mb-6 w-full max-w-xs mx-auto" style="background: var(--btn-orange); box-shadow: 0 4px 0 var(--btn-orange-hover); font-size: 1.15rem; padding: 12px;">
                 <i class="fas fa-trophy text-yellow-100"></i> 全網排行榜
             </button>
+
+            <div id="connection-retry-banner" class="hidden mb-4 px-4 py-2.5 rounded-2xl bg-red-50 border-2 border-red-200 text-red-800 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2"></div>
 
             <div id="admin-lobby-banner" class="hidden mb-5 px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2"></div>
 
@@ -947,6 +949,8 @@
         const LS_KEY_SAVES = "chword_saves_v105";
         const LS_KEY_RECORDS = "chword_records_v105";
         const LS_KEY_PREFS = "chword_prefs_v123";
+        const INIT_CACHE_STORAGE_KEY = "chword_init_cache_v1";
+        const INIT_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 大廳快取容錯保存時間：24 小時
         const IDLE_TTL_MS = 4 * 60 * 60 * 1000; // 閒置有效保留時間：4 小時
 
         // 12 色莫蘭迪色盤（低飽和溫潤色調，同時保留完整色相環分布與相鄰高對比辨識度）
@@ -1217,9 +1221,9 @@
         }
 
         // =========================================
-        // 連線工具：10 秒逾時 + 最多重試 3 次
+        // 連線工具：25 秒逾時 + 最多重試 3 次（含退避等待）
         // =========================================
-        async function fetchWithRetry(url, options = {}, retries = 3, timeoutMs = 10000) {
+        async function fetchWithRetry(url, options = {}, retries = 3, timeoutMs = 25000) {
             for (let attempt = 1; attempt <= retries; attempt++) {
                 const controller = new AbortController();
                 const timerId = setTimeout(() => controller.abort(), timeoutMs);
@@ -1245,7 +1249,7 @@
                         if (msgEl && document.getElementById('init-loader').style.display !== 'none') {
                             msgEl.innerText = `連線忙碌，正在進行第 ${attempt + 1} 次重新連線...`;
                         }
-                        await new Promise(r => setTimeout(r, 800 * attempt));
+                        await new Promise(r => setTimeout(r, 1000 * attempt));
                     } else {
                         throw err;
                     }
@@ -1520,7 +1524,7 @@
 
             if (isAdmin) {
                 showToast('<i class="fas fa-tools text-yellow-300"></i> 管理員登入成功，已啟用開發者工具與單元顯示設定');
-                refreshInitUnits(true);
+                refreshInitUnits(false);
             } else {
                 showToast(`<i class="fas fa-smile text-green-300"></i> 歡迎回來，${escapeHtml(currentUser)}！`);
             }
@@ -1591,25 +1595,94 @@
         // =========================================
         // 系統初始化與大廳渲染
         // =========================================
+        function saveInitCache(data) {
+            try {
+                if (!data || !Array.isArray(data.units) || data.units.length === 0) return;
+                const payload = {
+                    units: data.units,
+                    leaderboard: Array.isArray(data.leaderboard) ? data.leaderboard : [],
+                    whitelist: Array.isArray(data.whitelist) ? data.whitelist : [],
+                    adminList: Array.isArray(data.adminList) ? data.adminList : [],
+                    customTargetUsers: Array.isArray(data.customTargetUsers) ? data.customTargetUsers : [],
+                    customTargetRatios: (data.customTargetRatios && typeof data.customTargetRatios === 'object') ? data.customTargetRatios : {}
+                };
+                localStorage.setItem(INIT_CACHE_STORAGE_KEY, JSON.stringify({
+                    ts: Date.now(),
+                    payload: payload
+                }));
+            } catch (e) {}
+        }
+
+        function loadInitCache() {
+            try {
+                const raw = localStorage.getItem(INIT_CACHE_STORAGE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.ts || (Date.now() - Number(parsed.ts) > INIT_CACHE_TTL_MS)) return null;
+                const p = parsed.payload;
+                if (!p || !Array.isArray(p.units) || p.units.length === 0) return null;
+                return p;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyInitPayload(data) {
+            unitList = Array.isArray(data.units) ? data.units : [];
+            globalLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
+            studentWhitelist = Array.isArray(data.whitelist) ? data.whitelist : [];
+            adminWhitelist = Array.isArray(data.adminList) ? data.adminList : [];
+            customTargetUsers = Array.isArray(data.customTargetUsers) ? data.customTargetUsers : [];
+            customTargetRatios = (data.customTargetRatios && typeof data.customTargetRatios === 'object') ? data.customTargetRatios : {};
+        }
+
+        function showConnectionRetryBanner(message) {
+            const banner = document.getElementById('connection-retry-banner');
+            if (!banner) return;
+            banner.innerHTML = `
+                <i class="fas fa-exclamation-triangle text-red-600"></i>
+                <span>${escapeHtml(message)}</span>
+                <button type="button" id="retry-init-btn" onclick="retryInitConnection()" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold cursor-pointer transition shadow-sm">
+                    <i class="fas fa-sync-alt"></i> 重新連線
+                </button>
+            `;
+            banner.classList.remove('hidden');
+        }
+
+        function hideConnectionRetryBanner() {
+            const banner = document.getElementById('connection-retry-banner');
+            if (!banner) return;
+            banner.classList.add('hidden');
+            banner.innerHTML = '';
+        }
+
+        async function retryInitConnection() {
+            await initApp();
+        }
+
         async function initApp() {
             showLoader('準備進入探索世界...', '正在載入單元清單與名單', true);
             const storedAuth = loadAuthFromStorage();
-            const refreshParam = (storedAuth && storedAuth.isAdmin) ? '&refresh=1' : '';
 
             try {
-                const data = await fetchWithRetry(`${GAS_API_URL}?action=init${refreshParam}`);
+                const data = await fetchWithRetry(`${GAS_API_URL}?action=init`, {}, 3, 25000);
                 if (data.error) throw new Error(data.error);
 
-                unitList = Array.isArray(data.units) ? data.units : [];
-                globalLeaderboard = Array.isArray(data.leaderboard) ? data.leaderboard : [];
-                studentWhitelist = Array.isArray(data.whitelist) ? data.whitelist : [];
-                adminWhitelist = Array.isArray(data.adminList) ? data.adminList : [];
-                customTargetUsers = Array.isArray(data.customTargetUsers) ? data.customTargetUsers : [];
-                customTargetRatios = (data.customTargetRatios && typeof data.customTargetRatios === 'object') ? data.customTargetRatios : {};
+                applyInitPayload(data);
+                saveInitCache(data);
+                hideConnectionRetryBanner();
             } catch (err) {
-                console.warn('初始化連線失敗，啟用離線展示模式：', err);
-                showToast('<i class="fas fa-wifi text-yellow-300"></i> 無法連線至雲端資料庫，已切換為離線展示模式', 4000);
-                loadOfflineDemoData();
+                console.warn('初始化連線失敗：', err);
+                const cachedInit = loadInitCache();
+                if (cachedInit) {
+                    applyInitPayload(cachedInit);
+                    showConnectionRetryBanner('雲端同步暫時失敗，目前顯示上次快取資料');
+                    showToast('<i class="fas fa-wifi text-yellow-300"></i> 雲端同步暫時失敗，已載入上次快取清單', 4000);
+                } else {
+                    loadOfflineDemoData();
+                    showConnectionRetryBanner('無法連線至雲端資料庫，目前為離線展示模式');
+                    showToast('<i class="fas fa-wifi text-yellow-300"></i> 無法連線至雲端資料庫，已切換為離線展示模式', 4000);
+                }
             }
 
             buildClassIndex();
@@ -1658,11 +1731,11 @@
             return isAdmin ? unitList : getVisibleUnits();
         }
 
-        async function refreshInitUnits(force = true) {
+        async function refreshInitUnits(force = false) {
             const isOfflineMode = unitList.length === 1 && unitList[0].name === '展示單元（離線）';
             if (isOfflineMode) return;
             try {
-                const data = await fetchWithRetry(`${GAS_API_URL}?action=init${force ? '&refresh=1' : ''}`, {}, 1, 8000);
+                const data = await fetchWithRetry(`${GAS_API_URL}?action=init${force ? '&refresh=1' : ''}`, {}, 2, 20000);
                 if (data && Array.isArray(data.units)) {
                     if (!isSortingUnits) {
                         unitList = data.units;
@@ -1672,6 +1745,8 @@
                     if (Array.isArray(data.adminList)) adminWhitelist = data.adminList;
                     if (Array.isArray(data.customTargetUsers)) customTargetUsers = data.customTargetUsers;
                     if (data.customTargetRatios && typeof data.customTargetRatios === 'object') customTargetRatios = data.customTargetRatios;
+                    saveInitCache(data);
+                    hideConnectionRetryBanner();
                     buildClassIndex();
                     syncCloudRecordsToLobby();
                     renderLobbyButtons();
