@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.2</title>
+    <title>國語詞語探索遊戲 v12.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -146,11 +146,8 @@
         #game-container { max-width: 1200px; width: 100%; margin: 0 auto; height: 100dvh; display: none; flex-direction: column; align-items: center; padding: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
         @media (min-width: 768px) { #game-container { padding: 15px; } }
 
-        .header-panel { background: var(--panel-bg); padding: 8px 15px; border-radius: 50px; box-shadow: 0 6px 0 var(--panel-border); display: flex; gap: 10px; align-items: center; margin-bottom: 8px; width: 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; flex-shrink: 0; scrollbar-width: none; }
-        .header-panel::-webkit-scrollbar { display: none; }
-        #stage-prompt-banner { scrollbar-width: none; }
-        #stage-prompt-banner::-webkit-scrollbar { display: none; }
-        @media (min-width: 768px) { .header-panel { padding: 12px 25px; gap: 20px; margin-bottom: 15px; justify-content: space-between; } }
+        .header-panel { background: var(--panel-bg); padding: 8px 12px; border-radius: 22px; box-shadow: 0 6px 0 var(--panel-border); display: flex; gap: 6px 8px; align-items: center; margin-bottom: 8px; width: 100%; flex-wrap: wrap; justify-content: space-between; flex-shrink: 0; }
+        @media (min-width: 768px) { .header-panel { padding: 12px 25px; gap: 20px; border-radius: 50px; margin-bottom: 15px; flex-wrap: nowrap; justify-content: space-between; } }
 
         .back-btn { background: var(--bg-base); color: var(--text-main); border: 2px solid var(--panel-border); padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
         .back-btn:hover { background: var(--lobby-btn-hover); }
@@ -202,6 +199,8 @@
         .btn-sentence:hover { background: var(--btn-blue-hover); }
         .btn-quiz { background: var(--btn-green); box-shadow: 0 4px 0 #9DB099; }
         .btn-quiz:hover { background: var(--btn-green-hover); }
+        .btn-quiz-done { background: #5B8C74; box-shadow: 0 4px 0 #426C57; }
+        .btn-quiz-done:hover { background: #4D7A64; }
 
         .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: 1.25rem; font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
         .login-input:focus { border-color: var(--btn-blue); box-shadow: 0 0 0 4px rgba(168, 184, 194, 0.3); }
@@ -535,7 +534,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.2 (v12.2)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.3 (v12.3)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -591,50 +590,52 @@
     <!-- 遊戲畫面 -->
     <div id="game-container">
         <div class="header-panel">
-            <button onclick="returnToLobby()" class="back-btn shrink-0">
-                <i class="fas fa-home"></i> <span class="hidden md:inline">回大廳</span>
-            </button>
+            <div class="flex items-center gap-2 min-w-0 flex-1 md:flex-initial">
+                <button onclick="returnToLobby()" class="back-btn shrink-0 !px-3 !py-1.5 md:!px-4 md:!py-2">
+                    <i class="fas fa-home"></i> <span class="hidden md:inline">回大廳</span>
+                </button>
+                <h1 id="game-title" class="text-base sm:text-lg md:text-2xl font-bold tracking-wider m-0 min-w-0 truncate px-1 md:px-2">單元名稱</h1>
+            </div>
 
-            <h1 id="game-title" class="text-lg md:text-2xl font-bold tracking-wider m-0 shrink-0 px-2 whitespace-nowrap">單元名稱</h1>
-
-            <div class="flex items-center gap-2 md:gap-3 shrink-0 ml-auto">
-                <button id="refresh-essay-btn" onclick="refreshEssay()" class="back-btn hidden px-3 py-1 md:px-4 md:py-2" style="color: var(--btn-purple); border-color: var(--btn-purple);">
+            <div class="flex flex-wrap items-center justify-end gap-1.5 md:gap-3 shrink-0 w-full md:w-auto md:ml-auto">
+                <button id="refresh-essay-btn" onclick="refreshEssay()" class="back-btn hidden px-2.5 py-1 md:px-4 md:py-2 text-xs md:text-base" style="color: var(--btn-purple); border-color: var(--btn-purple);">
                     <i class="fas fa-magic"></i> <span class="hidden md:inline">重整閱讀題</span>
                 </button>
-                <button onclick="restartCurrentUnit()" class="back-btn px-3 py-1 md:px-4 md:py-2" style="color: var(--btn-green); border-color: var(--btn-green);">
+                <button onclick="restartCurrentUnit()" class="back-btn px-2.5 py-1 md:px-4 md:py-2 text-xs md:text-base" style="color: var(--btn-green); border-color: var(--btn-green);" title="重新開始本單元">
                     <i class="fas fa-redo-alt"></i> <span class="hidden md:inline">重玩</span>
                 </button>
-                <div id="timer-pill-box" class="flex items-center gap-1 md:gap-2 font-bold text-sm md:text-lg px-3 py-1 md:px-4 rounded-full bg-white border-2 transition-colors" style="border-color: var(--panel-border);">
+                <div id="timer-pill-box" class="flex items-center gap-1 md:gap-2 font-bold text-xs sm:text-sm md:text-lg px-2.5 py-1 md:px-4 rounded-full bg-white border-2 transition-colors" style="border-color: var(--panel-border);">
                     <i id="timer-icon" class="fas fa-clock" style="color: var(--btn-blue)"></i>
                     <span id="time-display">00:00</span>
-                    <span id="time-locked-badge" class="hidden text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full border border-green-300 font-bold whitespace-nowrap ml-1">
-                        <i class="fas fa-lock"></i> 計時已停止
+                    <span id="time-locked-badge" class="hidden text-[11px] md:text-xs bg-green-100 text-green-700 px-1.5 md:px-2 py-0.5 rounded-full border border-green-300 font-bold whitespace-nowrap ml-0.5">
+                        <i class="fas fa-lock"></i> <span class="hidden sm:inline">計時已停止</span><span class="sm:hidden">已鎖定</span>
                     </span>
                 </div>
                 <!-- 遊戲中顯示已登入使用者與登出按鈕 -->
-                <div id="game-user-badge" class="hidden items-center gap-2 bg-gray-50 px-3 py-1 rounded-full border-2 text-sm font-bold" style="border-color: var(--panel-border);">
-                    <i class="fas fa-user-circle text-base" style="color: var(--btn-blue)"></i>
-                    <span id="game-username-display" class="whitespace-nowrap"></span>
-                    <button type="button" onclick="handleLogout()" class="ml-1 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2.5 py-0.5 rounded-full border border-red-200 transition cursor-pointer flex items-center gap-1" title="登出並切換帳號">
+                <div id="game-user-badge" class="hidden items-center gap-1.5 md:gap-2 bg-gray-50 px-2.5 md:px-3 py-1 rounded-full border-2 text-xs md:text-sm font-bold max-w-full" style="border-color: var(--panel-border);">
+                    <i class="fas fa-user-circle text-sm md:text-base shrink-0" style="color: var(--btn-blue)"></i>
+                    <span id="game-username-display" class="whitespace-nowrap truncate max-w-[92px] sm:max-w-none"></span>
+                    <button type="button" onclick="handleLogout()" class="ml-0.5 md:ml-1 text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 md:px-2.5 py-0.5 rounded-full border border-red-200 transition cursor-pointer flex items-center gap-1 shrink-0" title="登出並切換帳號">
                         <i class="fas fa-sign-out-alt"></i> <span class="hidden lg:inline">登出</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <div id="stage-prompt-banner" class="flex flex-nowrap items-center justify-between gap-2 md:gap-3 mb-2 md:mb-4 shrink-0 w-full overflow-x-auto">
-            <div class="font-bold text-xs sm:text-sm lg:text-base px-3.5 lg:px-4 py-1.5 rounded-full inline-flex items-center gap-1.5 bg-white border-2 whitespace-nowrap shrink-0" style="border-color: var(--panel-border); color: var(--text-light);">
-                <i class="fas fa-info-circle" style="color: var(--btn-blue)"></i>
-                <span>玩法：點選目標語詞的「頭」「尾」兩字連線，完成測驗解鎖短文關卡</span>
+        <div id="stage-prompt-banner" class="flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 md:gap-3 mb-2 md:mb-4 shrink-0 w-full">
+            <div class="font-bold text-xs sm:text-sm lg:text-base px-3 lg:px-4 py-1 md:py-1.5 rounded-full inline-flex items-center gap-1.5 bg-white border-2 max-w-full" style="border-color: var(--panel-border); color: var(--text-light);">
+                <i class="fas fa-info-circle shrink-0" style="color: var(--btn-blue)"></i>
+                <span class="sm:hidden">點頭尾或滑動連線找語詞</span>
+                <span class="hidden sm:inline">玩法：點選「頭」「尾」兩字或直接滑動連線，完成測驗解鎖短文關卡</span>
             </div>
-            <div class="flex items-center gap-2 md:gap-3 shrink-0 ml-auto">
-                <div id="score-pill-box" class="score-pill inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm lg:text-base px-3.5 lg:px-4 py-1.5 rounded-full bg-white border-2 whitespace-nowrap shrink-0 transition-colors" style="border-color: var(--panel-border);">
+            <div class="flex flex-wrap items-center gap-1.5 md:gap-3 ml-auto">
+                <div id="score-pill-box" class="score-pill inline-flex items-center gap-1 font-bold text-xs sm:text-sm lg:text-base px-3 lg:px-4 py-1 md:py-1.5 rounded-full bg-white border-2 whitespace-nowrap shrink-0 transition-colors" style="border-color: var(--panel-border);">
                     <i class="fas fa-star" style="color: var(--btn-orange)"></i>
                     <span>分數：<span id="score-display">0</span> 分</span>
                 </div>
-                <div class="target-score-pill inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm lg:text-base px-3.5 lg:px-4 py-1.5 rounded-full bg-white border-2 whitespace-nowrap shrink-0" style="border-color: var(--panel-border);" title="達到單元目標分數即為達標">
+                <div class="target-score-pill inline-flex items-center gap-1 font-bold text-xs sm:text-sm lg:text-base px-3 lg:px-4 py-1 md:py-1.5 rounded-full bg-white border-2 whitespace-nowrap shrink-0" style="border-color: var(--panel-border);" title="達到單元目標分數即為達標">
                     <i class="fas fa-bullseye text-red-400"></i>
-                    <span class="text-gray-500">目標分數：</span>
+                    <span class="text-gray-500">目標<span class="hidden sm:inline">分數</span>：</span>
                     <span id="target-score-display" class="text-red-500">0</span>
                     <span class="text-gray-500">分</span>
                 </div>
@@ -670,14 +671,19 @@
         </div>
     </div>
 
-    <!-- 開發者測試工具（寬度依據文字長度自動調整） -->
+    <!-- 開發者測試工具（支援拖曳與一鍵收合，寬度依據文字長度自動調整） -->
     <div id="debug-panel" class="hidden fixed bottom-10 left-4 z-[10010] w-max bg-gray-900/90 backdrop-blur-md text-white p-3.5 rounded-2xl border-2 border-gray-500/80 flex-col gap-2 shadow-2xl select-none cursor-grab" style="touch-action: none; width: max-content;">
-        <div id="debug-panel-handle" class="text-xs font-bold text-yellow-400 mb-0.5 flex items-center gap-2 border-b border-gray-700 pb-1.5 whitespace-nowrap">
-            <span><i class="fas fa-tools"></i> 開發者測試工具</span>
+        <div id="debug-panel-handle" class="text-xs font-bold text-yellow-400 flex items-center justify-between gap-3 border-b border-gray-700 pb-1.5 whitespace-nowrap">
+            <span class="flex items-center gap-1.5"><i class="fas fa-tools"></i><span id="debug-panel-title-text">開發者測試工具</span></span>
+            <button type="button" id="debug-collapse-btn" onclick="toggleDebugPanelCollapse()" class="w-6 h-6 inline-flex items-center justify-center rounded-md bg-gray-700 hover:bg-gray-600 text-gray-200 transition cursor-pointer" title="收合／展開測試工具">
+                <i class="fas fa-compress-alt text-[11px]"></i>
+            </button>
         </div>
-        <button type="button" onclick="debugCompletePhase1()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">1. 一鍵完成找字</button>
-        <button type="button" onclick="debugCompletePhase2()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">2. 一鍵填入短文</button>
-        <button type="button" id="debug-anticheat-btn" onclick="debugToggleAntiScreenshot()" class="bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">3. 防截圖保護：開啟</button>
+        <div id="debug-panel-body" class="flex flex-col gap-2">
+            <button type="button" onclick="debugCompletePhase1()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">1. 一鍵完成找字</button>
+            <button type="button" onclick="debugCompletePhase2()" class="bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">2. 一鍵填入短文</button>
+            <button type="button" id="debug-anticheat-btn" onclick="debugToggleAntiScreenshot()" class="bg-emerald-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-sm transition text-left cursor-pointer whitespace-nowrap w-full">3. 防截圖保護：開啟</button>
+        </div>
     </div>
 
     <!-- 學習 Modal -->
@@ -696,7 +702,7 @@
                 <button onclick="showContent('sentence')" id="btn-ai-sentence" class="btn btn-sentence flex-1">
                     <i class="fas fa-pencil-alt"></i> 換個例句
                 </button>
-                <button onclick="showContent('quiz')" id="btn-ai-quiz" class="btn btn-quiz flex-1">
+                <button onclick="handleQuizActionBtn()" id="btn-ai-quiz" class="btn btn-quiz flex-1">
                     <i class="fas fa-question-circle"></i> 單字測驗
                 </button>
             </div>
@@ -869,7 +875,7 @@
 
                     <div id="article-container" class="article-box justify-text"></div>
 
-                    <div id="learning-hints-container" class="w-full mt-2 max-h-[150px] overflow-y-auto hidden shrink-0"></div>
+                    <div id="learning-hints-container" class="w-full mt-1.5 max-h-[126px] overflow-y-auto hidden shrink-0"></div>
 
                     <div id="fb-action-area" class="mt-2 pt-2 border-t border-gray-200 flex items-center justify-between gap-3 shrink-0">
                         <p id="fb-blank-hint" class="text-xs md:text-sm font-bold text-gray-500 flex items-center gap-1.5 m-0">
@@ -894,9 +900,15 @@
                         <i class="fas fa-puzzle-piece text-orange-400"></i>
                         <span id="drawer-title">正在選擇第 ① 格的語詞</span>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <button type="button" id="drawer-clear-btn" onclick="clearActiveBlankFromDrawer()" class="hidden text-xs md:text-sm font-bold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1 rounded-full cursor-pointer transition">
+                    <div class="flex items-center gap-1.5 md:gap-2 flex-wrap justify-end">
+                        <button type="button" id="drawer-clear-btn" onclick="clearActiveBlankFromDrawer()" class="hidden text-xs md:text-sm font-bold text-red-500 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 md:px-3 py-1 rounded-full cursor-pointer transition">
                             <i class="fas fa-eraser"></i> 清除此格
+                        </button>
+                        <button type="button" id="drawer-prev-btn" onclick="navigateBlankInDrawer(-1)" class="text-xs md:text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-2.5 py-1 rounded-full cursor-pointer transition inline-flex items-center gap-1" title="切換到上一格">
+                            <i class="fas fa-chevron-left text-[11px]"></i> <span class="hidden sm:inline">上一格</span>
+                        </button>
+                        <button type="button" id="drawer-next-btn" onclick="navigateBlankInDrawer(1)" class="text-xs md:text-sm font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200 px-2.5 py-1 rounded-full cursor-pointer transition inline-flex items-center gap-1" title="切換到下一格">
+                            <span class="hidden sm:inline">下一格</span> <i class="fas fa-chevron-right text-[11px]"></i>
                         </button>
                         <button type="button" onclick="closeWordDrawer()" class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 cursor-pointer transition" title="收合選詞面板">
                             <i class="fas fa-chevron-down"></i>
@@ -915,6 +927,7 @@
         const LS_KEY_AUTH = "chword_auth_v105";
         const LS_KEY_SAVES = "chword_saves_v105";
         const LS_KEY_RECORDS = "chword_records_v105";
+        const LS_KEY_PREFS = "chword_prefs_v123";
         const IDLE_TTL_MS = 4 * 60 * 60 * 1000; // 閒置有效保留時間：4 小時
 
         // 12 色莫蘭迪色盤（低飽和溫潤色調，同時保留完整色相環分布與相鄰高對比辨識度）
@@ -948,6 +961,11 @@
 
         let startCell = null;
         let previewLine = null;
+        let dragOriginCell = null;
+        let dragCurrentCell = null;
+        let isPointerDragging = false;
+        let suppressNextGridClick = false;
+        let debugPanelCollapsed = false;
         let currentModalWord = null;
         let currentSentenceIdx = 0;
 
@@ -1321,11 +1339,34 @@
             } catch (e) {}
         }
 
+        function saveZhuyinPref() {
+            try {
+                localStorage.setItem(LS_KEY_PREFS, JSON.stringify({
+                    user: currentUser || '',
+                    zhuyin: Boolean(essayZhuyinEnabled)
+                }));
+            } catch (e) {}
+        }
+
+        function loadZhuyinPref() {
+            try {
+                const raw = localStorage.getItem(LS_KEY_PREFS);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.user === (currentUser || '')) {
+                    essayZhuyinEnabled = Boolean(parsed.zhuyin);
+                } else {
+                    essayZhuyinEnabled = false;
+                }
+            } catch (e) {}
+        }
+
         function clearAllLocalStorage() {
             try {
                 localStorage.removeItem(LS_KEY_AUTH);
                 localStorage.removeItem(LS_KEY_SAVES);
                 localStorage.removeItem(LS_KEY_RECORDS);
+                localStorage.removeItem(LS_KEY_PREFS);
             } catch (e) {}
         }
 
@@ -1454,6 +1495,7 @@
             saveAuthToStorage();
             loadSavesFromStorage();
             loadRecordsFromStorage();
+            loadZhuyinPref();
             syncCloudRecordsToLobby();
             updateUserDisplayUI();
             renderLobbyButtons();
@@ -1515,6 +1557,7 @@
             phase1Completed = false;
             phase1BaseScore = null;
             isCheckingAnswers = false;
+            essayZhuyinEnabled = false;
             essaySessionToken++;
             screenshotTriggerCount = 0;
             lastTriggerTimestamp = 0;
@@ -1561,7 +1604,10 @@
                 saveAuthToStorage();
                 loadSavesFromStorage();
                 loadRecordsFromStorage();
+                loadZhuyinPref();
                 syncCloudRecordsToLobby();
+            } else {
+                loadZhuyinPref();
             }
 
             updateUserDisplayUI();
@@ -1823,6 +1869,10 @@
             score = 0;
             timeElapsed = 0;
             startCell = null;
+            dragOriginCell = null;
+            dragCurrentCell = null;
+            isPointerDragging = false;
+            suppressNextGridClick = false;
             activeBlankZone = null;
             isEndGameTriggered = false;
             phase1Completed = false;
@@ -1865,6 +1915,10 @@
             essaySessionToken++;
             isEndGameTriggered = false;
             startCell = null;
+            dragOriginCell = null;
+            dragCurrentCell = null;
+            isPointerDragging = false;
+            suppressNextGridClick = false;
             clearPreviewLine();
 
             renderGrid();
@@ -1924,6 +1978,10 @@
             startGameToken++;
             stopTimer();
             startCell = null;
+            dragOriginCell = null;
+            dragCurrentCell = null;
+            isPointerDragging = false;
+            suppressNextGridClick = false;
             clearPreviewLine();
             saveCurrentGameProgress();
             document.getElementById('game-container').style.display = 'none';
@@ -2126,16 +2184,72 @@
             if (!container.dataset.gridBound) {
                 container.dataset.gridBound = '1';
                 container.addEventListener('click', (e) => {
+                    if (suppressNextGridClick) {
+                        suppressNextGridClick = false;
+                        return;
+                    }
                     const cellEl = e.target.closest('.cell');
                     if (!cellEl || !container.contains(cellEl)) return;
                     handleCellClick(Number(cellEl.dataset.r), Number(cellEl.dataset.c));
                 });
                 container.addEventListener('mouseover', (e) => {
-                    if (!startCell) return;
+                    if (!startCell || isPointerDragging) return;
                     const cellEl = e.target.closest('.cell');
                     if (!cellEl || !container.contains(cellEl)) return;
                     updatePreviewPath(startCell, { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c) });
                 });
+                container.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    const cellEl = e.target.closest('.cell');
+                    if (!cellEl || !container.contains(cellEl)) return;
+                    dragOriginCell = { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c) };
+                    dragCurrentCell = { ...dragOriginCell };
+                    isPointerDragging = false;
+                });
+
+                const finishPointerDrag = () => {
+                    if (!dragOriginCell) return;
+                    const wasDragging = isPointerDragging;
+                    const origin = dragOriginCell;
+                    const target = dragCurrentCell;
+                    dragOriginCell = null;
+                    dragCurrentCell = null;
+                    isPointerDragging = false;
+                    if (!wasDragging) return;
+
+                    suppressNextGridClick = true;
+                    setTimeout(() => { suppressNextGridClick = false; }, 80);
+                    const originEl = getCellElement(origin.r, origin.c);
+                    if (originEl) originEl.classList.remove('selected');
+                    startCell = null;
+                    clearPreviewLine();
+
+                    if (target && (origin.r !== target.r || origin.c !== target.c)) {
+                        submitWordLine(origin, target);
+                    }
+                };
+
+                window.addEventListener('pointermove', (e) => {
+                    if (!dragOriginCell) return;
+                    const hitEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('#grid-container .cell');
+                    if (!hitEl || !container.contains(hitEl)) return;
+                    const nextPos = { r: Number(hitEl.dataset.r), c: Number(hitEl.dataset.c) };
+                    if (nextPos.r === dragCurrentCell?.r && nextPos.c === dragCurrentCell?.c) return;
+
+                    if (!isPointerDragging && (nextPos.r !== dragOriginCell.r || nextPos.c !== dragOriginCell.c)) {
+                        isPointerDragging = true;
+                        document.querySelectorAll('#grid-container .cell.selected').forEach(el => el.classList.remove('selected'));
+                        startCell = { ...dragOriginCell };
+                        const originEl = getCellElement(dragOriginCell.r, dragOriginCell.c);
+                        if (originEl) originEl.classList.add('selected');
+                    }
+                    if (isPointerDragging) {
+                        dragCurrentCell = nextPos;
+                        updatePreviewPath(dragOriginCell, dragCurrentCell);
+                    }
+                });
+                window.addEventListener('pointerup', finishPointerDrag);
+                window.addEventListener('pointercancel', finishPointerDrag);
             }
 
             const frag = document.createDocumentFragment();
@@ -2217,6 +2331,41 @@
             lineEl.style.display = 'block';
         }
 
+        function submitWordLine(startPos, endPos) {
+            const prevStartEl = getCellElement(startPos.r, startPos.c);
+            const endEl = getCellElement(endPos.r, endPos.c);
+            const lineCells = getLineCells(startPos, endPos);
+            clearPreviewLine();
+
+            if (!lineCells) {
+                if (prevStartEl) prevStartEl.classList.remove('selected');
+                if (endEl) {
+                    endEl.classList.add('btn-shake');
+                    setTimeout(() => endEl.classList.remove('btn-shake'), 380);
+                }
+                return false;
+            }
+
+            const forwardStr = lineCells.map(p => grid[p.r][p.c]).join('');
+            const reverseStr = [...lineCells].reverse().map(p => grid[p.r][p.c]).join('');
+
+            const matchedObj = currentLessonData.find(item =>
+                !foundWords.includes(item.word) && (item.word === forwardStr || item.word === reverseStr)
+            );
+
+            if (prevStartEl) prevStartEl.classList.remove('selected');
+
+            if (matchedObj) {
+                onWordFound(matchedObj, lineCells);
+                return true;
+            }
+            if (endEl) {
+                endEl.classList.add('btn-shake');
+                setTimeout(() => endEl.classList.remove('btn-shake'), 380);
+            }
+            return false;
+        }
+
         function handleCellClick(r, c) {
             const clickedEl = getCellElement(r, c);
             if (!clickedEl) return;
@@ -2234,33 +2383,19 @@
                 return;
             }
 
-            const prevStartEl = getCellElement(startCell.r, startCell.c);
             const lineCells = getLineCells(startCell, { r, c });
-            clearPreviewLine();
-
             if (!lineCells) {
+                const prevStartEl = getCellElement(startCell.r, startCell.c);
+                clearPreviewLine();
                 if (prevStartEl) prevStartEl.classList.remove('selected');
                 startCell = { r, c };
                 clickedEl.classList.add('selected');
                 return;
             }
 
-            const forwardStr = lineCells.map(p => grid[p.r][p.c]).join('');
-            const reverseStr = [...lineCells].reverse().map(p => grid[p.r][p.c]).join('');
-
-            const matchedObj = currentLessonData.find(item =>
-                !foundWords.includes(item.word) && (item.word === forwardStr || item.word === reverseStr)
-            );
-
-            if (prevStartEl) prevStartEl.classList.remove('selected');
+            const origin = startCell;
             startCell = null;
-
-            if (matchedObj) {
-                onWordFound(matchedObj, lineCells);
-            } else {
-                clickedEl.classList.add('btn-shake');
-                setTimeout(() => clickedEl.classList.remove('btn-shake'), 380);
-            }
+            submitWordLine(origin, { r, c });
         }
 
         function parseHexColorMeta(col) {
@@ -2505,14 +2640,8 @@
             renderCurrentSentence();
             contentBox.classList.add('show');
 
-            const quizBtn = document.getElementById('btn-ai-quiz');
-            if (quizStatus[target.word]) {
-                quizBtn.innerHTML = `<i class="fas fa-check-circle"></i> 已完成測驗`;
-            } else {
-                quizBtn.innerHTML = `<i class="fas fa-question-circle"></i> 單字測驗`;
-            }
-
             modal.classList.add('show');
+            updateLearningModalQuizBtn();
         }
 
         function renderCurrentSentence() {
@@ -2547,6 +2676,7 @@
                 }
                 renderCurrentSentence();
                 contentBox.classList.add('show');
+                updateLearningModalQuizBtn();
                 return;
             }
 
@@ -2578,6 +2708,35 @@
                 });
 
                 quizBox.classList.add('show');
+                updateLearningModalQuizBtn();
+            }
+        }
+
+        function updateLearningModalQuizBtn() {
+            const quizBtn = document.getElementById('btn-ai-quiz');
+            if (!quizBtn || !currentModalWord) return;
+            const isDone = Boolean(quizStatus[currentModalWord.word]);
+            const inQuizView = document.getElementById('quiz-box')?.classList.contains('show');
+            if (!isDone) {
+                quizBtn.className = 'btn btn-quiz flex-1';
+                quizBtn.innerHTML = '<i class="fas fa-question-circle"></i> 單字測驗';
+            } else if (inQuizView) {
+                quizBtn.className = 'btn btn-quiz-done flex-1';
+                quizBtn.innerHTML = '<i class="fas fa-check-circle"></i> 完成並繼續找字';
+            } else {
+                quizBtn.className = 'btn btn-quiz flex-1';
+                quizBtn.innerHTML = '<i class="fas fa-eye"></i> 查看測驗結果';
+            }
+        }
+
+        function handleQuizActionBtn() {
+            if (!currentModalWord) return;
+            const isDone = Boolean(quizStatus[currentModalWord.word]);
+            const inQuizView = document.getElementById('quiz-box')?.classList.contains('show');
+            if (isDone && inQuizView) {
+                closeModal();
+            } else {
+                showContent('quiz');
             }
         }
 
@@ -2603,7 +2762,7 @@
                 showToast('<i class="fas fa-info-circle text-blue-300"></i> 再看一次正確答案，記住這個語詞的意思喔！');
             }
 
-            document.getElementById('btn-ai-quiz').innerHTML = `<i class="fas fa-check-circle"></i> 已完成測驗`;
+            updateLearningModalQuizBtn();
             renderWordList();
             saveCurrentGameProgress();
         }
@@ -2762,7 +2921,7 @@
             const wasOpen = modal.classList.contains('show');
             if (!force && wasOpen && !isEndGameTriggered) {
                 const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
-                const filledCount = zones.filter(z => z.classList.contains('filled') || z.classList.contains('correct')).length;
+                const filledCount = zones.filter(z => z.classList.contains('filled') || z.classList.contains('wrong') || z.classList.contains('correct')).length;
                 const hasPhase2Progress = filledCount > 0 || currentEssayRound > 1 || (phase1BaseScore !== null && score > phase1BaseScore);
                 if (hasPhase2Progress) {
                     const confirmModal = document.getElementById('close-essay-confirm-modal');
@@ -3229,6 +3388,7 @@
             essayZhuyinEnabled = !essayZhuyinEnabled;
             articleContainer.classList.toggle('show-zhuyin', essayZhuyinEnabled);
             updateZhuyinToggleBtn();
+            saveZhuyinPref();
 
             if (activeBlankZone) {
                 requestAnimationFrame(() => {
@@ -3299,7 +3459,7 @@
                 zone._drawerOptions = buildDistractorOptionsForBlank(zone.dataset.answer, allWords);
             }
 
-            const currentFilled = zone.classList.contains('filled') ? zone.innerText.trim() : '';
+            const currentFilled = (zone.classList.contains('filled') || zone.classList.contains('wrong')) ? zone.innerText.trim() : '';
 
             zone._drawerOptions.forEach(w => {
                 const el = document.createElement('button');
@@ -3349,8 +3509,9 @@
             if (titleEl) titleEl.innerText = `正在選擇第 ${circled} 格的語詞`;
 
             const clearBtn = document.getElementById('drawer-clear-btn');
-            if (clearBtn) clearBtn.classList.toggle('hidden', !zone.classList.contains('filled'));
+            if (clearBtn) clearBtn.classList.toggle('hidden', !(zone.classList.contains('filled') || zone.classList.contains('wrong')));
 
+            updateDrawerNavButtons();
             renderWordBankForZone(zone);
 
             const drawer = document.getElementById('word-drawer');
@@ -3395,20 +3556,69 @@
             const paraRect = para ? para.getBoundingClientRect() : null;
             const zoneRect = zone ? zone.getBoundingClientRect() : null;
 
-            let elMid;
-            if (paraRect && paraRect.height <= visibleH - 24) {
-                elMid = (paraRect.top - currBoxRect.top) + (paraRect.height / 2);
+            let targetTop;
+            if (paraRect && paraRect.height <= visibleH - 48) {
+                const paraMid = (paraRect.top - currBoxRect.top) + (paraRect.height / 2);
+                targetTop = Math.max(0, articleBox.scrollTop + paraMid - (visibleH / 2));
+                // 確保正在作答的空格不會緊貼抽屜頂邊，至少保有 1~2 行緩衝空間
+                if (zoneRect) {
+                    const zoneBottomInBox = articleBox.scrollTop + (zoneRect.bottom - currBoxRect.top);
+                    const minClearance = Math.min(88, Math.round(visibleH * 0.24));
+                    const maxBottomVisible = targetTop + visibleH - minClearance;
+                    if (zoneBottomInBox > maxBottomVisible) {
+                        targetTop = Math.max(targetTop, zoneBottomInBox - (visibleH - minClearance));
+                    }
+                }
             } else if (zoneRect) {
-                elMid = (zoneRect.top - currBoxRect.top) + (zoneRect.height / 2);
+                // 長段落（例如開啟注音後）：將正在作答的空格行穩定置於抽屜上方約 40% 黃金閱讀區，保留下方 1~2 行語境
+                const zoneMid = (zoneRect.top - currBoxRect.top) + (zoneRect.height / 2);
+                targetTop = Math.max(0, articleBox.scrollTop + zoneMid - (visibleH * 0.40));
             } else {
-                elMid = (targetEl.getBoundingClientRect().top - currBoxRect.top) + (targetEl.getBoundingClientRect().height / 2);
+                const elMid = (targetEl.getBoundingClientRect().top - currBoxRect.top) + (targetEl.getBoundingClientRect().height / 2);
+                targetTop = Math.max(0, articleBox.scrollTop + elMid - (visibleH / 2));
             }
 
-            const targetTop = Math.max(0, articleBox.scrollTop + elMid - (visibleH / 2));
             articleBox.scrollTo({
                 top: targetTop,
                 behavior: smooth ? 'smooth' : 'auto'
             });
+        }
+
+        function getEditableDropzones() {
+            return Array.from(document.querySelectorAll('#article-container .dropzone')).filter(z => !z.classList.contains('correct'));
+        }
+
+        function updateDrawerNavButtons() {
+            const prevBtn = document.getElementById('drawer-prev-btn');
+            const nextBtn = document.getElementById('drawer-next-btn');
+            if (!prevBtn || !nextBtn) return;
+            const editableCount = getEditableDropzones().length;
+            const disabled = editableCount <= 1;
+            prevBtn.disabled = disabled;
+            nextBtn.disabled = disabled;
+            prevBtn.classList.toggle('opacity-40', disabled);
+            nextBtn.classList.toggle('opacity-40', disabled);
+            prevBtn.classList.toggle('cursor-not-allowed', disabled);
+            nextBtn.classList.toggle('cursor-not-allowed', disabled);
+        }
+
+        function navigateBlankInDrawer(delta) {
+            if (isCheckingAnswers) return;
+            const editable = getEditableDropzones();
+            if (editable.length <= 1) return;
+            const currentIdx = activeBlankZone ? editable.indexOf(activeBlankZone) : -1;
+            const nextIdx = currentIdx === -1
+                ? (delta > 0 ? 0 : editable.length - 1)
+                : (currentIdx + delta + editable.length) % editable.length;
+            openWordDrawer(editable[nextIdx]);
+        }
+
+        function openBlankByNum(num) {
+            if (isCheckingAnswers) return;
+            const zone = document.querySelector(`#article-container .dropzone[data-num="${num}"]`);
+            if (zone && !zone.classList.contains('correct')) {
+                openWordDrawer(zone);
+            }
         }
 
         function scrollZoneInsideArticle(zone, align = 'center') {
@@ -3479,6 +3689,7 @@
         function updateCheckButtonVisibility() {
             const zones = Array.from(document.querySelectorAll('#article-container .dropzone'));
             const filledCount = zones.filter(z => z.classList.contains('filled') || z.classList.contains('correct')).length;
+            const wrongCount = zones.filter(z => z.classList.contains('wrong')).length;
             const allFilled = zones.length > 0 && filledCount === zones.length;
             const allCorrect = zones.length > 0 && zones.every(z => z.classList.contains('correct'));
             const checkBtn = document.getElementById('check-ans-btn');
@@ -3497,10 +3708,14 @@
                     ? `<i class="fas fa-arrow-right"></i> 進入下一關 (${currentEssayRound + 1}/${maxEssayRounds})`
                     : `<i class="fas fa-flag-checkered"></i> 完成測驗並結算`;
                 if (blankHint) blankHint.innerHTML = '<i class="fas fa-check-circle text-emerald-500"></i> 本篇全部答對！請點擊右側按鈕繼續';
-            } else if (allFilled) {
+            } else if (allFilled && wrongCount === 0) {
                 checkBtn.classList.remove('hidden');
                 nextBtn.classList.add('hidden');
                 if (blankHint) blankHint.innerHTML = '<i class="fas fa-check text-blue-500"></i> 已全部填完，可點擊「批改答案」或點擊空格修改';
+            } else if (wrongCount > 0) {
+                checkBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+                if (blankHint) blankHint.innerHTML = `<i class="fas fa-exclamation-circle text-red-500"></i> 有 ${wrongCount} 格待訂正，請點擊紅框空格或下方提示修改`;
             } else {
                 checkBtn.classList.add('hidden');
                 if (blankHint) blankHint.innerHTML = '<i class="fas fa-hand-pointer text-blue-400"></i> 點擊文章中的空格即可開啟選詞抽屜';
@@ -3576,19 +3791,19 @@
                     const hintItems = wrongDetails.map(d => {
                         const obj = currentLessonData.find(item => item.word === d.filledWord);
                         const meaning = obj ? obj.meaning : '請對照前後文重新判斷最適合的語詞。';
-                        return `<li class="justify-text mb-1.5">第 <strong>(${d.num})</strong> 格剛剛填了【<strong>${escapeHtml(d.filledWord)}</strong>】：${preventOrphanText(escapeHtml(meaning))}</li>`;
+                        return `<li onclick="openBlankByNum(${Number(d.num)})" class="justify-text mb-1.5 cursor-pointer hover:underline" title="點擊跳轉並重新選擇第 (${d.num}) 格">第 <strong>(${d.num})</strong> 格目前填了【<strong>${escapeHtml(d.filledWord)}</strong>】：${preventOrphanText(escapeHtml(meaning))}</li>`;
                     }).join('');
 
                     hintsBox.innerHTML = `
-                        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-3 text-xs text-red-700 leading-relaxed">
-                            <div class="font-black mb-1.5 flex items-center gap-1.5"><i class="fas fa-lightbulb text-red-500"></i> 學習提示（請重新思考以下題號）：</div>
+                        <div class="bg-red-50 border-2 border-red-200 rounded-xl p-2.5 text-xs text-red-700 leading-relaxed">
+                            <div class="font-black mb-1 flex items-center gap-1.5"><i class="fas fa-lightbulb text-red-500"></i> 學習提示（保留紅框錯題方便對照，點擊可跳至該格訂正）：</div>
                             <ul class="list-disc pl-4 m-0">${hintItems}</ul>
                         </div>
                     `;
 
-                    await new Promise(r => setTimeout(r, 1200));
-                    if (token !== essaySessionToken) return;
-                    wrongDetails.forEach(d => returnWordFromZone(d.zone, true));
+                    // 捲動回第一個錯題位置並保留紅框錯字，讓學生對照提示直接點開修改
+                    scrollZoneInsideArticle(wrongDetails[0].zone, 'center');
+                    showToast(`<i class="fas fa-edit text-amber-300"></i> 有 ${wrongDetails.length} 格需訂正，請點擊紅框空格或下方提示修改`);
                 } else {
                     const hintsBox = document.getElementById('learning-hints-container');
                     hintsBox.classList.add('hidden');
@@ -3884,10 +4099,16 @@
                 const aggregated = {};
                 Object.values(userBestPerUnit).forEach(item => {
                     if (!aggregated[item.username]) {
-                        aggregated[item.username] = { username: item.username, score: 0, time: 0, unitCount: 0, allPassed: true };
+                        aggregated[item.username] = { username: item.username, score: 0, maxPossible: 0, hasExactMax: true, time: 0, unitCount: 0, allPassed: true };
                     }
                     const rec = aggregated[item.username];
                     rec.score += item.score;
+                    const unitMeta = unitList.find(u => u.name === item.unit);
+                    if (unitMeta && unitMeta.maxScore) {
+                        rec.maxPossible += Number(unitMeta.maxScore);
+                    } else {
+                        rec.hasExactMax = false;
+                    }
                     rec.time += item.time;
                     rec.unitCount++;
                     const uTarget = getUnitTargetScore(item.unit, item.username);
@@ -3895,6 +4116,7 @@
                 });
                 records = Object.values(aggregated).map(r => ({
                     ...r,
+                    pct: (r.hasExactMax && r.maxPossible > 0) ? Math.round((r.score / r.maxPossible) * 100) : null,
                     passed: r.allPassed
                 }));
                 const totalMax = unitList.reduce((acc, u) => acc + getUnitMaxScore(u.name), 0);
@@ -3914,6 +4136,7 @@
                     const userTarget = getUnitTargetScore(unitFilter, item.username);
                     return {
                         ...item,
+                        pct: displayMax > 0 ? Math.round((item.score / displayMax) * 100) : null,
                         passed: item.score >= userTarget
                     };
                 });
@@ -3949,19 +4172,22 @@
                 const isMe = Boolean(currentUser && r.username === currentUser);
                 const meTag = isMe ? `<span class="text-[11px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-1.5 font-bold">我</span>` : '';
                 const subText = unitFilter === 'all' ? `<span class="text-xs text-gray-400 ml-1">(${r.unitCount}課)</span>` : '';
-                const failTag = !r.passed ? `<span class="text-[11px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full ml-1.5 font-bold">未達標</span>` : '';
+                const statusTag = r.passed
+                    ? `<i class="fas fa-check-circle text-emerald-500 text-xs ml-1.5" title="已達標"></i>`
+                    : `<span class="text-[11px] bg-red-100 text-red-600 px-2 py-0.5 rounded-full ml-1.5 font-bold">未達標</span>`;
+                const pctHtml = r.pct !== null ? `<span class="text-xs text-gray-400 font-bold">(${r.pct}%)</span>` : '';
 
                 return `
                     <div class="rank-row ${!r.passed ? 'below-threshold' : ''} ${isMe ? 'my-rank-row' : ''}"${isMe ? ' data-my-rank="1"' : ''}>
-                        <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                             <div class="rank-badge shrink-0" style="background: ${badgeBg};">${rank}</div>
                             <div class="font-bold truncate ${isMe ? 'text-blue-600' : ''}">
-                                ${escapeHtml(r.username)}${meTag}${subText}${failTag}
+                                ${escapeHtml(r.username)}${meTag}${subText}${statusTag}
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 shrink-0 text-sm font-bold">
-                            <span class="text-orange-500"><i class="fas fa-star"></i> ${r.score}</span>
-                            <span class="text-blue-500"><i class="fas fa-clock"></i> ${formatTime(r.time)}</span>
+                        <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-sm font-bold">
+                            <span class="text-orange-500 inline-flex items-center gap-1"><i class="fas fa-star"></i> ${r.score}${pctHtml}</span>
+                            <span class="text-blue-500 inline-flex items-center gap-1"><i class="fas fa-clock"></i> ${formatTime(r.time)}</span>
                         </div>
                     </div>
                 `;
@@ -4072,6 +4298,39 @@
             if (!antiScreenshotEnabled) clearInstantBlurMask(true);
             syncAntiScreenshotToggleBtnUI();
             showToast(antiScreenshotEnabled ? '<i class="fas fa-shield-alt text-green-400"></i> 防截圖保護已開啟' : '<i class="fas fa-shield-alt text-gray-400"></i> 防截圖保護已暫時關閉');
+        }
+
+        function toggleDebugPanelCollapse() {
+            const panel = document.getElementById('debug-panel');
+            const body = document.getElementById('debug-panel-body');
+            const handle = document.getElementById('debug-panel-handle');
+            const titleText = document.getElementById('debug-panel-title-text');
+            const btn = document.getElementById('debug-collapse-btn');
+            if (!panel || !body || !btn) return;
+
+            debugPanelCollapsed = !debugPanelCollapsed;
+            body.classList.toggle('hidden', debugPanelCollapsed);
+            if (titleText) titleText.classList.toggle('hidden', debugPanelCollapsed);
+            if (handle) {
+                handle.classList.toggle('border-b', !debugPanelCollapsed);
+                handle.classList.toggle('border-gray-700', !debugPanelCollapsed);
+                handle.classList.toggle('pb-1.5', !debugPanelCollapsed);
+            }
+            panel.classList.toggle('p-3.5', !debugPanelCollapsed);
+            panel.classList.toggle('px-3', debugPanelCollapsed);
+            panel.classList.toggle('py-2', debugPanelCollapsed);
+            btn.innerHTML = debugPanelCollapsed
+                ? '<i class="fas fa-expand-alt text-[11px]"></i>'
+                : '<i class="fas fa-compress-alt text-[11px]"></i>';
+
+            if (!debugPanelCollapsed && panel.style.left) {
+                requestAnimationFrame(() => {
+                    const maxX = Math.max(8, window.innerWidth - panel.offsetWidth - 8);
+                    const maxY = Math.max(8, window.innerHeight - panel.offsetHeight - 8);
+                    panel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(panel.style.left) || 8))}px`;
+                    panel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(panel.style.top) || 8))}px`;
+                });
+            }
         }
 
         (function initDraggableDebugPanel() {
