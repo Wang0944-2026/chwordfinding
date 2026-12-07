@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.8</title>
+    <title>國語詞語探索遊戲 v12.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -551,7 +551,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.8 (v12.8)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.9 (v12.9)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -943,6 +943,10 @@
 
     <script>
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
+
+        // 前端版本識別與自動更新常數
+        const FRONTEND_VERSION = 'v12.9';
+        const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
         const LS_KEY_AUTH = "chword_auth_v105";
@@ -1660,7 +1664,67 @@
             await initApp();
         }
 
+        async function checkFrontendVersion(context = 'init') {
+            try {
+                if (window.location.protocol === 'file:') return false;
+                const controller = new AbortController();
+                const timerId = setTimeout(() => controller.abort(), 3000);
+                let data = null;
+                try {
+                    const res = await fetch(`./version.json?t=${Date.now()}`, {
+                        cache: 'no-store',
+                        signal: controller.signal
+                    });
+                    clearTimeout(timerId);
+                    if (!res.ok) return false;
+                    data = await res.json();
+                } catch (e) {
+                    clearTimeout(timerId);
+                    return false;
+                }
+
+                const latestVersion = (data && typeof data.version === 'string') ? data.version.trim() : '';
+                if (!latestVersion) return false;
+
+                if (latestVersion === FRONTEND_VERSION) {
+                    try {
+                        const curUrl = new URL(window.location.href);
+                        if (curUrl.searchParams.has('v')) {
+                            curUrl.searchParams.delete('v');
+                            window.history.replaceState(null, '', curUrl.pathname + curUrl.search + curUrl.hash);
+                        }
+                    } catch (e) {}
+                    return false;
+                }
+
+                try {
+                    const rawGuard = sessionStorage.getItem(VERSION_RELOAD_GUARD_KEY);
+                    if (rawGuard) {
+                        const guard = JSON.parse(rawGuard);
+                        if (guard && guard.version === latestVersion && (Date.now() - Number(guard.ts) < 30000)) {
+                            return false;
+                        }
+                    }
+                    sessionStorage.setItem(VERSION_RELOAD_GUARD_KEY, JSON.stringify({
+                        version: latestVersion,
+                        ts: Date.now()
+                    }));
+                } catch (e) {}
+
+                showLoader('發現新版本', `正在自動更新至 ${latestVersion}...`, true);
+                showToast(`<i class="fas fa-sync-alt fa-spin text-sky-300"></i> 發現新版本 ${escapeHtml(latestVersion)}，正在自動更新...`, 2000);
+                await new Promise(r => setTimeout(r, 300));
+                const targetUrl = new URL('./', window.location.href);
+                targetUrl.searchParams.set('v', latestVersion);
+                window.location.replace(targetUrl.toString());
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         async function initApp() {
+            if (await checkFrontendVersion('init')) return;
             showLoader('準備進入探索世界...', '正在載入單元清單與名單', true);
             const storedAuth = loadAuthFromStorage();
 
@@ -2172,6 +2236,7 @@
         // 開始進入單元（進度與題庫分離熱更新）
         // =========================================
         async function startGame(unitName, forceNew = false) {
+            if (await checkFrontendVersion('startGame')) return;
             const unitMetaCheck = unitList.find(u => u.name === unitName);
             if (!isAdmin && unitMetaCheck && !isUnitVisible(unitMetaCheck)) {
                 showToast('<i class="fas fa-lock text-amber-300"></i> 此單元目前尚未開放作答');
@@ -2383,6 +2448,7 @@
             document.getElementById('game-container').style.display = 'none';
             document.getElementById('lobby-container').style.display = 'flex';
             renderLobbyButtons();
+            checkFrontendVersion('returnToLobby');
         }
 
         function restartCurrentUnit() {
