@@ -2,8 +2,11 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>國語詞語探索遊戲 v12.9</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <title>國語詞語探索遊戲 v12.10</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -39,6 +42,19 @@
             --lobby-btn-hover: #E2DDD6;
         }
 
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: var(--app-vw, 100vw);
+            height: var(--app-vh, 100dvh);
+            overflow: hidden;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Zen Maru Gothic', 'Microsoft JhengHei', sans-serif;
             background-color: var(--bg-base);
@@ -53,8 +69,10 @@
             -webkit-user-select: none;
             -webkit-touch-callout: none;
             color: var(--text-main);
-            height: 100dvh;
-            overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
             display: flex;
             flex-direction: column;
         }
@@ -63,6 +81,49 @@
             user-select: text;
             -webkit-user-select: text;
             -webkit-touch-callout: default;
+        }
+
+        input, select, textarea {
+            font-size: max(16px, 1rem);
+        }
+
+        /* 針對不同裝置（iPhone / iPad 直式 / iPad 橫式 / 桌機）進行專屬固定版面適配 */
+        html[data-device-profile="ipad-portrait"] #main-content-area {
+            flex-direction: column !important;
+            gap: 14px !important;
+        }
+        html[data-device-profile="ipad-portrait"] #grid-wrapper {
+            width: 100% !important;
+            height: auto !important;
+        }
+        html[data-device-profile="ipad-portrait"] #game-container {
+            height: 100%;
+            padding: 12px 18px;
+        }
+        html[data-device-profile="iphone"] #game-container {
+            height: 100%;
+            padding: 6px 8px;
+            overflow-y: hidden;
+        }
+        html[data-device-profile="iphone"] .header-panel {
+            padding: 6px 10px;
+            margin-bottom: 6px;
+            border-radius: 18px;
+        }
+        html[data-device-profile="iphone"] #stage-prompt-banner {
+            margin-bottom: 6px;
+        }
+        html[data-device-profile="iphone"] #right-panel {
+            padding: 10px 12px;
+            border-radius: 20px;
+        }
+        html[data-device-profile="iphone"] .lobby-panel {
+            padding: 22px 16px;
+            border-radius: 24px;
+        }
+        html[data-device-profile="ipad-landscape"] #game-container,
+        html[data-device-profile="desktop"] #game-container {
+            height: 100%;
         }
 
         /* 禁止網頁列印或另存 PDF 擷取題目 */
@@ -219,7 +280,7 @@
         .btn-quiz-done { background: #5B8C74; box-shadow: 0 4px 0 #426C57; }
         .btn-quiz-done:hover { background: #4D7A64; }
 
-        .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: 1.25rem; font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
+        .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: max(16px, 1.25rem); font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
         .login-input:focus { border-color: var(--btn-blue); box-shadow: 0 0 0 4px rgba(168, 184, 194, 0.3); }
 
         /* 修正平板 (iPad/iOS Safari) 下拉選單高度被壓縮與雙重箭頭問題 */
@@ -551,7 +612,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.9 (v12.9)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 12.10 (v12.10)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -945,8 +1006,129 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v12.9';
+        const FRONTEND_VERSION = 'v12.10';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
+
+        // 裝置版面適配與縮放鎖定狀態
+        let lockedViewport = {
+            w: window.innerWidth || 1024,
+            h: window.innerHeight || 768,
+            isLandscape: (window.innerWidth || 1024) >= (window.innerHeight || 768),
+            profile: 'desktop',
+            isTouchDevice: false
+        };
+        let orientationRelockTimer = null;
+
+        function detectDeviceProfile(w, h) {
+            const ua = navigator.userAgent || '';
+            const isIPadUA = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isIPhoneUA = /iPhone|iPod/i.test(ua);
+            const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            const minSide = Math.min(w, h);
+            const isLandscape = w >= h;
+
+            if (isIPhoneUA || minSide < 600) {
+                return {
+                    profile: 'iphone',
+                    isTouchDevice: isIPhoneUA || isCoarse || minSide < 600
+                };
+            }
+            if (isIPadUA || (isCoarse && minSide >= 600) || (w >= 600 && w < 960 && h > w)) {
+                return {
+                    profile: isLandscape ? 'ipad-landscape' : 'ipad-portrait',
+                    isTouchDevice: true
+                };
+            }
+            return {
+                profile: 'desktop',
+                isTouchDevice: false
+            };
+        }
+
+        function lockViewportMetrics(force = false) {
+            const w = Math.max(320, Math.round(window.innerWidth || document.documentElement.clientWidth || 1024));
+            const h = Math.max(360, Math.round(window.innerHeight || document.documentElement.clientHeight || 768));
+            const isLandscape = w >= h;
+            const detected = detectDeviceProfile(w, h);
+
+            if (!force && (lockedViewport.isTouchDevice || detected.isTouchDevice)) {
+                const rotated = (isLandscape !== lockedViewport.isLandscape) && (Math.abs(w - lockedViewport.w) > 80);
+                if (!rotated) {
+                    return false;
+                }
+            }
+
+            lockedViewport = {
+                w,
+                h,
+                isLandscape,
+                profile: detected.profile,
+                isTouchDevice: detected.isTouchDevice
+            };
+
+            const root = document.documentElement;
+            root.dataset.deviceProfile = detected.profile;
+            root.style.setProperty('--app-vw', `${w}px`);
+            root.style.setProperty('--app-vh', `${h}px`);
+            return true;
+        }
+
+        function installZoomLockGuards() {
+            if (window.__zoomLockGuardsInstalled) return;
+            window.__zoomLockGuardsInstalled = true;
+
+            // 1. 攔截 iOS Safari 雙指捏合 / 旋轉手勢
+            ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+                document.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                }, { passive: false });
+            });
+
+            // 2. 攔截多指觸控縮放（單指滑動找字與列表捲動完全放行）
+            const blockMultiTouch = (e) => {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            };
+            document.addEventListener('touchstart', blockMultiTouch, { passive: false });
+            document.addEventListener('touchmove', blockMultiTouch, { passive: false });
+
+            // 3. 攔截非互動區域的快速雙擊放大
+            let lastTapTs = 0;
+            let lastTapX = 0;
+            let lastTapY = 0;
+            document.addEventListener('touchend', (e) => {
+                if (e.touches && e.touches.length > 0) return;
+                const target = e.target;
+                const isInteractive = target && target.closest && target.closest('button, a, input, select, textarea, .cell, .word-tag, .blank-zone, .drawer-chip, .lesson-btn');
+                const touch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
+                const now = Date.now();
+                const x = touch ? touch.clientX : 0;
+                const y = touch ? touch.clientY : 0;
+
+                if (!isInteractive && (now - lastTapTs < 300) && Math.hypot(x - lastTapX, y - lastTapY) < 40) {
+                    e.preventDefault();
+                    lastTapTs = 0;
+                    return;
+                }
+                lastTapTs = now;
+                lastTapX = x;
+                lastTapY = y;
+            }, { passive: false });
+
+            // 4. 攔截桌機 Ctrl/Cmd + 滾輪 與 Ctrl/Cmd + +/-/0 縮放
+            window.addEventListener('wheel', (e) => {
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            window.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_' || e.key === '0')) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+        }
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
         const LS_KEY_AUTH = "chword_auth_v105";
@@ -2605,15 +2787,24 @@
             const mainArea = document.getElementById('main-content-area');
             if (!gridEl || !wrapper || !mainArea) return;
 
-            const isDesktop = window.innerWidth >= 768;
-            const availH = mainArea.clientHeight || (window.innerHeight - 170);
-            const availW = mainArea.clientWidth || (window.innerWidth - 24);
+            const profile = lockedViewport.profile || document.documentElement.dataset.deviceProfile || 'desktop';
+            const lockedW = lockedViewport.w || window.innerWidth;
+            const lockedH = lockedViewport.h || window.innerHeight;
+            const availH = mainArea.clientHeight || Math.max(260, lockedH - 170);
+            const availW = mainArea.clientWidth || Math.max(280, lockedW - 24);
 
             let side;
-            if (isDesktop) {
-                side = Math.min(availH - 8, availW * 0.58, 660);
+            if (profile === 'iphone') {
+                side = Math.min(availW - 8, lockedH * 0.44, 410);
+            } else if (profile === 'ipad-portrait') {
+                side = Math.min(availW - 16, lockedH * 0.52, 560);
             } else {
-                side = Math.min(availW - 8, window.innerHeight * 0.48, 460);
+                const isDesktop = lockedW >= 768;
+                if (isDesktop) {
+                    side = Math.min(availH - 8, availW * 0.58, 660);
+                } else {
+                    side = Math.min(availW - 8, lockedH * 0.48, 460);
+                }
             }
             side = Math.max(250, Math.floor(side));
 
@@ -5187,28 +5378,52 @@
             }
         });
 
+        function handleLockedLayoutUpdate(force = false) {
+            const changed = lockViewportMetrics(force);
+            if (!changed && !force) return;
+
+            if (document.getElementById('game-container').style.display === 'flex') {
+                resizeGrid();
+                updateWordListScrollHint();
+            }
+            if (activeBlankZone) {
+                centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
+            }
+            const debugPanel = document.getElementById('debug-panel');
+            if (debugPanel && debugPanel.style.left) {
+                const maxX = Math.max(8, (lockedViewport.w || window.innerWidth) - debugPanel.offsetWidth - 8);
+                const maxY = Math.max(8, (lockedViewport.h || window.innerHeight) - debugPanel.offsetHeight - 8);
+                debugPanel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(debugPanel.style.left) || 8))}px`;
+                debugPanel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(debugPanel.style.top) || 8))}px`;
+            }
+        }
+
         window.addEventListener('resize', () => {
             if (resizeRafId) return;
             resizeRafId = requestAnimationFrame(() => {
                 resizeRafId = null;
-                if (document.getElementById('game-container').style.display === 'flex') {
-                    resizeGrid();
-                    updateWordListScrollHint();
-                }
-                if (activeBlankZone) {
-                    centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
-                }
-                const debugPanel = document.getElementById('debug-panel');
-                if (debugPanel && debugPanel.style.left) {
-                    const maxX = Math.max(8, window.innerWidth - debugPanel.offsetWidth - 8);
-                    const maxY = Math.max(8, window.innerHeight - debugPanel.offsetHeight - 8);
-                    debugPanel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(debugPanel.style.left) || 8))}px`;
-                    debugPanel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(debugPanel.style.top) || 8))}px`;
+                if (lockedViewport.isTouchDevice) {
+                    // 觸控裝置（iPad / iPhone）忽略網址列伸縮與虛擬鍵盤彈出抖動，僅於真正 90° 旋轉時重新適配並鎖定
+                    handleLockedLayoutUpdate(false);
+                } else {
+                    handleLockedLayoutUpdate(true);
                 }
             });
         });
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        window.addEventListener('orientationchange', () => {
+            if (orientationRelockTimer) clearTimeout(orientationRelockTimer);
+            orientationRelockTimer = setTimeout(() => {
+                orientationRelockTimer = null;
+                handleLockedLayoutUpdate(true);
+            }, 240);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lockViewportMetrics(true);
+            installZoomLockGuards();
+            initApp();
+        });
     </script>
     <script id="embedded-zhuyin-dict">
 // 台灣教育部標準注音與破音字詞庫（國語辭典簡編本 + 一字多音審訂表 + 重編國語辭典修訂本）
