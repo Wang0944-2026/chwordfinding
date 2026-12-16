@@ -2,11 +2,8 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="format-detection" content="telephone=no">
-    <title>國語詞語探索遊戲 v12.10</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>國語詞語探索遊戲 v13.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -40,19 +37,12 @@
             --lobby-btn-bg: #F8F6F4;
             --lobby-btn-border: #D4CFC9;
             --lobby-btn-hover: #E2DDD6;
-        }
-
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: var(--app-vw, 100vw);
-            height: var(--app-vh, 100dvh);
-            overflow: hidden;
-            overscroll-behavior: none;
-            touch-action: manipulation;
-            -webkit-text-size-adjust: 100%;
-            text-size-adjust: 100%;
-            box-sizing: border-box;
+            --app-vh: 100dvh;
+            --grid-border-w: 7px;
+            --grid-pad: 10px;
+            --grid-gap: 4px;
+            --cell-radius: 10px;
+            --article-font-size: clamp(1.02rem, 0.92rem + 0.42vw, 1.32rem);
         }
 
         body {
@@ -69,10 +59,8 @@
             -webkit-user-select: none;
             -webkit-touch-callout: none;
             color: var(--text-main);
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            padding-left: env(safe-area-inset-left);
-            padding-right: env(safe-area-inset-right);
+            height: var(--app-vh, 100dvh);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
         }
@@ -81,49 +69,6 @@
             user-select: text;
             -webkit-user-select: text;
             -webkit-touch-callout: default;
-        }
-
-        input, select, textarea {
-            font-size: max(16px, 1rem);
-        }
-
-        /* 針對不同裝置（iPhone / iPad 直式 / iPad 橫式 / 桌機）進行專屬固定版面適配 */
-        html[data-device-profile="ipad-portrait"] #main-content-area {
-            flex-direction: column !important;
-            gap: 14px !important;
-        }
-        html[data-device-profile="ipad-portrait"] #grid-wrapper {
-            width: 100% !important;
-            height: auto !important;
-        }
-        html[data-device-profile="ipad-portrait"] #game-container {
-            height: 100%;
-            padding: 12px 18px;
-        }
-        html[data-device-profile="iphone"] #game-container {
-            height: 100%;
-            padding: 6px 8px;
-            overflow-y: hidden;
-        }
-        html[data-device-profile="iphone"] .header-panel {
-            padding: 6px 10px;
-            margin-bottom: 6px;
-            border-radius: 18px;
-        }
-        html[data-device-profile="iphone"] #stage-prompt-banner {
-            margin-bottom: 6px;
-        }
-        html[data-device-profile="iphone"] #right-panel {
-            padding: 10px 12px;
-            border-radius: 20px;
-        }
-        html[data-device-profile="iphone"] .lobby-panel {
-            padding: 22px 16px;
-            border-radius: 24px;
-        }
-        html[data-device-profile="ipad-landscape"] #game-container,
-        html[data-device-profile="desktop"] #game-container {
-            height: 100%;
         }
 
         /* 禁止網頁列印或另存 PDF 擷取題目 */
@@ -197,11 +142,20 @@
 
         /* 提升 z-index 至 10005，確保在 #init-loader (9999) 進度條畫面時也能顯示於最上層 */
         .footer-version { position: fixed; bottom: 10px; right: 15px; font-size: 0.85rem; color: var(--text-light); z-index: 10005; pointer-events: none; font-weight: bold; }
+        html[data-density="compact"] .footer-version { font-size: 0.7rem; bottom: 4px; right: 8px; opacity: 0.58; }
 
-        #lobby-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px; overflow-y: auto; }
-        .lobby-panel { background: var(--panel-bg); padding: 40px; border-radius: 30px; box-shadow: 0 15px 35px rgba(105, 101, 97, 0.08); max-width: 1200px; width: 100%; margin: auto; flex-shrink: 0; text-align: center; border-top: 8px solid var(--grid-border); }
+        #lobby-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: clamp(10px, 2vw, 20px); padding-bottom: max(18px, env(safe-area-inset-bottom)); overflow-y: auto; }
+        .lobby-panel { background: var(--panel-bg); padding: clamp(16px, 3vw, 38px); border-radius: clamp(20px, 2.5vw, 30px); box-shadow: 0 15px 35px rgba(105, 101, 97, 0.08); max-width: 1280px; width: 100%; margin: auto; flex-shrink: 0; text-align: center; border-top: 8px solid var(--grid-border); }
+        .lobby-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: clamp(10px, 1.5vw, 18px); }
         .lesson-btn { position: relative; background: var(--lobby-btn-bg); color: var(--text-main); border: 3px solid var(--lobby-btn-border); border-radius: 20px; padding: 20px; font-size: 1.25rem; font-weight: bold; transition: all 0.2s ease; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: 0 6px 0 var(--lobby-btn-border); }
         .lesson-btn.admin-card { padding-top: 42px; }
+        html[data-density="compact"] .lobby-logo-wrap { padding: 10px !important; margin-bottom: 8px !important; }
+        html[data-density="compact"] .lobby-logo-wrap i { font-size: 2rem !important; }
+        html[data-density="compact"] .lobby-title { font-size: 1.65rem !important; margin-bottom: 4px !important; }
+        html[data-density="compact"] .lobby-subtitle { margin-bottom: 10px !important; font-size: 0.9rem !important; }
+        html[data-density="compact"] .lobby-lb-btn { margin-bottom: 12px !important; padding: 8px 16px !important; font-size: 1rem !important; }
+        html[data-density="compact"] .lesson-btn { padding: 14px 12px; font-size: 1.08rem; gap: 6px; border-radius: 16px; }
+        html[data-density="compact"] .lesson-btn.admin-card { padding-top: 38px; }
         .lesson-btn:hover { background: var(--lobby-btn-hover); transform: translateY(-2px); box-shadow: 0 8px 0 var(--lobby-btn-border); }
         .lesson-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--lobby-btn-border); }
         .lesson-btn.lesson-btn-hidden { background: #EFECE8; border-style: dashed; border-color: #C7C1BA; opacity: 0.72; box-shadow: 0 4px 0 #D6D0C9; }
@@ -221,17 +175,31 @@
         .sort-move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
         .sort-index-badge { font-size: 0.78rem; font-weight: 800; color: #92400E; min-width: 28px; text-align: center; }
 
-        #game-container { max-width: 1200px; width: 100%; margin: 0 auto; height: 100dvh; display: none; flex-direction: column; align-items: center; padding: 8px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
-        @media (min-width: 768px) { #game-container { padding: 15px; } }
+        #game-container { max-width: min(1440px, 100vw); width: 100%; margin: 0 auto; height: var(--app-vh, 100dvh); display: none; flex-direction: column; align-items: center; padding: clamp(6px, 1.2vw, 15px); padding-bottom: max(8px, env(safe-area-inset-bottom)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+        .game-main-area { display: flex; width: 100%; height: 100%; flex: 1 1 0%; min-height: 0; }
+        html[data-layout="side"] .game-main-area { flex-direction: row; gap: clamp(12px, 2vw, 28px); }
+        html[data-layout="stack"] .game-main-area { flex-direction: column; gap: clamp(10px, 1.8vh, 18px); }
+        html[data-layout="side"] #grid-wrapper { width: auto; height: 100%; }
+        html[data-layout="stack"] #grid-wrapper { width: 100%; height: auto; }
+        html[data-layout="stack"] #right-panel { min-height: 150px; }
 
         .header-panel { background: var(--panel-bg); padding: 8px 12px; border-radius: 22px; box-shadow: 0 6px 0 var(--panel-border); display: flex; gap: 6px 8px; align-items: center; margin-bottom: 8px; width: 100%; flex-wrap: wrap; justify-content: space-between; flex-shrink: 0; }
         @media (min-width: 768px) { .header-panel { padding: 12px 25px; gap: 20px; border-radius: 50px; margin-bottom: 15px; flex-wrap: nowrap; justify-content: space-between; } }
+        html[data-density="compact"] .header-panel { padding: 6px 12px; gap: 6px 10px; margin-bottom: 6px; border-radius: 18px; }
+        html[data-density="compact"] .back-btn { padding: 5px 11px; font-size: 0.84rem; border-radius: 14px; }
+        html[data-density="compact"] #stage-prompt-banner { margin-bottom: 6px !important; gap: 6px !important; }
+        html[data-density="compact"] .stage-tip-pill { display: none !important; }
+        html[data-density="compact"] #right-panel { padding: 10px 12px !important; border-radius: 20px !important; }
+        html[data-density="compact"] .word-tag { padding: 4px 10px; font-size: 0.84rem; border-radius: 12px; }
+        html[data-device="touch"] .back-btn,
+        html[data-device="touch"] .drag-word,
+        html[data-device="touch"] .quiz-option { min-height: 40px; }
 
         .back-btn { background: var(--bg-base); color: var(--text-main); border: 2px solid var(--panel-border); padding: 8px 16px; border-radius: 20px; font-weight: bold; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
         .back-btn:hover { background: var(--lobby-btn-hover); }
 
-        .word-search-grid { display: grid; gap: 4px; background-color: var(--panel-bg); padding: 12px; border-radius: 20px; box-shadow: 0 10px 25px rgba(105, 101, 97, 0.08); border: 8px solid var(--grid-border); position: relative; touch-action: none; z-index: 1; width: 100%; height: 100%; }
-        .cell { width: 100%; height: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background-color: var(--cell-bg); border-radius: 10px; font-weight: bold; font-size: var(--cell-font-size, 20px); color: var(--text-main); cursor: pointer; transition: all 0.15s ease; border: 2px solid var(--cell-border); box-shadow: 0 3px 0 var(--panel-border); z-index: 2; }
+        .word-search-grid { display: grid; gap: var(--grid-gap); background-color: var(--panel-bg); padding: var(--grid-pad); border-radius: clamp(14px, 1.8vw, 20px); box-shadow: 0 10px 25px rgba(105, 101, 97, 0.08); border: var(--grid-border-w) solid var(--grid-border); position: relative; touch-action: none; z-index: 1; width: 100%; height: 100%; }
+        .cell { width: 100%; height: 100%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background-color: var(--cell-bg); border-radius: var(--cell-radius); font-weight: bold; font-size: var(--cell-font-size, 20px); color: var(--text-main); cursor: pointer; transition: all 0.15s ease; border: 2px solid var(--cell-border); box-shadow: 0 3px 0 var(--panel-border); z-index: 2; }
         .cell:hover:not(.found):not(.selected) { background-color: var(--cell-hover); transform: translateY(-2px); }
         .cell.selected { background-color: var(--cell-selected-bg); border-color: var(--cell-selected-border); color: var(--cell-selected-text); transform: scale(1.1) !important; box-shadow: 0 4px 0 var(--cell-selected-border) !important; filter: brightness(0.95); z-index: 10; }
         .cell.path-preview { transform: scale(1.08) translateY(-2px); background-color: var(--cell-hover); border-color: var(--cell-selected-border); z-index: 8; box-shadow: 0 4px 0 var(--panel-border); }
@@ -253,7 +221,7 @@
 
         .modal-overlay { position: fixed; inset: 0; background: rgba(105, 101, 97, 0.6); display: flex; justify-content: center; align-items: center; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(5px); }
         .modal-overlay.show { opacity: 1; pointer-events: auto; }
-        .modal-content { background: var(--panel-bg); padding: 35px 25px 25px 25px; border-radius: 30px; text-align: center; max-width: 90%; width: 450px; border: 8px solid var(--grid-border); box-shadow: 0 20px 50px rgba(0,0,0,0.15); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; display: flex; flex-direction: column; align-items: center; max-height: 90vh; overflow-y: auto; }
+        .modal-content { background: var(--panel-bg); padding: clamp(22px, 3vw, 35px) clamp(16px, 2.5vw, 25px) clamp(16px, 2.5vw, 25px); border-radius: clamp(20px, 2.5vw, 30px); text-align: center; max-width: 94vw; width: 450px; border: 8px solid var(--grid-border); box-shadow: 0 20px 50px rgba(0,0,0,0.15); transform: scale(0.9); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; display: flex; flex-direction: column; align-items: center; max-height: min(92dvh, calc(var(--app-vh, 100dvh) - 24px)); overflow-y: auto; }
         .modal-overlay.show .modal-content { transform: scale(1); }
         .modal-header-bar { position: absolute; top: 0; left: 0; width: 100%; height: 12px; background: var(--btn-blue); }
         .close-btn { position: absolute; top: 15px; right: 15px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #F0EBE5; color: #9B9895; cursor: pointer; transition: 0.2s; font-size: 1.2rem; }
@@ -280,7 +248,7 @@
         .btn-quiz-done { background: #5B8C74; box-shadow: 0 4px 0 #426C57; }
         .btn-quiz-done:hover { background: #4D7A64; }
 
-        .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: max(16px, 1.25rem); font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
+        .login-input { width: 100%; padding: 15px; border: 3px solid var(--panel-border); border-radius: 15px; font-size: 1.25rem; font-weight: bold; text-align: center; color: var(--text-main); margin-bottom: 15px; outline: none; transition: 0.3s; box-sizing: border-box; }
         .login-input:focus { border-color: var(--btn-blue); box-shadow: 0 0 0 4px rgba(168, 184, 194, 0.3); }
 
         /* 修正平板 (iPad/iOS Safari) 下拉選單高度被壓縮與雙重箭頭問題 */
@@ -321,10 +289,10 @@
         .btn-shake { animation: shake 0.4s !important; background-color: #E74C3C !important; box-shadow: 0 4px 0 #C0392B !important; color: white !important; }
 
         #fill-blank-modal .modal-content {
-            width: 960px; max-width: 95%; padding: 34px 28px 18px 28px; background: #FAFAFA;
+            width: min(96vw, 1020px); max-width: 96vw; padding: clamp(24px, 3vh, 34px) clamp(12px, 2.5vw, 28px) clamp(10px, 1.8vh, 18px); background: #FAFAFA;
             flex-direction: column; align-items: stretch; gap: 10px; text-align: left;
             overflow: hidden; overflow: clip;
-            height: 88vh; position: relative;
+            height: min(92dvh, calc(var(--app-vh, 100dvh) - 18px), 920px); max-height: min(92dvh, calc(var(--app-vh, 100dvh) - 18px)); position: relative;
         }
 
         .fb-main-body {
@@ -336,24 +304,18 @@
 
         .article-col { flex: 1; display: flex; flex-direction: column; min-height: 0; width: 100%; }
 
-        @media (max-width: 768px) {
-            #fill-blank-modal .modal-content {
-                height: 92dvh;
-                padding: 42px 14px 12px 14px;
-                gap: 8px;
-            }
-            .article-box {
-                padding: 18px;
-                font-size: 1.12rem;
-                line-height: 2.25;
-            }
+        html[data-density="compact"] #fill-blank-modal .modal-content {
+            height: min(96dvh, calc(var(--app-vh, 100dvh) - 12px));
+            max-height: min(96dvh, calc(var(--app-vh, 100dvh) - 12px));
+            padding: 26px 12px 10px 12px;
+            gap: 6px;
         }
 
         .article-box::-webkit-scrollbar { width: 8px; }
         .article-box::-webkit-scrollbar-track { background: transparent; }
         .article-box::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
 
-        .article-box { background: white; padding: 26px 30px; border-radius: 20px; font-size: 1.22rem; line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: background-color 0.24s ease; flex: 1; min-height: 0; overflow-y: auto; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
+        .article-box { background: white; padding: clamp(14px, 2.2vw, 26px) clamp(14px, 2.6vw, 30px); border-radius: 20px; font-size: var(--article-font-size); line-height: 2.35; color: var(--text-main); border: 2px dashed var(--panel-border); width: 100%; transition: background-color 0.24s ease; flex: 1; min-height: 0; overflow-y: auto; text-align: justify; text-justify: inter-ideograph; line-break: strict; word-break: normal; overflow-wrap: break-word; text-wrap: pretty; }
         .article-box.drawer-open { background-color: #F4F2EE; }
 
         /* 短文首行標題（如《冰星求生》）置中顯示 */
@@ -588,6 +550,8 @@
 
         .word-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; overflow-y: auto; padding: 6px 4px 8px 4px; }
         .drag-word { background: var(--panel-bg); border: 2px solid var(--btn-blue); color: var(--btn-blue); padding: 9px 18px; border-radius: 999px; font-weight: bold; cursor: pointer; user-select: none; transition: all 0.16s ease; box-shadow: 0 4px 0 var(--btn-blue); font-size: 1.02rem; }
+        html[data-density="compact"] .word-drawer { padding: 10px 14px 14px; max-height: min(54%, 270px); gap: 8px; }
+        html[data-density="compact"] .drag-word { padding: 6px 13px; font-size: 0.92rem; }
         .drag-word:hover { background: #EDF1F4; transform: translateY(-1px); }
         .drag-word:active { transform: translateY(3px); box-shadow: none; }
         .drag-word.selected-option { background: var(--btn-blue); color: #FFFFFF; box-shadow: 0 3px 0 var(--btn-blue-hover); }
@@ -612,7 +576,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 12.10 (v12.10)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.0 (v13.0)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -651,13 +615,13 @@
             <!-- 使用者登入狀態與登出列 -->
             <div id="lobby-user-bar" class="flex justify-end items-center mb-4"></div>
 
-            <div class="inline-block p-4 rounded-full bg-white mb-4 shadow-sm border-2 border-gray-100">
+            <div class="lobby-logo-wrap inline-block p-4 rounded-full bg-white mb-4 shadow-sm border-2 border-gray-100">
                 <i class="fas fa-leaf text-5xl" style="color: var(--btn-green)"></i>
             </div>
-            <h1 class="text-4xl font-black mb-2 tracking-wider">國語詞語探索遊戲</h1>
-            <p class="font-bold opacity-60 mb-6">歡迎挑戰！請選擇測驗單元</p>
+            <h1 class="lobby-title text-4xl font-black mb-2 tracking-wider">國語詞語探索遊戲</h1>
+            <p class="lobby-subtitle font-bold opacity-60 mb-6">歡迎挑戰！請選擇測驗單元</p>
 
-            <button onclick="openLeaderboardModal()" class="btn mb-6 w-full max-w-xs mx-auto" style="background: var(--btn-orange); box-shadow: 0 4px 0 var(--btn-orange-hover); font-size: 1.15rem; padding: 12px;">
+            <button onclick="openLeaderboardModal()" class="btn lobby-lb-btn mb-6 w-full max-w-xs mx-auto" style="background: var(--btn-orange); box-shadow: 0 4px 0 var(--btn-orange-hover); font-size: 1.15rem; padding: 12px;">
                 <i class="fas fa-trophy text-yellow-100"></i> 全網排行榜
             </button>
 
@@ -665,7 +629,7 @@
 
             <div id="admin-lobby-banner" class="hidden mb-5 px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex flex-wrap items-center justify-center gap-2"></div>
 
-            <div id="lesson-buttons" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="lesson-buttons" class="lobby-grid"></div>
         </div>
     </div>
 
@@ -705,7 +669,7 @@
         </div>
 
         <div id="stage-prompt-banner" class="flex flex-wrap md:flex-nowrap items-center justify-between gap-1.5 md:gap-3 mb-2 md:mb-4 shrink-0 w-full">
-            <div class="font-bold text-xs sm:text-sm lg:text-base px-3 lg:px-4 py-1 md:py-1.5 rounded-full inline-flex items-center gap-1.5 bg-white border-2 max-w-full" style="border-color: var(--panel-border); color: var(--text-light);">
+            <div class="stage-tip-pill font-bold text-xs sm:text-sm lg:text-base px-3 lg:px-4 py-1 md:py-1.5 rounded-full inline-flex items-center gap-1.5 bg-white border-2 max-w-full" style="border-color: var(--panel-border); color: var(--text-light);">
                 <i class="fas fa-info-circle shrink-0" style="color: var(--btn-blue)"></i>
                 <span class="sm:hidden">點頭尾或滑動連線找語詞</span>
                 <span class="hidden sm:inline">玩法：點選「頭」「尾」兩字或直接滑動連線，完成測驗解鎖短文關卡</span>
@@ -724,8 +688,8 @@
             </div>
         </div>
 
-        <div class="flex flex-col md:flex-row gap-4 md:gap-8 w-full h-full flex-1 min-h-0" id="main-content-area">
-            <div id="grid-wrapper" class="flex justify-center items-center shrink-0 w-full md:w-auto h-auto md:h-full">
+        <div class="game-main-area" id="main-content-area">
+            <div id="grid-wrapper" class="flex justify-center items-center shrink-0">
                 <div id="grid-container" class="word-search-grid"></div>
             </div>
 
@@ -1006,129 +970,8 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v12.10';
+        const FRONTEND_VERSION = 'v13.0';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
-
-        // 裝置版面適配與縮放鎖定狀態
-        let lockedViewport = {
-            w: window.innerWidth || 1024,
-            h: window.innerHeight || 768,
-            isLandscape: (window.innerWidth || 1024) >= (window.innerHeight || 768),
-            profile: 'desktop',
-            isTouchDevice: false
-        };
-        let orientationRelockTimer = null;
-
-        function detectDeviceProfile(w, h) {
-            const ua = navigator.userAgent || '';
-            const isIPadUA = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            const isIPhoneUA = /iPhone|iPod/i.test(ua);
-            const isCoarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-            const minSide = Math.min(w, h);
-            const isLandscape = w >= h;
-
-            if (isIPhoneUA || minSide < 600) {
-                return {
-                    profile: 'iphone',
-                    isTouchDevice: isIPhoneUA || isCoarse || minSide < 600
-                };
-            }
-            if (isIPadUA || (isCoarse && minSide >= 600) || (w >= 600 && w < 960 && h > w)) {
-                return {
-                    profile: isLandscape ? 'ipad-landscape' : 'ipad-portrait',
-                    isTouchDevice: true
-                };
-            }
-            return {
-                profile: 'desktop',
-                isTouchDevice: false
-            };
-        }
-
-        function lockViewportMetrics(force = false) {
-            const w = Math.max(320, Math.round(window.innerWidth || document.documentElement.clientWidth || 1024));
-            const h = Math.max(360, Math.round(window.innerHeight || document.documentElement.clientHeight || 768));
-            const isLandscape = w >= h;
-            const detected = detectDeviceProfile(w, h);
-
-            if (!force && (lockedViewport.isTouchDevice || detected.isTouchDevice)) {
-                const rotated = (isLandscape !== lockedViewport.isLandscape) && (Math.abs(w - lockedViewport.w) > 80);
-                if (!rotated) {
-                    return false;
-                }
-            }
-
-            lockedViewport = {
-                w,
-                h,
-                isLandscape,
-                profile: detected.profile,
-                isTouchDevice: detected.isTouchDevice
-            };
-
-            const root = document.documentElement;
-            root.dataset.deviceProfile = detected.profile;
-            root.style.setProperty('--app-vw', `${w}px`);
-            root.style.setProperty('--app-vh', `${h}px`);
-            return true;
-        }
-
-        function installZoomLockGuards() {
-            if (window.__zoomLockGuardsInstalled) return;
-            window.__zoomLockGuardsInstalled = true;
-
-            // 1. 攔截 iOS Safari 雙指捏合 / 旋轉手勢
-            ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
-                document.addEventListener(evtName, (e) => {
-                    e.preventDefault();
-                }, { passive: false });
-            });
-
-            // 2. 攔截多指觸控縮放（單指滑動找字與列表捲動完全放行）
-            const blockMultiTouch = (e) => {
-                if (e.touches && e.touches.length > 1) {
-                    e.preventDefault();
-                }
-            };
-            document.addEventListener('touchstart', blockMultiTouch, { passive: false });
-            document.addEventListener('touchmove', blockMultiTouch, { passive: false });
-
-            // 3. 攔截非互動區域的快速雙擊放大
-            let lastTapTs = 0;
-            let lastTapX = 0;
-            let lastTapY = 0;
-            document.addEventListener('touchend', (e) => {
-                if (e.touches && e.touches.length > 0) return;
-                const target = e.target;
-                const isInteractive = target && target.closest && target.closest('button, a, input, select, textarea, .cell, .word-tag, .blank-zone, .drawer-chip, .lesson-btn');
-                const touch = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : null;
-                const now = Date.now();
-                const x = touch ? touch.clientX : 0;
-                const y = touch ? touch.clientY : 0;
-
-                if (!isInteractive && (now - lastTapTs < 300) && Math.hypot(x - lastTapX, y - lastTapY) < 40) {
-                    e.preventDefault();
-                    lastTapTs = 0;
-                    return;
-                }
-                lastTapTs = now;
-                lastTapX = x;
-                lastTapY = y;
-            }, { passive: false });
-
-            // 4. 攔截桌機 Ctrl/Cmd + 滾輪 與 Ctrl/Cmd + +/-/0 縮放
-            window.addEventListener('wheel', (e) => {
-                if (e.ctrlKey || e.metaKey) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-
-            window.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_' || e.key === '0')) {
-                    e.preventDefault();
-                }
-            }, { passive: false });
-        }
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
         const LS_KEY_AUTH = "chword_auth_v105";
@@ -2781,39 +2624,61 @@
             }
         }
 
+        function applyAdaptiveLayout() {
+            const vv = window.visualViewport;
+            const vw = Math.round(vv ? vv.width : window.innerWidth);
+            const vh = Math.round(vv ? vv.height : window.innerHeight);
+            const aspect = vw / Math.max(1, vh);
+            const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+            const layout = ((vw >= 820 && aspect >= 1.05) || (vw >= 640 && vh <= 520 && aspect >= 1.25)) ? 'side' : 'stack';
+            const density = (vh <= 640 || vw <= 480) ? 'compact' : ((vw >= 1440 && vh >= 840) ? 'spacious' : 'normal');
+
+            const root = document.documentElement;
+            root.dataset.layout = layout;
+            root.dataset.density = density;
+            root.dataset.device = isTouch ? 'touch' : 'desktop';
+            root.style.setProperty('--app-vh', `${vh}px`);
+            return { vw, vh, layout, density, isTouch };
+        }
+
         function resizeGrid() {
+            const info = applyAdaptiveLayout();
             const gridEl = document.getElementById('grid-container');
             const wrapper = document.getElementById('grid-wrapper');
             const mainArea = document.getElementById('main-content-area');
             if (!gridEl || !wrapper || !mainArea) return;
 
-            const profile = lockedViewport.profile || document.documentElement.dataset.deviceProfile || 'desktop';
-            const lockedW = lockedViewport.w || window.innerWidth;
-            const lockedH = lockedViewport.h || window.innerHeight;
-            const availH = mainArea.clientHeight || Math.max(260, lockedH - 170);
-            const availW = mainArea.clientWidth || Math.max(280, lockedW - 24);
+            const borderW = info.density === 'compact' ? 4 : (info.density === 'spacious' ? 8 : 7);
+            const pad = info.density === 'compact' ? 6 : (info.density === 'spacious' ? 12 : 10);
+            const gap = info.density === 'compact' ? 2 : (info.density === 'spacious' ? 5 : 4);
+
+            const availW = mainArea.clientWidth || (info.vw - 24);
+            const availH = mainArea.clientHeight || (info.vh - 150);
 
             let side;
-            if (profile === 'iphone') {
-                side = Math.min(availW - 8, lockedH * 0.44, 410);
-            } else if (profile === 'ipad-portrait') {
-                side = Math.min(availW - 16, lockedH * 0.52, 560);
+            if (info.layout === 'side') {
+                const sideMinW = Math.min(380, Math.max(220, Math.round(availW * 0.30)));
+                const maxSide = info.density === 'spacious' ? 760 : (info.density === 'compact' ? 560 : 680);
+                side = Math.min(availH - 6, availW - sideMinW - 16, maxSide);
             } else {
-                const isDesktop = lockedW >= 768;
-                if (isDesktop) {
-                    side = Math.min(availH - 8, availW * 0.58, 660);
-                } else {
-                    side = Math.min(availW - 8, lockedH * 0.48, 460);
-                }
+                const maxStackH = Math.max(240, Math.floor(info.vh * (info.vh >= 850 ? 0.56 : 0.50)));
+                side = Math.min(availW - 8, maxStackH, 620);
             }
-            side = Math.max(250, Math.floor(side));
+            side = Math.max(230, Math.floor(side));
 
             gridEl.style.width = `${side}px`;
             gridEl.style.height = `${side}px`;
+            gridEl.style.setProperty('--grid-border-w', `${borderW}px`);
+            gridEl.style.setProperty('--grid-pad', `${pad}px`);
+            gridEl.style.setProperty('--grid-gap', `${gap}px`);
 
-            const cellPx = (side - 40 - (GRID_SIZE - 1) * 4) / GRID_SIZE;
-            const fontPx = Math.max(12, Math.min(26, Math.floor(cellPx * 0.56)));
+            const innerSide = Math.max(120, side - (borderW + pad) * 2 - (GRID_SIZE - 1) * gap);
+            const cellPx = innerSide / GRID_SIZE;
+            const fontPx = Math.max(11, Math.min(28, Math.floor(cellPx * 0.58)));
+            const radiusPx = Math.max(5, Math.min(12, Math.floor(cellPx * 0.22)));
             gridEl.style.setProperty('--cell-font-size', `${fontPx}px`);
+            gridEl.style.setProperty('--cell-radius', `${radiusPx}px`);
         }
 
         function ensureGridPreviewLine(container) {
@@ -5378,50 +5243,43 @@
             }
         });
 
-        function handleLockedLayoutUpdate(force = false) {
-            const changed = lockViewportMetrics(force);
-            if (!changed && !force) return;
+        let adaptiveResizeObserver = null;
 
-            if (document.getElementById('game-container').style.display === 'flex') {
-                resizeGrid();
-                updateWordListScrollHint();
-            }
-            if (activeBlankZone) {
-                centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
-            }
-            const debugPanel = document.getElementById('debug-panel');
-            if (debugPanel && debugPanel.style.left) {
-                const maxX = Math.max(8, (lockedViewport.w || window.innerWidth) - debugPanel.offsetWidth - 8);
-                const maxY = Math.max(8, (lockedViewport.h || window.innerHeight) - debugPanel.offsetHeight - 8);
-                debugPanel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(debugPanel.style.left) || 8))}px`;
-                debugPanel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(debugPanel.style.top) || 8))}px`;
-            }
-        }
-
-        window.addEventListener('resize', () => {
+        function scheduleAdaptiveRelayout() {
             if (resizeRafId) return;
             resizeRafId = requestAnimationFrame(() => {
                 resizeRafId = null;
-                if (lockedViewport.isTouchDevice) {
-                    // 觸控裝置（iPad / iPhone）忽略網址列伸縮與虛擬鍵盤彈出抖動，僅於真正 90° 旋轉時重新適配並鎖定
-                    handleLockedLayoutUpdate(false);
-                } else {
-                    handleLockedLayoutUpdate(true);
+                applyAdaptiveLayout();
+                if (document.getElementById('game-container').style.display === 'flex') {
+                    resizeGrid();
+                    updateWordListScrollHint();
+                }
+                if (activeBlankZone) {
+                    centerParagraphAboveDrawer(activeBlankZone.closest('.article-para'), activeBlankZone, false);
+                }
+                const debugPanel = document.getElementById('debug-panel');
+                if (debugPanel && debugPanel.style.left) {
+                    const maxX = Math.max(8, window.innerWidth - debugPanel.offsetWidth - 8);
+                    const maxY = Math.max(8, window.innerHeight - debugPanel.offsetHeight - 8);
+                    debugPanel.style.left = `${Math.max(8, Math.min(maxX, parseFloat(debugPanel.style.left) || 8))}px`;
+                    debugPanel.style.top = `${Math.max(8, Math.min(maxY, parseFloat(debugPanel.style.top) || 8))}px`;
                 }
             });
-        });
+        }
 
-        window.addEventListener('orientationchange', () => {
-            if (orientationRelockTimer) clearTimeout(orientationRelockTimer);
-            orientationRelockTimer = setTimeout(() => {
-                orientationRelockTimer = null;
-                handleLockedLayoutUpdate(true);
-            }, 240);
-        });
+        window.addEventListener('resize', scheduleAdaptiveRelayout);
+        window.addEventListener('orientationchange', scheduleAdaptiveRelayout);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', scheduleAdaptiveRelayout);
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
-            lockViewportMetrics(true);
-            installZoomLockGuards();
+            applyAdaptiveLayout();
+            const mainAreaEl = document.getElementById('main-content-area');
+            if (mainAreaEl && typeof ResizeObserver !== 'undefined') {
+                adaptiveResizeObserver = new ResizeObserver(() => scheduleAdaptiveRelayout());
+                adaptiveResizeObserver.observe(mainAreaEl);
+            }
             initApp();
         });
     </script>
