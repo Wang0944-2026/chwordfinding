@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.0</title>
+    <title>國語詞語探索遊戲 v13.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -43,6 +43,12 @@
             --grid-gap: 4px;
             --cell-radius: 10px;
             --article-font-size: clamp(1.02rem, 0.92rem + 0.42vw, 1.32rem);
+            --word-font-size: 18px;
+            --word-pad-y: 5px;
+            --word-pad-x: 12px;
+            --word-gap: 8px;
+            --word-radius: 14px;
+            --crown-size: 16px;
         }
 
         body {
@@ -177,20 +183,21 @@
 
         #game-container { max-width: min(1440px, 100vw); width: 100%; margin: 0 auto; height: var(--app-vh, 100dvh); display: none; flex-direction: column; align-items: center; padding: clamp(6px, 1.2vw, 15px); padding-bottom: max(8px, env(safe-area-inset-bottom)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
         .game-main-area { display: flex; width: 100%; height: 100%; flex: 1 1 0%; min-height: 0; }
-        html[data-layout="side"] .game-main-area { flex-direction: row; gap: clamp(12px, 2vw, 28px); }
+        html[data-layout="side"] .game-main-area { flex-direction: row; justify-content: center; align-items: flex-start; gap: var(--stage-gap, 20px); flex: 0 0 auto; height: auto; }
         html[data-layout="stack"] .game-main-area { flex-direction: column; gap: clamp(10px, 1.8vh, 18px); }
-        html[data-layout="side"] #grid-wrapper { width: auto; height: 100%; }
+        html[data-layout="side"] #grid-wrapper { width: auto; height: auto; }
+        html[data-layout="side"] #right-panel { flex: 0 0 auto !important; box-sizing: border-box; }
         html[data-layout="stack"] #grid-wrapper { width: 100%; height: auto; }
         html[data-layout="stack"] #right-panel { min-height: 150px; }
 
         .header-panel { background: var(--panel-bg); padding: 8px 12px; border-radius: 22px; box-shadow: 0 6px 0 var(--panel-border); display: flex; gap: 6px 8px; align-items: center; margin-bottom: 8px; width: 100%; flex-wrap: wrap; justify-content: space-between; flex-shrink: 0; }
         @media (min-width: 768px) { .header-panel { padding: 12px 25px; gap: 20px; border-radius: 50px; margin-bottom: 15px; flex-wrap: nowrap; justify-content: space-between; } }
+        .header-panel.stage-narrow { flex-wrap: wrap !important; border-radius: 22px !important; padding: 8px 14px !important; gap: 6px 10px !important; }
         html[data-density="compact"] .header-panel { padding: 6px 12px; gap: 6px 10px; margin-bottom: 6px; border-radius: 18px; }
         html[data-density="compact"] .back-btn { padding: 5px 11px; font-size: 0.84rem; border-radius: 14px; }
         html[data-density="compact"] #stage-prompt-banner { margin-bottom: 6px !important; gap: 6px !important; }
         html[data-density="compact"] .stage-tip-pill { display: none !important; }
-        html[data-density="compact"] #right-panel { padding: 10px 12px !important; border-radius: 20px !important; }
-        html[data-density="compact"] .word-tag { padding: 4px 10px; font-size: 0.84rem; border-radius: 12px; }
+        html[data-density="compact"] #right-panel { padding: 12px 14px !important; border-radius: 20px !important; }
         html[data-device="touch"] .back-btn,
         html[data-device="touch"] .drag-word,
         html[data-device="touch"] .quiz-option { min-height: 40px; }
@@ -206,15 +213,15 @@
         .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
         .preview-line { position: absolute; background-color: var(--cell-selected-bg); opacity: 0.5; z-index: 1; border-radius: 20px; pointer-events: none; transform-origin: left center; }
 
-        .word-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; width: 100%; }
-        .word-tag { background: var(--panel-bg); padding: 6px 13px; border-radius: 16px; font-size: 0.94rem; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: default; display: flex; align-items: center; gap: 6px; font-weight: bold; position: relative; }
+        .word-list { display: flex; flex-wrap: wrap; gap: var(--word-gap, 8px); justify-content: flex-start; align-content: flex-start; width: 100%; }
+        .word-tag { background: var(--panel-bg); padding: var(--word-pad-y, 6px) var(--word-pad-x, 13px); border-radius: var(--word-radius, 16px); font-size: var(--word-font-size, 0.94rem); line-height: 1.2; color: var(--text-light); border: 2px dashed var(--panel-border); transition: all 0.3s; cursor: default; display: flex; align-items: center; gap: 6px; font-weight: bold; position: relative; }
         .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 3px 0 var(--cell-found-border); opacity: 1; cursor: pointer; }
         .word-tag.found:active { transform: translateY(4px); box-shadow: none; }
-        .crown-icon { position: absolute; top: -10px; right: -8px; color: #F4D03F; font-size: 1.15rem; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
+        .crown-icon { position: absolute; top: -0.46em; right: -0.36em; color: #F4D03F; font-size: var(--crown-size, 1.1rem); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
         .plus-50 { display: inline-block; color: #2E7D32; font-weight: 900; margin-left: 8px; animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
         .list-panel-box { display: flex; flex-direction: column; overflow: hidden; }
-        .word-list-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; padding: 10px 10px 8px 4px; align-content: flex-start; }
+        .word-list-scroll { overflow-y: auto; overflow-x: hidden; flex: 1; padding: 12px 10px 8px 6px; align-content: flex-start; }
         .word-list-scroll::-webkit-scrollbar { width: 6px; }
         .word-list-scroll::-webkit-scrollbar-track { background: var(--bg-base); border-radius: 10px; }
         .word-list-scroll::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
@@ -576,7 +583,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.0 (v13.0)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.1 (v13.1)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -970,7 +977,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.0';
+        const FRONTEND_VERSION = 'v13.1';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1006,6 +1013,7 @@
         let cachedStories = {};
         let currentLessonData = [];
         let GRID_SIZE = 10;
+        let lastGridCellFontPx = 20;
         let grid = [];
         let placedWordsInfo = [];
         let foundWords = [];
@@ -2422,6 +2430,7 @@
                 setTimerLockedUI(true);
                 document.getElementById('essay-btn-container').classList.remove('hidden');
                 document.getElementById('refresh-essay-btn').classList.toggle('hidden', !isAdmin);
+                requestAnimationFrame(() => fitWordListTypography(lastGridCellFontPx));
             } else {
                 phase1Completed = false;
                 setTimerLockedUI(false);
@@ -2631,7 +2640,8 @@
             const aspect = vw / Math.max(1, vh);
             const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
-            const layout = ((vw >= 820 && aspect >= 1.05) || (vw >= 640 && vh <= 520 && aspect >= 1.25)) ? 'side' : 'stack';
+            // 所有橫向畫面與電腦瀏覽器縮放（75%～175%）維持左右 1:1 雙正方形；僅直向手機／平板轉上下堆疊
+            const layout = (vw >= 620 && aspect >= 1.0) ? 'side' : 'stack';
             const density = (vh <= 640 || vw <= 480) ? 'compact' : ((vw >= 1440 && vh >= 840) ? 'spacious' : 'normal');
 
             const root = document.documentElement;
@@ -2642,30 +2652,118 @@
             return { vw, vh, layout, density, isTouch };
         }
 
+        function fitWordListTypography(cellFontPx) {
+            const rightPanel = document.getElementById('right-panel');
+            const listEl = document.getElementById('word-list-container');
+            const hintEl = document.getElementById('word-list-scroll-hint');
+            if (!rightPanel || !listEl) return;
+
+            if (hintEl) hintEl.classList.add('hidden');
+            if (listEl.clientHeight <= 0) return;
+
+            const baseCellFont = Number(cellFontPx) || lastGridCellFontPx || 20;
+            const maxF = Math.max(13, Math.min(28, Math.round(baseCellFont)));
+            let minF = Math.max(12, Math.round(baseCellFont * 0.70));
+            if (minF > maxF) minF = maxF;
+
+            const applyWordSize = (px) => {
+                rightPanel.style.setProperty('--word-font-size', `${px}px`);
+                rightPanel.style.setProperty('--word-pad-y', `${Math.max(3, Math.round(px * 0.25))}px`);
+                rightPanel.style.setProperty('--word-pad-x', `${Math.max(8, Math.round(px * 0.56))}px`);
+                rightPanel.style.setProperty('--word-gap', `${Math.max(5, Math.round(px * 0.36))}px`);
+                rightPanel.style.setProperty('--word-radius', `${Math.max(10, Math.round(px * 0.65))}px`);
+                rightPanel.style.setProperty('--crown-size', `${Math.max(13, Math.round(px * 0.78))}px`);
+            };
+
+            applyWordSize(maxF);
+            if (listEl.scrollHeight > listEl.clientHeight + 2 && minF < maxF) {
+                let lo = minF;
+                let hi = maxF - 1;
+                let best = minF;
+                while (lo <= hi) {
+                    const mid = Math.floor((lo + hi) / 2);
+                    applyWordSize(mid);
+                    if (listEl.scrollHeight <= listEl.clientHeight + 2) {
+                        best = mid;
+                        lo = mid + 1;
+                    } else {
+                        hi = mid - 1;
+                    }
+                }
+                applyWordSize(best);
+            }
+
+            updateWordListScrollHint();
+        }
+
         function resizeGrid() {
             const info = applyAdaptiveLayout();
             const gridEl = document.getElementById('grid-container');
             const wrapper = document.getElementById('grid-wrapper');
             const mainArea = document.getElementById('main-content-area');
+            const rightPanel = document.getElementById('right-panel');
+            const gameContainer = document.getElementById('game-container');
+            const headerEl = document.querySelector('#game-container .header-panel');
+            const bannerEl = document.getElementById('stage-prompt-banner');
             if (!gridEl || !wrapper || !mainArea) return;
 
             const borderW = info.density === 'compact' ? 4 : (info.density === 'spacious' ? 8 : 7);
             const pad = info.density === 'compact' ? 6 : (info.density === 'spacious' ? 12 : 10);
             const gap = info.density === 'compact' ? 2 : (info.density === 'spacious' ? 5 : 4);
 
-            const availW = mainArea.clientWidth || (info.vw - 24);
-            const availH = mainArea.clientHeight || (info.vh - 150);
-
             let side;
             if (info.layout === 'side') {
-                const sideMinW = Math.min(380, Math.max(220, Math.round(availW * 0.30)));
-                const maxSide = info.density === 'spacious' ? 760 : (info.density === 'compact' ? 560 : 680);
-                side = Math.min(availH - 6, availW - sideMinW - 16, maxSide);
+                const stageGap = info.density === 'compact' ? 14 : (info.density === 'spacious' ? 24 : 20);
+                const sideMargin = Math.max(16, Math.round(info.vw * 0.045));
+                const maxStageW = Math.min(info.vw - sideMargin * 2, 1460);
+                const maxSideByW = Math.floor((maxStageW - stageGap) / 2);
+                const maxSideCap = info.density === 'spacious' ? 700 : (info.density === 'compact' ? 560 : 660);
+                const cs = gameContainer ? getComputedStyle(gameContainer) : null;
+                const containerPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 24;
+
+                let estStageW = Math.min(maxStageW, maxSideCap * 2 + stageGap);
+                for (let pass = 0; pass < 2; pass++) {
+                    if (headerEl) {
+                        headerEl.style.width = `${estStageW}px`;
+                        headerEl.classList.toggle('stage-narrow', estStageW < 880);
+                    }
+                    if (bannerEl) bannerEl.style.width = `${estStageW}px`;
+                    const headerH = headerEl ? (headerEl.offsetHeight + (parseFloat(getComputedStyle(headerEl).marginBottom) || 0)) : 70;
+                    const bannerH = bannerEl ? (bannerEl.offsetHeight + (parseFloat(getComputedStyle(bannerEl).marginBottom) || 0)) : 44;
+                    const availH = Math.max(230, info.vh - headerH - bannerH - containerPadY - 12);
+                    side = Math.max(230, Math.floor(Math.min(availH, maxSideByW, maxSideCap)));
+                    estStageW = side * 2 + stageGap;
+                }
+
+                const stageW = side * 2 + stageGap;
+                if (headerEl) {
+                    headerEl.style.width = `${stageW}px`;
+                    headerEl.classList.toggle('stage-narrow', stageW < 880);
+                }
+                if (bannerEl) bannerEl.style.width = `${stageW}px`;
+                mainArea.style.width = `${stageW}px`;
+                mainArea.style.setProperty('--stage-gap', `${stageGap}px`);
+
+                if (rightPanel) {
+                    rightPanel.style.width = `${side}px`;
+                    rightPanel.style.height = `${side}px`;
+                }
             } else {
-                const maxStackH = Math.max(240, Math.floor(info.vh * (info.vh >= 850 ? 0.56 : 0.50)));
-                side = Math.min(availW - 8, maxStackH, 620);
+                const availW = mainArea.clientWidth || (info.vw - 24);
+                if (headerEl) {
+                    headerEl.style.width = '';
+                    headerEl.classList.toggle('stage-narrow', info.vw < 900);
+                }
+                if (bannerEl) bannerEl.style.width = '';
+                mainArea.style.width = '';
+                mainArea.style.removeProperty('--stage-gap');
+                if (rightPanel) {
+                    rightPanel.style.width = '';
+                    rightPanel.style.height = '';
+                }
+                const maxStackH = Math.max(230, Math.floor(info.vh * (info.vh >= 850 ? 0.48 : 0.46)));
+                side = Math.max(230, Math.floor(Math.min(availW - 8, maxStackH, 600)));
             }
-            side = Math.max(230, Math.floor(side));
 
             gridEl.style.width = `${side}px`;
             gridEl.style.height = `${side}px`;
@@ -2677,8 +2775,11 @@
             const cellPx = innerSide / GRID_SIZE;
             const fontPx = Math.max(11, Math.min(28, Math.floor(cellPx * 0.58)));
             const radiusPx = Math.max(5, Math.min(12, Math.floor(cellPx * 0.22)));
+            lastGridCellFontPx = fontPx;
             gridEl.style.setProperty('--cell-font-size', `${fontPx}px`);
             gridEl.style.setProperty('--cell-radius', `${radiusPx}px`);
+
+            fitWordListTypography(lastGridCellFontPx);
         }
 
         function ensureGridPreviewLine(container) {
@@ -3130,7 +3231,7 @@
 
             document.getElementById('found-count').innerText = foundWords.length;
             document.getElementById('total-count').innerText = currentLessonData.length;
-            requestAnimationFrame(updateWordListScrollHint);
+            requestAnimationFrame(() => fitWordListTypography(lastGridCellFontPx));
         }
 
         // =========================================
@@ -3318,6 +3419,7 @@
                 setTimerLockedUI(true);
                 document.getElementById('essay-btn-container').classList.remove('hidden');
                 document.getElementById('refresh-essay-btn').classList.toggle('hidden', !isAdmin);
+                requestAnimationFrame(() => fitWordListTypography(lastGridCellFontPx));
                 saveCurrentGameProgress();
                 showToast('<i class="fas fa-unlock-alt text-green-300"></i> 找字完成！計時已停止，請進入「閱讀測驗」挑戰！', 3800);
             }
