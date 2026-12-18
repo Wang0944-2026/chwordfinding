@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.3</title>
+    <title>國語詞語探索遊戲 v13.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -225,10 +225,16 @@
         .cell.found { background-color: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); box-shadow: none !important; animation: pop 0.4s ease; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
         .preview-line { position: absolute; background-color: var(--cell-selected-bg); opacity: 0.5; z-index: 1; border-radius: 20px; pointer-events: none; transform-origin: left center; }
 
-        .word-list { display: grid; grid-template-columns: repeat(var(--word-cols, 3), minmax(0, 1fr)); gap: var(--word-gap-y, 8px) var(--word-gap-x, 8px); align-content: start; width: 100%; }
-        .word-tag { background: var(--panel-bg); padding: var(--word-pad-y, 6px) var(--word-pad-x, 8px); border-radius: var(--word-radius, 14px); font-size: var(--word-font-size, 0.94rem); line-height: 1.25; color: var(--text-light); border: 2px dashed var(--panel-border); transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease; cursor: default; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; min-width: 0; width: 100%; box-sizing: border-box; font-weight: bold; position: relative; }
-        .word-tag.found { background: var(--cell-found-bg); color: var(--cell-found-text); border: 2px solid var(--cell-found-border); box-shadow: 0 3px 0 var(--cell-found-border); opacity: 1; cursor: pointer; }
-        .word-tag.found:active { transform: translateY(4px); box-shadow: none; }
+        .word-list { display: flex; flex-direction: column; gap: var(--word-group-gap, 12px); width: 100%; }
+        .word-group { display: flex; flex-direction: column; width: 100%; }
+        .word-group-label { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 700; color: #9C9690; letter-spacing: 0.04em; margin-bottom: 6px; user-select: none; }
+        .word-group-label::after { content: ''; flex: 1; height: 1px; background: #EBE6DF; }
+        .word-group-count { font-size: 0.68rem; font-weight: 800; color: #8C857E; background: var(--bg-base); padding: 1px 6px; border-radius: 9999px; }
+        .word-group-chips { display: flex; flex-wrap: wrap; gap: var(--word-gap-y, 8px) var(--word-gap-x, 8px); justify-content: flex-start; align-items: center; width: 100%; }
+        .word-tag { background: #FFFFFF; padding: var(--word-pad-y, 6px) var(--word-pad-x, 12px); border-radius: var(--word-radius, 11px); font-size: var(--word-font-size, 16px); line-height: 1.35; color: #4A4642; border: 1.5px solid #DCD6CE; box-shadow: 0 1px 2px rgba(105, 101, 97, 0.06); transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, transform 0.15s ease; cursor: default; display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: fit-content; min-width: var(--word-min-w, 54px); white-space: nowrap; font-weight: 700; position: relative; box-sizing: border-box; }
+        .word-tag.found { background: var(--cell-found-bg); color: #FFFFFF; border: 1.5px solid var(--cell-found-border); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); opacity: 0.84; cursor: pointer; }
+        .word-tag.found:hover { opacity: 1; transform: translateY(-1px); }
+        .word-tag.found:active { transform: translateY(1px); box-shadow: none; }
         .crown-icon { position: absolute; top: -0.46em; right: -0.36em; color: #F4D03F; font-size: var(--crown-size, 1.1rem); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
         .plus-50 { display: inline-block; color: #2E7D32; font-weight: 900; margin-left: 8px; animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
@@ -595,7 +601,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.3 (v13.3)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.4 (v13.4)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1002,7 +1008,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.3';
+        const FRONTEND_VERSION = 'v13.4';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -2605,8 +2611,8 @@
             const maxLen = Math.max(...words.map(w => w.length), 4);
             const totalChars = words.reduce((acc, w) => acc + w.length, 0);
 
-            GRID_SIZE = Math.max(8, maxLen + 2, Math.ceil(Math.sqrt(totalChars * 1.60)));
-            GRID_SIZE = Math.min(15, GRID_SIZE);
+            const rawSize = Math.max(12, maxLen + 2, Math.ceil(Math.sqrt(totalChars * 1.60)));
+            GRID_SIZE = rawSize <= 12 ? 12 : Math.min(15, Math.max(14, rawSize));
 
             const dirs = [
                 { dr: 0, dc: 1 },  // 水平向右
@@ -2727,7 +2733,7 @@
             const aspect = vw / Math.max(1, vh);
             const isTouch = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 
-            // 所有橫向畫面與電腦瀏覽器縮放（75%～175%）維持左右 5:4 等高雙欄；僅直向手機／平板轉上下堆疊
+            // 所有橫向畫面與電腦瀏覽器縮放（75%～175%）維持左右 3:2（約 60%:40%）黃金等高雙欄；僅直向手機／平板轉上下堆疊
             const layout = (vw >= 620 && aspect >= 1.0) ? 'side' : 'stack';
             const density = (vh <= 640 || vw <= 480) ? 'compact' : ((vw >= 1400 && vh >= 840) ? 'spacious' : 'normal');
 
@@ -2746,141 +2752,41 @@
             if (!rightPanel || !listEl) return;
 
             if (hintEl) hintEl.classList.add('hidden');
-            const wordCount = listEl.children.length;
-            if (wordCount === 0 || listEl.clientHeight <= 0) return;
+            if (listEl.children.length === 0 || listEl.clientHeight <= 0) return;
 
-            const cs = getComputedStyle(listEl);
-            const availW = Math.max(120, listEl.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0));
-            const maxWordLen = Math.max(2, ...currentLessonData.map(d => (d.word || '').length));
+            const baseCellFont = Number(cellFontPx) || lastGridCellFontPx || 24;
+            // NN/g 黃金主副落差（約 1.55x～1.7x）＋ M3 Chips 32~38px 高度規格
+            const targetMaxF = Math.max(13, Math.min(17, Math.round(baseCellFont * 0.62)));
+            const minF = Math.max(12, Math.min(targetMaxF, Math.round(baseCellFont * 0.48)));
 
-            const baseCellFont = Number(cellFontPx) || lastGridCellFontPx || 20;
-            const maxF = Math.max(14, Math.min(26, Math.round(baseCellFont * 0.85)));
-            const prefMinF = Math.max(13, Math.min(maxF, Math.round(baseCellFont * 0.72)));
-            const absMinF = Math.max(12, Math.min(prefMinF, Math.round(baseCellFont * 0.68)));
-
-            const isStack = document.documentElement.dataset.layout === 'stack';
-            const hardMaxCols = isStack ? 7 : 6;
-            const estMaxCols = Math.floor((availW + 6) / (absMinF * maxWordLen + 14));
-            const maxCols = Math.max(1, Math.min(wordCount, hardMaxCols, Math.max(2, estMaxCols)));
-            const minCols = Math.min(wordCount, 2);
-            const prefMinCols = Math.min(maxCols, availW >= 600 ? 4 : (availW >= 360 ? 3 : 2));
-
-            const applyGridSpec = (cols, px) => {
-                rightPanel.style.setProperty('--word-cols', String(cols));
+            const applyChipSpec = (px) => {
                 rightPanel.style.setProperty('--word-font-size', `${px}px`);
-                rightPanel.style.setProperty('--word-pad-y', `${Math.max(3, Math.round(px * 0.26))}px`);
-                rightPanel.style.setProperty('--word-pad-x', `${Math.max(4, Math.round(px * 0.32))}px`);
-                rightPanel.style.setProperty('--word-gap-x', `${Math.max(5, Math.round(px * 0.34))}px`);
-                rightPanel.style.setProperty('--word-gap-y', `${Math.max(5, Math.round(px * 0.36))}px`);
-                rightPanel.style.setProperty('--word-radius', `${Math.max(9, Math.round(px * 0.62))}px`);
-                rightPanel.style.setProperty('--crown-size', `${Math.max(12, Math.round(px * 0.74))}px`);
+                rightPanel.style.setProperty('--word-pad-y', `${Math.max(4, Math.round(px * 0.34))}px`);
+                rightPanel.style.setProperty('--word-pad-x', `${Math.max(8, Math.round(px * 0.72))}px`);
+                rightPanel.style.setProperty('--word-min-w', `${Math.max(46, Math.round(px * 3.4))}px`);
+                rightPanel.style.setProperty('--word-gap-x', `${Math.max(6, Math.round(px * 0.50))}px`);
+                rightPanel.style.setProperty('--word-gap-y', `${Math.max(6, Math.round(px * 0.50))}px`);
+                rightPanel.style.setProperty('--word-group-gap', `${Math.max(8, Math.round(px * 0.75))}px`);
+                rightPanel.style.setProperty('--word-radius', `${Math.max(8, Math.round(px * 0.68))}px`);
+                rightPanel.style.setProperty('--crown-size', `${Math.max(11, Math.round(px * 0.80))}px`);
             };
 
-            const tagsFitHorizontally = (px) => {
-                const padX = Math.max(4, Math.round(px * 0.32));
-                const tags = listEl.children;
-                for (let i = 0; i < tags.length; i++) {
-                    const tag = tags[i];
-                    const labelEl = tag.firstElementChild;
-                    if (labelEl) {
-                        if (labelEl.offsetWidth > tag.clientWidth - padX * 2 + 1) return false;
-                    } else if (tag.scrollWidth > tag.clientWidth + 1) {
-                        return false;
-                    }
-                }
-                return true;
-            };
-
-            const listFitsVertically = () => listEl.scrollHeight <= listEl.clientHeight + 2;
-
-            let bestNoScroll = null;
-            for (let cols = minCols; cols <= maxCols; cols++) {
-                const estHi = Math.min(
-                    maxF,
-                    Math.max(absMinF, Math.floor(((availW - (cols - 1) * 6) / cols - 10) / (maxWordLen + 0.45)) + 3)
-                );
-                let lo = absMinF;
-                let hi = estHi;
-                let bestPxForCols = null;
-
+            applyChipSpec(targetMaxF);
+            if (listEl.scrollHeight > listEl.clientHeight + 2 && minF < targetMaxF) {
+                let lo = minF;
+                let hi = targetMaxF - 1;
+                let best = minF;
                 while (lo <= hi) {
                     const mid = Math.floor((lo + hi) / 2);
-                    applyGridSpec(cols, mid);
-                    if (tagsFitHorizontally(mid) && listFitsVertically()) {
-                        bestPxForCols = mid;
+                    applyChipSpec(mid);
+                    if (listEl.scrollHeight <= listEl.clientHeight + 2) {
+                        best = mid;
                         lo = mid + 1;
                     } else {
                         hi = mid - 1;
                     }
                 }
-
-                if (bestPxForCols !== null) {
-                    const cand = {
-                        cols,
-                        px: bestPxForCols,
-                        inPref: bestPxForCols >= prefMinF ? 1 : 0,
-                        meetsCols: cols >= prefMinCols ? 1 : 0,
-                        orphan: (Math.ceil(wordCount / cols) * cols) - wordCount
-                    };
-                    if (
-                        !bestNoScroll ||
-                        cand.inPref > bestNoScroll.inPref ||
-                        (cand.inPref === bestNoScroll.inPref && cand.meetsCols > bestNoScroll.meetsCols) ||
-                        (cand.inPref === bestNoScroll.inPref && cand.meetsCols === bestNoScroll.meetsCols && cand.px > bestNoScroll.px) ||
-                        (cand.inPref === bestNoScroll.inPref && cand.meetsCols === bestNoScroll.meetsCols && cand.px === bestNoScroll.px && cand.orphan < bestNoScroll.orphan) ||
-                        (cand.inPref === bestNoScroll.inPref && cand.meetsCols === bestNoScroll.meetsCols && cand.px === bestNoScroll.px && cand.orphan === bestNoScroll.orphan && cand.cols > bestNoScroll.cols)
-                    ) {
-                        bestNoScroll = cand;
-                    }
-                }
-            }
-
-            let winner = bestNoScroll;
-            if (!winner) {
-                for (let cols = maxCols; cols >= minCols; cols--) {
-                    const estHi = Math.min(
-                        maxF,
-                        Math.max(absMinF, Math.floor(((availW - (cols - 1) * 6) / cols - 10) / (maxWordLen + 0.45)) + 3)
-                    );
-                    let lo = absMinF;
-                    let hi = estHi;
-                    let bestPxForCols = null;
-
-                    while (lo <= hi) {
-                        const mid = Math.floor((lo + hi) / 2);
-                        applyGridSpec(cols, mid);
-                        if (tagsFitHorizontally(mid)) {
-                            bestPxForCols = mid;
-                            lo = mid + 1;
-                        } else {
-                            hi = mid - 1;
-                        }
-                    }
-
-                    if (bestPxForCols !== null) {
-                        const cand = {
-                            cols,
-                            px: bestPxForCols,
-                            inPref: bestPxForCols >= prefMinF ? 1 : 0,
-                            meetsCols: cols >= prefMinCols ? 1 : 0
-                        };
-                        if (
-                            !winner ||
-                            cand.inPref > winner.inPref ||
-                            (cand.inPref === winner.inPref && cand.meetsCols > winner.meetsCols) ||
-                            (cand.inPref === winner.inPref && cand.meetsCols === winner.meetsCols && cand.px > winner.px) ||
-                            (cand.inPref === winner.inPref && cand.meetsCols === winner.meetsCols && cand.px === winner.px && cand.cols > winner.cols)
-                        ) {
-                            winner = cand;
-                        }
-                    }
-                }
-            }
-
-            if (winner) {
-                applyGridSpec(winner.cols, winner.px);
-            } else {
-                applyGridSpec(minCols, absMinF);
+                applyChipSpec(best);
             }
 
             updateWordListScrollHint();
@@ -2907,16 +2813,17 @@
 
             let side;
             if (info.layout === 'side') {
+                const rightRatio = 0.68;
                 const stageGap = info.density === 'compact' ? 14 : (info.density === 'spacious' ? 24 : 20);
                 const sideMargin = Math.max(16, Math.round(info.vw * 0.045));
                 const maxStageW = Math.min(info.vw - sideMargin * 2, 1460);
-                const maxSideByW = Math.floor((maxStageW - stageGap) / 1.8);
+                const maxSideByW = Math.floor((maxStageW - stageGap) / (1 + rightRatio));
                 const maxSideCap = info.density === 'spacious' ? 740 : (info.density === 'compact' ? 560 : 700);
                 const cs = gameContainer ? getComputedStyle(gameContainer) : null;
                 const containerPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 24;
 
                 const narrowThreshold = info.density === 'compact' ? 620 : 780;
-                let estStageW = Math.min(maxStageW, Math.round(maxSideCap * 1.8) + stageGap);
+                let estStageW = Math.min(maxStageW, Math.round(maxSideCap * (1 + rightRatio)) + stageGap);
                 for (let pass = 0; pass < 2; pass++) {
                     if (headerEl) {
                         headerEl.style.width = `${estStageW}px`;
@@ -2925,10 +2832,10 @@
                     const headerH = headerEl ? (headerEl.offsetHeight + (parseFloat(getComputedStyle(headerEl).marginBottom) || 0)) : 70;
                     const availH = Math.max(230, info.vh - headerH - containerPadY - 12);
                     side = Math.max(230, Math.floor(Math.min(availH, maxSideByW, maxSideCap)));
-                    estStageW = side + Math.round(side * 0.80) + stageGap;
+                    estStageW = side + Math.round(side * rightRatio) + stageGap;
                 }
 
-                const rightW = Math.round(side * 0.80);
+                const rightW = Math.round(side * rightRatio);
                 const stageW = side + rightW + stageGap;
                 if (headerEl) {
                     headerEl.style.width = `${stageW}px`;
@@ -2965,8 +2872,8 @@
 
             const innerSide = Math.max(120, side - (borderW + pad) * 2 - (GRID_SIZE - 1) * gap);
             const cellPx = innerSide / GRID_SIZE;
-            const fontRatio = cellPx >= 42 ? 0.62 : (cellPx >= 30 ? 0.64 : 0.68);
-            const fontPx = Math.max(11, Math.min(30, Math.floor(cellPx * fontRatio)));
+            const fontRatio = cellPx >= 48 ? 0.54 : (cellPx >= 42 ? 0.60 : (cellPx >= 30 ? 0.63 : 0.67));
+            const fontPx = Math.max(11, Math.min(28, Math.floor(cellPx * fontRatio)));
             const radiusPx = Math.max(5, Math.min(12, Math.floor(cellPx * 0.22)));
             lastGridCellFontPx = fontPx;
             gridEl.style.setProperty('--cell-font-size', `${fontPx}px`);
@@ -3390,15 +3297,13 @@
             }
             container.innerHTML = '';
 
-            // 尚未找到的語詞優先置於上方，再依字數由少到多排列，避免最後幾個語詞被忽略
-            const sorted = [...currentLessonData].sort((a, b) => {
-                const aFound = foundWords.includes(a.word) ? 1 : 0;
-                const bFound = foundWords.includes(b.word) ? 1 : 0;
-                if (aFound !== bFound) return aFound - bFound;
-                return a.word.length - b.word.length;
-            });
-            const listFrag = document.createDocumentFragment();
-            sorted.forEach(item => {
+            // 保留空間記憶不因找到後重排；混長單元自動拆分為短語詞（<=3字）與四字詞語兩群組
+            const shortWords = currentLessonData
+                .filter(item => item.word.length <= 3)
+                .sort((a, b) => a.word.length - b.word.length);
+            const longWords = currentLessonData.filter(item => item.word.length >= 4);
+
+            const buildTagEl = (item) => {
                 const tag = document.createElement('div');
                 const isFound = foundWords.includes(item.word);
                 tag.className = `word-tag${isFound ? ' found' : ''}`;
@@ -3406,7 +3311,6 @@
                 if (isFound && wordColorMap[item.word]) {
                     tag.style.backgroundColor = wordColorMap[item.word].bg;
                     tag.style.borderColor = wordColorMap[item.word].border;
-                    tag.style.boxShadow = `0 3px 0 ${wordColorMap[item.word].border}`;
                 }
 
                 let inner = `<span>${escapeHtml(item.word)}</span>`;
@@ -3418,8 +3322,37 @@
                 if (isFound) {
                     tag.onclick = () => openModal(item.word, false);
                 }
-                listFrag.appendChild(tag);
-            });
+                return tag;
+            };
+
+            const listFrag = document.createDocumentFragment();
+            if (shortWords.length > 0 && longWords.length > 0) {
+                const groups = [
+                    { title: '語詞', items: shortWords },
+                    { title: '四字詞語', items: longWords }
+                ];
+                groups.forEach(g => {
+                    const groupEl = document.createElement('div');
+                    groupEl.className = 'word-group';
+
+                    const labelEl = document.createElement('div');
+                    labelEl.className = 'word-group-label';
+                    labelEl.innerHTML = `<span>${g.title}</span><span class="word-group-count">${g.items.length}</span>`;
+                    groupEl.appendChild(labelEl);
+
+                    const chipsEl = document.createElement('div');
+                    chipsEl.className = 'word-group-chips';
+                    g.items.forEach(item => chipsEl.appendChild(buildTagEl(item)));
+                    groupEl.appendChild(chipsEl);
+
+                    listFrag.appendChild(groupEl);
+                });
+            } else {
+                const chipsEl = document.createElement('div');
+                chipsEl.className = 'word-group-chips';
+                [...shortWords, ...longWords].forEach(item => chipsEl.appendChild(buildTagEl(item)));
+                listFrag.appendChild(chipsEl);
+            }
             container.appendChild(listFrag);
 
             document.getElementById('found-count').innerText = foundWords.length;
