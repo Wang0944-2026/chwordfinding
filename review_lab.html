@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>國語詞語考前總複習・試玩測試版 v1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap');
+
+        :root {
+            --bg-base: #F4F1ED;
+            --bg-pattern: #EBE6DF;
+            --text-main: #696561;
+            --text-light: #9B9895;
+            --panel-bg: #FFFFFF;
+            --panel-border: #D8D2CB;
+            --grid-border: #BDB5AD;
+            --btn-blue: #6F8CA0;
+            --btn-blue-hover: #587487;
+            --btn-purple: #8D7DA3;
+            --btn-purple-hover: #73648A;
+            --btn-green: #6D9174;
+            --btn-green-hover: #55785C;
+            --btn-orange: #C68B59;
+            --btn-orange-hover: #A97040;
+            --btn-rose: #B56B6B;
+            --btn-rose-hover: #945252;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(var(--bg-pattern) 20%, transparent 20%),
+                radial-gradient(var(--bg-pattern) 20%, transparent 20%);
+            background-position: 0 0, 40px 40px;
+            background-size: 80px 80px;
+            color: var(--text-main);
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .lab-shell {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: clamp(10px, 2vw, 22px);
+            padding-bottom: max(28px, env(safe-area-inset-bottom));
+        }
+
+        .lab-header {
+            background: var(--panel-bg);
+            border: 3px solid var(--panel-border);
+            border-radius: 24px;
+            box-shadow: 0 6px 0 var(--panel-border);
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border: 2px solid var(--panel-border);
+            background: #F8F6F4;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease;
+            white-space: nowrap;
+        }
+        .pill-btn:hover:not(:disabled) { background: #EBE6DF; transform: translateY(-1px); }
+        .pill-btn:active:not(:disabled) { transform: translateY(1px); }
+        .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .pill-btn.is-active { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 16px;
+            font-weight: 800;
+            color: #FFFFFF;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.14s ease, filter 0.18s ease;
+        }
+        .action-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.04); }
+        .action-btn:active:not(:disabled) { transform: translateY(2px); }
+        .action-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .card-panel {
+            background: var(--panel-bg);
+            border: 3px solid var(--panel-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 22px rgba(105, 101, 97, 0.07);
+        }
+
+        .mode-card {
+            background: #FFFFFF;
+            border: 3px solid var(--panel-border);
+            border-radius: 22px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .mode-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(105, 101, 97, 0.11);
+        }
+
+        .blank-slot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 4.2em;
+            padding: 0.05em 0.6em;
+            margin: 0 0.2em;
+            border-radius: 10px;
+            border-bottom: 3px solid var(--btn-blue);
+            background: #EDF2F6;
+            color: var(--btn-blue-hover);
+            font-weight: 900;
+            vertical-align: baseline;
+        }
+        .blank-slot.is-correct {
+            background: #DCFCE7;
+            border-bottom-color: #16A34A;
+            color: #166534;
+        }
+
+        .choice-btn {
+            background: #FFFFFF;
+            border: 2.5px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 13px 16px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .choice-btn:hover:not(:disabled) {
+            background: #F8F6F4;
+            border-color: var(--btn-blue);
+            transform: translateY(-1px);
+        }
+        .choice-btn.is-wrong {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+            color: #B91C1C;
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+        .choice-btn.is-correct {
+            background: #ECFDF5;
+            border-color: #34D399;
+            color: #065F46;
+            cursor: default;
+        }
+        .choice-btn.is-eliminated {
+            opacity: 0.28;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        /* 模式 B 配對卡 */
+        .match-card {
+            background: #FFFFFF;
+            border: 2.5px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 11px 14px;
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+            box-shadow: 0 3px 0 #E5E0D8;
+        }
+        .match-card:hover:not(.is-matched):not(.is-empty) {
+            border-color: var(--btn-blue);
+            background: #F8FAFC;
+        }
+        .match-card.is-selected {
+            border-color: #D97706;
+            background: #FEF3C7;
+            color: #92400E;
+            transform: scale(1.02);
+        }
+        .match-card.is-matched {
+            border-color: #34D399;
+            background: #DCFCE7;
+            color: #065F46;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .match-card.is-error {
+            border-color: #EF4444;
+            background: #FEE2E2;
+            color: #991B1B;
+            animation: labShake 0.32s ease;
+        }
+        .match-card.is-empty {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* 模式 C 字卡拼詞 */
+        .tile-slot {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            border: 2.5px dashed var(--grid-border);
+            background: #FAF8F5;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .tile-slot.filled { border-style: solid; border-color: var(--btn-blue); background: #EDF2F6; color: #3D5668; }
+        .tile-slot.fb-exact { border-style: solid; border-color: #16A34A; background: #DCFCE7; color: #166534; }
+        .tile-slot.fb-present { border-style: solid; border-color: #D97706; background: #FEF3C7; color: #92400E; }
+        .tile-slot.fb-absent { border-style: solid; border-color: #CBD5E1; background: #F1F5F9; color: #64748B; }
+
+        .tile-bank-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            border: 2px solid var(--panel-border);
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 var(--panel-border);
+            font-size: 1.35rem;
+            font-weight: 900;
+            color: var(--text-main);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.14s ease, opacity 0.18s ease;
+        }
+        .tile-bank-btn:hover:not(:disabled) { background: #F4F1ED; transform: translateY(-2px); }
+        .tile-bank-btn:disabled { opacity: 0.28; cursor: not-allowed; box-shadow: none; transform: translateY(2px); }
+
+        /* 台灣教育部直式注音系統（通用 .zy-scope） */
+        .zy-scope.show-zhuyin {
+            line-height: 2.35;
+        }
+        .zy-scope:not(.show-zhuyin) .zy-box,
+        .zy-scope:not(.show-zhuyin) .zy-sp {
+            display: none !important;
+        }
+        .zy-scope.show-zhuyin .zy-sp {
+            display: inline;
+            font-size: 0.06em;
+        }
+        .zy-scope.show-zhuyin .zy-char {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 1.82em;
+            font-size: 1em;
+            font-family: inherit;
+            font-weight: inherit;
+            vertical-align: baseline;
+            line-height: 1.1;
+        }
+        .zy-scope.show-zhuyin .zy-han {
+            display: inline-block;
+            width: 1em;
+            font-size: 1em;
+            font-family: inherit;
+            font-weight: inherit;
+            text-align: center;
+            line-height: 1.1;
+            flex-shrink: 0;
+        }
+        .zy-scope.show-zhuyin .zy-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 0.82em;
+            padding-left: 0.04em;
+            box-sizing: border-box;
+            flex-shrink: 0;
+            line-height: 1;
+            font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            color: #3E3A36;
+            font-weight: 700;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .zy-scope.show-zhuyin .zy-syms {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.45em;
+            line-height: 1.05;
+            width: 1em;
+            position: relative;
+        }
+        .zy-scope.show-zhuyin .zy-sym {
+            display: inline-block;
+            position: relative;
+            line-height: 1.05;
+            text-align: center;
+        }
+        .zy-scope.show-zhuyin .zy-dot-svg {
+            display: block;
+            width: 0.44em;
+            height: 0.34em;
+            margin: 0 auto 0.06em auto;
+            overflow: visible;
+        }
+        .zy-scope.show-zhuyin .zy-tone-svg {
+            position: absolute;
+            left: 1.02em;
+            top: 0.02em;
+            width: 0.56em;
+            height: 0.56em;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 70, 66, 0.55);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+        }
+        .modal-overlay.show { display: flex; }
+
+        .modal-box {
+            background: #FFFFFF;
+            border: 5px solid var(--grid-border);
+            border-radius: 26px;
+            max-width: 680px;
+            width: 100%;
+            max-height: 88dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        @keyframes labShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container" aria-live="polite"></div>
+
+    <div class="lab-shell">
+        <!-- 頂部導覽列 -->
+        <header class="lab-header">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <a href="./" class="pill-btn no-underline" title="返回正式版找字遊戲">
+                    <i class="fas fa-arrow-left"></i> <span>正式版首頁</span>
+                </a>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">🧪 試玩測試版</span>
+                    <h1 class="text-lg md:text-xl font-black tracking-wide m-0">國語考前總複習實驗室</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <button type="button" id="zhuyin-toggle-btn" onclick="toggleZhuyin()" class="pill-btn" title="切換題目與例句之台灣教育部標準直式注音">
+                    <span class="font-black text-amber-700">ㄅ</span> <span>開啟注音</span>
+                </button>
+                <button type="button" id="teacher-preview-btn" onclick="toggleTeacherPreview()" class="pill-btn" title="切換老師預覽模式以設定本次段考範圍">
+                    <i class="fas fa-crown text-amber-500"></i> <span>老師預覽</span>
+                </button>
+                <button type="button" id="review-lb-btn" onclick="openLeaderboardModal('modeA')" class="pill-btn" style="border-color: var(--btn-orange); color: #8B572A; background: #FFF8F1;">
+                    <i class="fas fa-trophy text-amber-500"></i> <span>總複習排行榜</span>
+                </button>
+                <button type="button" id="account-btn" onclick="openLoginModal()" class="pill-btn">
+                    <i class="fas fa-user-circle" style="color: var(--btn-blue)"></i> <span id="account-label">訪客試玩</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 大廳視圖 -->
+        <main id="lobby-view" class="space-y-4">
+            <!-- 連線狀態提示 -->
+            <div id="source-banner" class="hidden rounded-2xl px-4 py-2.5 text-sm font-bold flex items-center justify-between gap-3 border-2"></div>
+
+            <!-- 老師指定段考範圍 ＋ 個人錯題本 -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <div class="card-panel p-4 md:p-5 lg:col-span-2 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3 flex-wrap">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-base md:text-lg font-black m-0">📚 本次段考複習範圍</h2>
+                                <span id="scope-lock-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                    <i class="fas fa-lock mr-1"></i>由老師統一指定
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 font-bold mt-1 mb-0">點下方任一遊戲即可針對此範圍的語詞與成語進行跨課綜合訓練</p>
+                        </div>
+                        <button type="button" id="config-scope-btn" onclick="openScopeModal()" class="hidden pill-btn !bg-amber-50 !border-amber-400 !text-amber-900">
+                            <i class="fas fa-sliders-h"></i> 設定本次段考範圍
+                        </button>
+                    </div>
+                    <div id="scope-chips" class="flex flex-wrap gap-1.5 items-center"></div>
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-500 border-t border-gray-100 pt-2">
+                        <span id="scope-summary">正在載入單元清單...</span>
+                        <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">唯讀連線正式題庫・絕不寫入正式資料庫</span>
+                    </div>
+                </div>
+
+                <!-- 個人錯題本卡片 -->
+                <div class="card-panel p-4 md:p-5 flex flex-col justify-between gap-3" style="background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h2 class="text-base md:text-lg font-black m-0">📓 個人錯題本</h2>
+                            <p class="text-xs text-gray-500 font-bold mt-1 mb-0">自動記錄曾答錯語詞，連續答對 2 次即移出</p>
+                        </div>
+                        <span id="wrongbook-count-badge" class="px-2.5 py-1 rounded-full text-xs font-black bg-rose-50 text-rose-700 border border-rose-200">0 題</span>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <label class="inline-flex items-center gap-2 text-xs md:text-sm font-bold cursor-pointer select-none bg-gray-50 px-3 py-2 rounded-xl border border-gray-200 flex-1">
+                            <input type="checkbox" id="wrongbook-only-chk" class="w-4 h-4 accent-rose-500" onchange="onWrongbookToggle()">
+                            <span>⚔️ 優先／專攻錯題</span>
+                        </label>
+                        <button type="button" onclick="openWrongbookModal()" class="pill-btn text-xs">
+                            <i class="fas fa-book-medical text-rose-500"></i> 查看明細
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 四大遊戲模式選擇卡片 -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 模式 A -->
+                <div class="mode-card" style="border-color: #BDD0DC;">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-sky-50 text-sky-800 border border-sky-200">模式 A・主力應用</span>
+                            <span class="text-xs font-bold text-gray-400">12 題｜約 4 分鐘</span>
+                        </div>
+                        <h3 class="text-xl font-black m-0 flex items-center gap-2">
+                            <span>🎯</span> 語境填空狙擊戰
+                        </h3>
+                        <p class="text-sm text-gray-600 font-bold leading-relaxed m-0">
+                            系統自動將課文與成語真實例句挖空，並搭配「同字數」跨課選項；答錯不直接破題，先提供詞義線索做兩段式引導，局末再自動進入錯題復仇！
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <span class="text-xs font-bold text-gray-500">最佳：<span id="best-modeA" class="text-sky-700 font-black">尚無紀錄</span></span>
+                        <button type="button" onclick="launchGame('modeA')" class="action-btn text-sm" style="background: var(--btn-blue); box-shadow: 0 4px 0 var(--btn-blue-hover);">
+                            <i class="fas fa-play"></i> 開始挑戰
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式 B -->
+                <div class="mode-card" style="border-color: #C7D7C4;">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200">模式 B・極速暖身</span>
+                            <span class="text-xs font-bold text-gray-400">90 秒｜動態補位</span>
+                        </div>
+                        <h3 class="text-xl font-black m-0 flex items-center gap-2">
+                            <span>⚡</span> 極速詞義配對消消樂
+                        </h3>
+                        <p class="text-sm text-gray-600 font-bold leading-relaxed m-0">
+                            左欄語詞、右欄釋義，配對成功立即消除並動態補進新詞！錯配扣 2 秒防止亂按，累積 Combo 連擊火焰，結束即呈現最卡關 TOP 3 語詞速記卡。
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <span class="text-xs font-bold text-gray-500">最佳：<span id="best-modeB" class="text-emerald-700 font-black">尚無紀錄</span></span>
+                        <button type="button" onclick="launchGame('modeB')" class="action-btn text-sm" style="background: var(--btn-green); box-shadow: 0 4px 0 var(--btn-green-hover);">
+                            <i class="fas fa-bolt"></i> 開始挑戰
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式 C -->
+                <div class="mode-card" style="border-color: #D7CCE3;">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-purple-50 text-purple-800 border border-purple-200">模式 C・主動提取</span>
+                            <span class="text-xs font-bold text-gray-400">10 題｜防錯字重組</span>
+                        </div>
+                        <h3 class="text-xl font-black m-0 flex items-center gap-2">
+                            <span>🧩</span> 字卡拼詞急先鋒
+                        </h3>
+                        <p class="text-sm text-gray-600 font-bold leading-relaxed m-0">
+                            看著詞義與挖空例句，從散落字卡與跨課干擾字中依序拼出正確語詞！首錯給予「綠／黃／灰」逐格提示鷹架，徹底克服考試寫不出來的盲點。
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <span class="text-xs font-bold text-gray-500">最佳：<span id="best-modeC" class="text-purple-700 font-black">尚無紀錄</span></span>
+                        <button type="button" onclick="launchGame('modeC')" class="action-btn text-sm" style="background: var(--btn-purple); box-shadow: 0 4px 0 var(--btn-purple-hover);">
+                            <i class="fas fa-puzzle-piece"></i> 開始挑戰
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式 D -->
+                <div class="mode-card" style="border-color: #E2CBB5;">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-black bg-orange-50 text-orange-800 border border-orange-200">模式 D・綜合副本</span>
+                            <span class="text-xs font-bold text-gray-400">3 階段 12 題｜道具戰</span>
+                        </div>
+                        <h3 class="text-xl font-black m-0 flex items-center gap-2">
+                            <span>🏰</span> 考前魔王綜合競技場
+                        </h3>
+                        <p class="text-sm text-gray-600 font-bold leading-relaxed m-0">
+                            串聯「詞義快答 → 語境填空 → 魔王終極混合戰」三階段考驗！內建「50/50 刪錯項」、「詞義放大鏡」、「時光凍結」三種策略道具與魔王血條。
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <span class="text-xs font-bold text-gray-500">最佳：<span id="best-modeD" class="text-amber-800 font-black">尚無紀錄</span></span>
+                        <button type="button" onclick="launchGame('modeD')" class="action-btn text-sm" style="background: var(--btn-orange); box-shadow: 0 4px 0 var(--btn-orange-hover);">
+                            <i class="fas fa-shield-alt"></i> 開始挑戰
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 遊戲進行舞台 -->
+        <section id="stage-view" class="hidden space-y-4">
+            <div class="card-panel p-4 md:p-6">
+                <!-- 舞台狀態列 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-gray-100">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exitStageToLobby()" class="pill-btn text-xs md:text-sm">
+                            <i class="fas fa-chevron-left"></i> 返回總複習大廳
+                        </button>
+                        <h2 id="stage-mode-title" class="text-base md:text-lg font-black m-0">模式名稱</h2>
+                    </div>
+                    <div id="stage-hud" class="flex flex-wrap items-center gap-2 text-xs md:text-sm font-black"></div>
+                </div>
+
+                <!-- 遊戲動態內容容器 -->
+                <div id="stage-body"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 設定本次段考範圍彈窗（老師/管理員） -->
+    <div id="scope-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black m-0">📌 設定本次段考複習範圍</h3>
+                    <p class="text-xs text-amber-700 font-bold mt-1 mb-0">🧪 試玩測試版存於本機，正式上線後將同步寫入 Google Sheets 設定分頁</p>
+                </div>
+                <button type="button" onclick="closeModal('scope-modal')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="px-5 py-3 bg-gray-50 border-b border-gray-100 flex flex-wrap gap-2">
+                <button type="button" onclick="quickSelectScope('visible')" class="pill-btn text-xs">全選已開放單元</button>
+                <button type="button" onclick="quickSelectScope('lessons')" class="pill-btn text-xs">只選課文語詞</button>
+                <button type="button" onclick="quickSelectScope('idioms')" class="pill-btn text-xs">只選成語單元</button>
+                <button type="button" onclick="quickSelectScope('clear')" class="pill-btn text-xs">全部取消</button>
+            </div>
+            <div id="scope-checkbox-list" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1"></div>
+            <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between gap-3">
+                <span id="scope-selected-counter" class="text-xs font-bold text-gray-500">已選 0 個單元</span>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('scope-modal')" class="pill-btn">取消</button>
+                    <button type="button" onclick="saveScopeFromModal()" class="action-btn text-sm py-2 px-5" style="background: var(--btn-green);">儲存設定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 獨立總複習排行榜彈窗 -->
+    <div id="leaderboard-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box" style="max-width: 720px;">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black m-0">🏆 考前總複習排行榜（獨立模擬版）</h3>
+                    <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 font-bold mt-1.5 mb-0">
+                        🧪 試玩測試版：目前成績暫存於本機（含示範榜單），確認方案正式上線後將部署新版 Apps Script 寫入 Google Sheets 獨立分頁「總複習排行榜」
+                    </p>
+                </div>
+                <button type="button" onclick="closeModal('leaderboard-modal')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold cursor-pointer shrink-0 ml-2">✕</button>
+            </div>
+            <div id="lb-tabs" class="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-gray-100 pb-3"></div>
+            <div id="lb-list" class="p-5 overflow-y-auto space-y-2 flex-1 min-h-[220px]"></div>
+        </div>
+    </div>
+
+    <!-- 個人錯題本明細彈窗 -->
+    <div id="wrongbook-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black m-0">📓 個人錯題本弱點清單</h3>
+                    <p class="text-xs text-gray-500 font-bold mt-1 mb-0">同一語詞累計答對 2 次即會自動畢業移出</p>
+                </div>
+                <button type="button" onclick="closeModal('wrongbook-modal')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="wrongbook-list" class="p-5 overflow-y-auto space-y-2.5 flex-1 min-h-[200px]"></div>
+            <div class="px-5 py-3 border-t border-gray-100 flex items-center justify-between">
+                <button type="button" onclick="clearWrongbook()" class="pill-btn text-xs text-rose-600">清空錯題本</button>
+                <button type="button" onclick="closeModal('wrongbook-modal')" class="action-btn text-sm py-2 px-5" style="background: var(--btn-blue);">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 登入視窗（驗證學生/管理員白名單，免寫入雲端） -->
+    <div id="login-modal" class="modal-overlay" aria-hidden="true">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-lg font-black m-0">👤 登入測試版帳號</h3>
+                <button type="button" onclick="closeModal('login-modal')" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-gray-500 font-bold m-0">輸入現有學生或管理員資料（例如管理員 `8 / 08 / 88`），僅用於本機身分驗證與排行榜顯示。</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <input id="login-class" type="text" placeholder="班級" class="border-2 border-gray-200 rounded-xl px-3 py-2 font-bold text-center">
+                    <input id="login-seat" type="text" placeholder="座號" class="border-2 border-gray-200 rounded-xl px-3 py-2 font-bold text-center">
+                    <input id="login-name" type="text" placeholder="姓名" class="border-2 border-gray-200 rounded-xl px-3 py-2 font-bold text-center">
+                </div>
+                <div id="login-err" class="hidden text-xs font-bold text-rose-600"></div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="logoutAccount()" class="pill-btn text-xs">切回訪客</button>
+                    <button type="button" onclick="submitLogin()" class="action-btn text-sm py-2 px-5" style="background: var(--btn-blue);">確認登入</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 載入既有標準注音詞庫（與正式站完全共用） -->
+    <script src="./zhuyin_dict.js"></script>
+    <script>
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
+
+        const LS_SCOPE_KEY = "chword_review_scope_v1";
+        const LS_WRONGBOOK_KEY = "chword_wrongbook_v1";
+        const LS_LB_KEY = "chword_review_lb_v1";
+        const LS_ZHUYIN_KEY = "chword_review_zhuyin_v1";
+        const LS_AUTH_KEY = "chword_review_auth_v1";
+
+        const MODE_LABELS = {
+            modeA: "🎯 語境填空狙擊戰",
+            modeB: "⚡ 極速詞義配對消消樂",
+            modeC: "🧩 字卡拼詞急先鋒",
+            modeD: "🏰 考前魔王綜合競技場"
+        };
+
+        let unitList = [];
+        let studentWhitelist = [];
+        let adminWhitelist = [];
+        const unitWordCache = {};
+        let selectedScopeUnits = [];
+        let isOfflineDemo = false;
+
+        let currentUser = "";
+        let isAdmin = false;
+        let teacherPreview = false;
+        let showZhuyin = false;
+        let wrongbookOnly = false;
+        let wrongbook = {};
+        let lbStore = {};
+
+        let activeStageTimer = null;
+        let activeStageState = null;
+
+        // =========================================
+        // 基礎工具與 Toast / Modal
+        // =========================================
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[m]);
+        }
+
+        function escapeRegex(str) {
+            return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showToast(htmlMsg, ms = 2600) {
+            const box = document.getElementById('toast-container');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'px-4 py-2 rounded-full bg-gray-800/95 text-white text-xs md:text-sm font-bold shadow-lg flex items-center gap-2';
+            el.innerHTML = htmlMsg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), ms);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('show');
+            el.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('show');
+            el.setAttribute('aria-hidden', 'true');
+        }
+
+        async function fetchWithRetry(url, retries = 2, timeoutMs = 15000) {
+            let lastErr = null;
+            for (let i = 0; i <= retries; i++) {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), timeoutMs);
+                try {
+                    const res = await fetch(url, { signal: ctrl.signal });
+                    clearTimeout(t);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    clearTimeout(t);
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error('Fetch failed');
+        }
+
+        // =========================================
+        // 台灣教育部標準直式注音引擎（複用自 v13.5）
+        // =========================================
+        const ZHUYIN_DE_NOUN_NEXT = new Set(Array.from('上下方面點區圖球震步位形域底殼層心質理勢貌平雷道牢窖毯板磚基主獄瓜名址標鐵熱表帶界脈氣溫磁軸極皮穴洞縫善良'));
+        const ZHUYIN_DED_NOT_COMPLEMENT_NEXT = new Set(Array.from('知以失意到分獎救勝手罪力當體逞'));
+        const ZHUYIN_YI_KEEP_PREV = new Set(Array.from('第唯單專統初拜零〇二三四五六七八九十百千萬億'));
+        const ZHUYIN_YI_KEEP_NEXT = new Set(Array.from('一二三四五六七八九零〇月號樓等流品級'));
+        const ZHUYIN_YI_FIXED_WORDS = new Set(['第一', '唯一', '統一', '專一', '單一', '萬一', '初一', '一一', '星期一', '週一', '之一', '如一', '不一']);
+        let ZHUYIN_BOUNDARY_CACHE = null;
+        let ZHUYIN_BOUNDARY_SRC = null;
+
+        function getZhuyinBoundarySet(dict) {
+            if (!dict || !dict.b) return null;
+            if (ZHUYIN_BOUNDARY_SRC !== dict.b) {
+                ZHUYIN_BOUNDARY_SRC = dict.b;
+                const list = typeof dict.b === 'string' ? dict.b.split(' ') : dict.b;
+                ZHUYIN_BOUNDARY_CACHE = new Set(list);
+            }
+            return ZHUYIN_BOUNDARY_CACHE;
+        }
+
+        function decodeZhuyinPhrase(word, encoded, charMap) {
+            if (!encoded) return null;
+            if (encoded.indexOf(' ') !== -1 || !(encoded[0] >= '0' && encoded[0] <= '9')) {
+                const parts = encoded.split(' ');
+                return parts.length === word.length ? parts : null;
+            }
+            const out = new Array(word.length);
+            for (let i = 0; i < word.length; i++) {
+                const base = charMap[word[i]];
+                if (!base) return null;
+                out[i] = base;
+            }
+            const items = encoded.split(',');
+            for (let j = 0; j < items.length; j++) {
+                const item = items[j];
+                const idx = parseInt(item[0], 10);
+                if (idx >= 0 && idx < out.length) out[idx] = item.slice(1);
+            }
+            return out;
+        }
+
+        function isCjkChar(ch) {
+            if (!ch) return false;
+            const code = ch.charCodeAt(0);
+            return code >= 0x4E00 && code <= 0x9FFF;
+        }
+
+        function tokenizeZhuyin(text) {
+            const dict = window.ZHUYIN_DICT;
+            const n = text.length;
+            const out = new Array(n).fill(null);
+            if (!dict || !dict.c) return out;
+            const charMap = dict.c;
+            const phraseMap = dict.p || {};
+            const boundarySet = getZhuyinBoundarySet(dict);
+            const segLen = new Array(n).fill(1);
+            const segWord = new Array(n).fill('');
+
+            let idx = 0;
+            while (idx < n) {
+                if (!isCjkChar(text[idx])) { idx++; continue; }
+                let end = idx;
+                while (end < n && isCjkChar(text[end])) end++;
+                const span = text.slice(idx, end);
+                const m = span.length;
+                const dpCost = new Array(m + 1).fill(0);
+                const dpLen = new Array(m + 1).fill(1);
+
+                for (let i = m - 1; i >= 0; i--) {
+                    let bestCost = 1.05 + dpCost[i + 1];
+                    let bestL = 1;
+                    const maxL = Math.min(6, m - i);
+                    for (let L = 2; L <= maxL; L++) {
+                        const sub = span.slice(i, i + L);
+                        const inP = phraseMap[sub] !== undefined;
+                        const inB = boundarySet ? boundarySet.has(sub) : false;
+                        if (inP || inB) {
+                            const pen = (L === 2 && '的著了地得'.indexOf(sub[0]) !== -1) ? 0.08 : 0;
+                            const c = (1.0 - 0.01 * L + pen) + dpCost[i + L];
+                            if (c < bestCost) { bestCost = c; bestL = L; }
+                        }
+                    }
+                    dpCost[i] = bestCost;
+                    dpLen[i] = bestL;
+                }
+
+                let pos = 0;
+                while (pos < m) {
+                    const L = dpLen[pos];
+                    const sub = span.slice(pos, pos + L);
+                    let matchedOk = false;
+                    if (L > 1 && phraseMap[sub] !== undefined) {
+                        const rds = decodeZhuyinPhrase(sub, phraseMap[sub], charMap);
+                        if (rds) {
+                            for (let k = 0; k < L; k++) {
+                                out[idx + pos + k] = rds[k];
+                                segLen[idx + pos + k] = L;
+                                segWord[idx + pos + k] = sub;
+                            }
+                            matchedOk = true;
+                        }
+                    }
+                    if (!matchedOk) {
+                        const isBWord = boundarySet ? boundarySet.has(sub) : false;
+                        for (let k = 0; k < L; k++) {
+                            out[idx + pos + k] = charMap[sub[k]] || null;
+                            segLen[idx + pos + k] = isBWord ? L : 1;
+                            segWord[idx + pos + k] = isBWord ? sub : sub[k];
+                        }
+                    }
+                    pos += L;
+                }
+                idx = end;
+            }
+
+            for (let i = 0; i < n; i++) {
+                if (segLen[i] !== 1) continue;
+                const ch = text[i];
+                if (ch === '地') {
+                    const nxt = i + 1 < n ? text[i + 1] : '';
+                    if (nxt && isCjkChar(nxt) && (segLen[i + 1] > 1 || !ZHUYIN_DE_NOUN_NEXT.has(nxt))) out[i] = '˙ㄉㄜ';
+                } else if (ch === '得') {
+                    const prv = i > 0 ? text[i - 1] : '';
+                    const nxt = i + 1 < n ? text[i + 1] : '';
+                    if (prv && isCjkChar(prv) && nxt && isCjkChar(nxt) && !ZHUYIN_DED_NOT_COMPLEMENT_NEXT.has(nxt)) out[i] = '˙ㄉㄜ';
+                }
+            }
+
+            for (let i = n - 1; i >= 0; i--) {
+                const ch = text[i];
+                if (ch === '一') {
+                    if (ZHUYIN_YI_FIXED_WORDS.has(segWord[i])) continue;
+                    const prv = i > 0 ? text[i - 1] : '';
+                    const nxt = i + 1 < n ? text[i + 1] : '';
+                    if (!nxt || !isCjkChar(nxt)) out[i] = 'ㄧ';
+                    else if ((prv && ZHUYIN_YI_KEEP_PREV.has(prv)) || ZHUYIN_YI_KEEP_NEXT.has(nxt)) out[i] = 'ㄧ';
+                    else {
+                        const nxtRd = out[i + 1] || '';
+                        out[i] = (nxt === '個' || nxtRd.endsWith('ˋ')) ? 'ㄧˊ' : 'ㄧˋ';
+                    }
+                } else if (ch === '不') {
+                    const nxt = i + 1 < n ? text[i + 1] : '';
+                    if (nxt && isCjkChar(nxt)) {
+                        const nxtRd = out[i + 1] || '';
+                        out[i] = nxtRd.endsWith('ˋ') ? 'ㄅㄨˊ' : 'ㄅㄨˋ';
+                    } else out[i] = 'ㄅㄨˋ';
+                }
+            }
+            return out;
+        }
+
+        function createZhuyinCharNode(ch, zy) {
+            const wrap = document.createElement('span');
+            wrap.className = 'zy-char';
+            const han = document.createElement('span');
+            han.className = 'zy-han';
+            han.textContent = ch;
+            wrap.appendChild(han);
+
+            const box = document.createElement('span');
+            box.className = 'zy-box';
+            box.setAttribute('aria-hidden', 'true');
+
+            let symsStr = zy;
+            let tone = '';
+            let isNeutral = false;
+            if (symsStr.startsWith('˙')) { isNeutral = true; symsStr = symsStr.slice(1); }
+            else if (symsStr.endsWith('˙')) { isNeutral = true; symsStr = symsStr.slice(0, -1); }
+            else {
+                const lastCh = symsStr.slice(-1);
+                if (lastCh === 'ˊ' || lastCh === 'ˇ' || lastCh === 'ˋ') {
+                    tone = lastCh;
+                    symsStr = symsStr.slice(0, -1);
+                }
+            }
+
+            const symsEl = document.createElement('span');
+            symsEl.className = 'zy-syms';
+            if (isNeutral) {
+                const dotSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                dotSvg.setAttribute('viewBox', '0 0 10 10');
+                dotSvg.setAttribute('class', 'zy-dot-svg');
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', '5'); circle.setAttribute('cy', '5'); circle.setAttribute('r', '2.7');
+                circle.setAttribute('fill', 'currentColor');
+                dotSvg.appendChild(circle);
+                symsEl.appendChild(dotSvg);
+            }
+            const symList = Array.from(symsStr);
+            symList.forEach((sym, idx) => {
+                const s = document.createElement('span');
+                s.className = 'zy-sym';
+                s.textContent = sym;
+                if (tone && idx === symList.length - 1) {
+                    const toneSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    toneSvg.setAttribute('viewBox', '0 0 10 10');
+                    toneSvg.setAttribute('class', 'zy-tone-svg');
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    if (tone === 'ˊ') path.setAttribute('d', 'M1.8 8.2 L8.2 2.2');
+                    else if (tone === 'ˇ') path.setAttribute('d', 'M1.2 2.8 L5.0 7.8 L8.8 2.8');
+                    else path.setAttribute('d', 'M1.8 2.2 L8.2 8.2');
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('stroke', 'currentColor');
+                    path.setAttribute('stroke-width', '1.9');
+                    path.setAttribute('stroke-linecap', 'round');
+                    path.setAttribute('stroke-linejoin', 'round');
+                    toneSvg.appendChild(path);
+                    s.appendChild(toneSvg);
+                }
+                symsEl.appendChild(s);
+            });
+            box.appendChild(symsEl);
+            wrap.appendChild(box);
+            return wrap;
+        }
+
+        function annotateContainerZhuyin(rootEl) {
+            if (!rootEl || !window.ZHUYIN_DICT) return;
+            const scopes = rootEl.classList.contains('zy-scope') ? [rootEl] : Array.from(rootEl.querySelectorAll('.zy-scope'));
+            scopes.forEach(scope => {
+                scope.classList.toggle('show-zhuyin', showZhuyin);
+                if (scope.dataset.zyAnnotated === '1') return;
+                const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
+                const textNodes = [];
+                let node;
+                while ((node = walker.nextNode())) {
+                    if (!node.nodeValue || !node.nodeValue.trim()) continue;
+                    if (node.parentElement && (node.parentElement.closest('.zy-box') || node.parentElement.closest('.no-zhuyin'))) continue;
+                    textNodes.push(node);
+                }
+                textNodes.forEach(tNode => {
+                    const txt = tNode.nodeValue;
+                    if (!Array.from(txt).some(isCjkChar)) return;
+                    const readings = tokenizeZhuyin(txt);
+                    const frag = document.createDocumentFragment();
+                    for (let i = 0; i < txt.length; i++) {
+                        const ch = txt[i];
+                        const zy = readings[i];
+                        if (zy && isCjkChar(ch)) {
+                            frag.appendChild(createZhuyinCharNode(ch, zy));
+                            if (i + 1 < txt.length && isCjkChar(txt[i + 1])) {
+                                const sp = document.createElement('span');
+                                sp.className = 'zy-sp';
+                                sp.textContent = ' ';
+                                frag.appendChild(sp);
+                            }
+                        } else {
+                            frag.appendChild(document.createTextNode(ch));
+                        }
+                    }
+                    tNode.parentNode.replaceChild(frag, tNode);
+                });
+                scope.dataset.zyAnnotated = '1';
+            });
+        }
+
+        function syncZhuyinUI() {
+            const btn = document.getElementById('zhuyin-toggle-btn');
+            if (btn) {
+                btn.classList.toggle('is-active', showZhuyin);
+                btn.innerHTML = `<span class="font-black text-amber-700">ㄅ</span> <span>${showZhuyin ? '隱藏注音' : '開啟注音'}</span>`;
+            }
+            document.querySelectorAll('.zy-scope').forEach(el => {
+                el.classList.toggle('show-zhuyin', showZhuyin);
+            });
+        }
+
+        function toggleZhuyin() {
+            showZhuyin = !showZhuyin;
+            try { localStorage.setItem(LS_ZHUYIN_KEY, showZhuyin ? '1' : '0'); } catch (e) {}
+            if (showZhuyin) annotateContainerZhuyin(document.body);
+            syncZhuyinUI();
+        }
+
+        // =========================================
+        // 題庫解析（與 Code_v11.6.gs / v13.5 一致）＋ 示範題庫
+        // =========================================
+        function parseUnitWords(rawWords, unitName) {
+            const result = [];
+            (rawWords || []).forEach(row => {
+                const keys = Object.keys(row);
+                const findVal = (patterns) => {
+                    for (const p of patterns) {
+                        const k = keys.find(key => key.replace(/\s+/g, '').includes(p));
+                        if (k && row[k] !== undefined && String(row[k]).trim() !== '') return String(row[k]).trim();
+                    }
+                    return '';
+                };
+                const word = findVal(['語詞', '單字', '成語']) || String(row[keys[0]] || '').trim();
+                if (!word) return;
+                const meaning = findVal(['解釋', '詞義', '意思', '說明']) || '請結合上下文思考此語詞的含義。';
+                const sentences = [];
+                keys.forEach(k => {
+                    const clean = k.replace(/\s+/g, '');
+                    if (clean.includes('造句') || clean.includes('例句')) {
+                        const val = String(row[k] || '').trim();
+                        if (val) {
+                            val.split(/\r?\n/).map(s => s.trim()).filter(Boolean).forEach(s => {
+                                if (!sentences.includes(s)) sentences.push(s);
+                            });
+                        }
+                    }
+                });
+                const quizQ = findVal(['題目', '測驗', '問題']) || `下列哪一項最符合「${word}」的意思？`;
+                const opt1 = findVal(['選項1', '選項一']);
+                const opt2 = findVal(['選項2', '選項二']);
+                const opt3 = findVal(['選項3', '選項三']);
+                let options = [opt1, opt2, opt3].filter(Boolean);
+                let correctIndex = null;
+                const ansRaw = findVal(['答案', '正解']).replace(/\s+/g, '').toUpperCase();
+                if (['1', 'A', '選項1', '選項一', '一'].includes(ansRaw)) correctIndex = 0;
+                else if (['2', 'B', '選項2', '選項二', '二'].includes(ansRaw)) correctIndex = 1;
+                else if (['3', 'C', '選項3', '選項三', '三'].includes(ansRaw)) correctIndex = 2;
+                else if (ansRaw) {
+                    const idx = options.findIndex(o => o.replace(/\s+/g, '').toUpperCase() === ansRaw);
+                    if (idx !== -1) correctIndex = idx;
+                }
+                if (correctIndex === null) {
+                    correctIndex = (typeof row.computedCorrectIndex === 'number' && row.computedCorrectIndex >= 0 && row.computedCorrectIndex < options.length)
+                        ? row.computedCorrectIndex : 0;
+                }
+                if (options.length < 2) {
+                    options = [meaning, '與此語詞意義完全相反的行為', '在日常生活中無關緊要的小動作'];
+                    correctIndex = 0;
+                }
+                result.push({
+                    unit: unitName,
+                    word,
+                    meaning,
+                    sentences,
+                    quiz: { question: quizQ, options, correctIndex: Math.min(correctIndex, options.length - 1) }
+                });
+            });
+            return result;
+        }
+
+        function buildDemoFallbackData() {
+            const lessonDemo = [
+                { unit: '示範課文 少年筆耕', word: '拮据', meaning: '經濟窘迫，手頭不寬裕。', sentences: ['雖然家里生活一度十分拮据，他仍然努力幫父親抄寫文件分擔辛勞。'], quiz: { question: '「拮据」用來形容什麼狀況？', options: ['手頭不寬裕、生活困苦', '生活豪奢、花錢毫不節制', '心情愉悅、精神抖擻'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '抄寫', meaning: '照著原本的文字謄寫下來。', sentences: ['他每晚在昏黃燈光下仔細抄寫地址，深怕漏掉任何一個字。'], quiz: { question: '「抄寫」的意思是？', options: ['照著原文謄寫', '隨意塗鴉畫圖', '大聲朗讀文章'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '模仿', meaning: '照著某個對象或動作的樣子學習做。', sentences: ['小敘利奧悄悄模仿父親的筆跡，幫家裡多賺一點貼補。'], quiz: { question: '下列何者最符合「模仿」的意思？', options: ['照著別人的樣子學習', '自己憑空發明的做法', '刻意拒絕所有建議'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '疲憊', meaning: '非常疲倦、累得沒力氣。', sentences: ['連續工作好幾個小時後，父親露出疲憊不堪的神情。'], quiz: { question: '「疲憊」最貼近下列哪種感受？', options: ['十分疲倦無力', '精神百倍充滿幹勁', '既生氣又驚訝'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '煎熬', meaning: '比喻身心遭受痛苦折磨。', sentences: ['面對父親的誤解與責備，他的內心備受煎熬。'], quiz: { question: '「內心備受煎熬」表示什麼？', options: ['內心承受極大痛苦折磨', '正在廚房裡準備晚餐', '感到非常輕鬆自在'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '消瘦', meaning: '身體比以前瘦削。', sentences: ['因為長期睡眠不足，他的臉龐明顯消瘦了許多。'], quiz: { question: '「消瘦」的意思是？', options: ['比原本瘦削', '變得更加強壯', '長高了許多'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '咳嗽', meaning: '氣管或喉部受刺激時急促吐氣發聲。', sentences: ['深夜天氣轉涼，弟弟忍不住不停咳嗽起來。'], quiz: { question: '「咳嗽」屬於哪一種身體反應？', options: ['喉部受刺激的反射發聲', '開懷大笑的聲音', '安靜熟睡時的呼吸'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '懊悔', meaning: '做錯事或決定失誤後心中後悔恨恨。', sentences: ['知道真相後，父親為自己先前的嚴厲態度感到深深懊悔。'], quiz: { question: '「懊悔」表達的是什麼情緒？', options: ['後悔且自責', '得意且驕傲', '冷漠不在乎'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '啜泣', meaning: '抽抽噎噎地低聲哭泣。', sentences: ['受盡委屈的孩子躲在房間角落小聲啜泣。'], quiz: { question: '「啜泣」是指怎樣哭？', options: ['抽噎低聲地哭', '放聲哈哈大笑', '大吼大叫發脾氣'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '撫摸', meaning: '用手輕輕來回摩挲安撫。', sentences: ['媽媽溫柔地撫摸著他的頭髮，安慰他不要難過。'], quiz: { question: '「撫摸」通常帶有何種情感？', options: ['溫柔愛護與安慰', '生氣推開對方', '快速搶奪東西'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '酣睡', meaning: '熟睡、睡得很香甜。', sentences: ['在溫暖的被窩裡，弟弟很快便進入酣睡之中。'], quiz: { question: '「酣睡」形容什麼狀態？', options: ['睡得十分香甜深沉', '整夜失眠睡不著', '打瞌睡突然驚醒'], correctIndex: 0 } },
+                { unit: '示範課文 少年筆耕', word: '叫苦連天', meaning: '接連不斷地呼喊痛苦，形容非常辛勞困難。', sentences: ['才爬到半山腰，體力不佳的隊友就已經叫苦連天。'], quiz: { question: '「叫苦連天」最常用在何種情況？', options: ['覺得太辛苦不斷抱怨', '開心慶祝獲得大獎', '安靜專心讀書'], correctIndex: 0 } }
+            ];
+            const idiomDemo = [
+                { unit: '示範成語 精選十二詞', word: '明鏡高懸', meaning: '比喻官吏執法嚴明公正，能明察是非。', sentences: ['包青天斷案向來明鏡高懸，從不冤枉無辜百姓。'], quiz: { question: '「明鏡高懸」常用來讚美什麼？', options: ['判案公正嚴明', '鏡子擦得很亮', '高掛燈籠慶祝'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '群策群力', meaning: '大家一起出主意、共同出力完成目標。', sentences: ['這次園遊會靠全班同學群策群力，才能圓滿成功。'], quiz: { question: '哪個詞最適合形容「大家分工合作想辦法」？', options: ['群策群力', '獨斷獨行', '袖手旁觀'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '擇善固執', meaning: '選擇正確美好的事情並堅定不移地實行。', sentences: ['對於保護環境的正確理念，他始終抱持擇善固執的態度。'], quiz: { question: '「擇善固執」屬於褒義還是貶義？', options: ['褒義，讚許堅持正確的事', '貶義，批評不聽勸告', '無特別情感'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '江河日下', meaning: '比喻情況一天不如一天，逐漸衰敗。', sentences: ['這家老店因不知創新改良，近年生意大不如前，可謂江河日下。'], quiz: { question: '「江河日下」用來比喻什麼趨勢？', options: ['狀況越來越衰退', '業績蒸蒸日上', '水流非常清澈'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '一筆勾銷', meaning: '比喻把過去所有的事情或恩怨全部取消，不再追究。', sentences: ['既然兩位都真心道歉了，從前的小誤會就一筆勾銷吧！'], quiz: { question: '「過去的不愉快一筆勾銷」是指？', options: ['全部取消不再計較', '一筆一畫寫得更清楚', '把帳單加倍計算'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '亦步亦趨', meaning: '比喻處處追隨模仿別人，缺乏自己的主見。', sentences: ['我們要培養獨立思考的能力，不該對別人的做法亦步亦趨。'], quiz: { question: '「亦步亦趨」多用來形容？', options: ['盲目跟從沒有主見', '跑步速度非常快', '步伐穩健優雅'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '過猶不及', meaning: '事情做得太過頭就跟做得不夠一樣都不好，應求適中。', sentences: ['凡事講求恰到好處，過度苛求反而會有過猶不及的反效果。'], quiz: { question: '「過猶不及」提醒我們什麼道理？', options: ['做事要適中勿太過或不足', '一定要超過別人才算好', '做錯沒關係只要再做'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '遍體鱗傷', meaning: '渾身都是傷痕，比喻受到嚴重打擊或挫敗。', sentences: ['歷經這場激烈風暴後，老樹枝幹折斷，彷彿遍體鱗傷。'], quiz: { question: '「遍體鱗傷」通常形容？', options: ['全身傷痕累累', '魚鱗閃閃發亮', '穿著華麗衣裳'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '肅然起敬', meaning: '形容產生嚴肅恭敬的敬佩心情。', sentences: ['讀完搜救人員不顧危險救人的新聞，令人不禁肅然起敬。'], quiz: { question: '看見令人敬佩的義行時會有何感受？', options: ['肅然起敬', '啼笑皆非', '毛骨悚然'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '敷衍塞責', meaning: '做事隨便應付了事，不願負起真正責任。', sentences: ['作業應該認真撰寫，切忌抱著敷衍塞責的心態隨意抄完。'], quiz: { question: '「敷衍塞責」是指怎樣的做事態度？', options: ['馬虎應付不負責', '戰戰兢兢非常細心', '主動幫忙分憂'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '袖手旁觀', meaning: '置身事外，在旁觀看而不伸出援手。', sentences: ['看到同學跌倒受傷，我們應該立刻幫忙，不能袖手旁觀。'], quiz: { question: '「不能袖手旁觀」勸導大家應該？', options: ['主動伸出援手幫忙', '把手放進袖子保暖', '安靜退到旁邊看'], correctIndex: 0 } },
+                { unit: '示範成語 精選十二詞', word: '愛莫能助', meaning: '心裡很想幫忙，但力量不夠或受限於環境而無法相助。', sentences: ['這件專業器材我也還沒學會操作，恐怕對你的請求愛莫能助。'], quiz: { question: '「愛莫能助」表達的是？', options: ['心有餘而力不足，無法幫忙', '不想幫忙且覺得討厭', '非常願意立刻答應'], correctIndex: 0 } }
+            ];
+            unitList = [
+                { name: '示範課文 少年筆耕', wordCount: lessonDemo.length, visible: true },
+                { name: '示範成語 精選十二詞', wordCount: idiomDemo.length, visible: true }
+            ];
+            unitWordCache['示範課文 少年筆耕'] = lessonDemo;
+            unitWordCache['示範成語 精選十二詞'] = idiomDemo;
+            isOfflineDemo = true;
+        }
+
+        // =========================================
+        // 身分、範圍、錯題本與獨立排行榜儲存
+        // =========================================
+        function isUnitVisible(u) {
+            return !u || u.visible !== false;
+        }
+
+        function loadLocalStates() {
+            try { showZhuyin = localStorage.getItem(LS_ZHUYIN_KEY) === '1'; } catch (e) {}
+            try {
+                const rawWb = localStorage.getItem(LS_WRONGBOOK_KEY);
+                wrongbook = rawWb ? (JSON.parse(rawWb) || {}) : {};
+            } catch (e) { wrongbook = {}; }
+            try {
+                const rawAuth = localStorage.getItem(LS_AUTH_KEY);
+                if (rawAuth) {
+                    const p = JSON.parse(rawAuth);
+                    if (p && p.user) {
+                        currentUser = p.user;
+                        isAdmin = Boolean(p.isAdmin);
+                    }
+                }
+            } catch (e) {}
+            try {
+                const rawLb = localStorage.getItem(LS_LB_KEY);
+                lbStore = rawLb ? (JSON.parse(rawLb) || {}) : {};
+            } catch (e) { lbStore = {}; }
+            ensureSeededLeaderboard();
+        }
+
+        function ensureSeededLeaderboard() {
+            const defaults = {
+                modeA: [
+                    { name: '60502蔡靖程', score: 1580, combo: 11, extra: '100.0% 準確', ts: 1 },
+                    { name: '60520李家萮', score: 1440, combo: 8, extra: '91.7% 準確', ts: 2 },
+                    { name: '60518張之語', score: 1320, combo: 6, extra: '83.3% 準確', ts: 3 }
+                ],
+                modeB: [
+                    { name: '60516梁華真', score: 2150, combo: 14, extra: '24 對配對', ts: 1 },
+                    { name: '60502蔡靖程', score: 1940, combo: 11, extra: '22 對配對', ts: 2 },
+                    { name: '60513楊遠安', score: 1710, combo: 9, extra: '19 對配對', ts: 3 }
+                ],
+                modeC: [
+                    { name: '60520李家萮', score: 1290, combo: 9, extra: '10/10 拼詞', ts: 1 },
+                    { name: '60518張之語', score: 1140, combo: 7, extra: '9/10 拼詞', ts: 2 },
+                    { name: '60511胡吉喆', score: 980, combo: 5, extra: '8/10 拼詞', ts: 3 }
+                ],
+                modeD: [
+                    { name: '60502蔡靖程', score: 2480, combo: 10, extra: '魔王破關', ts: 1 },
+                    { name: '60516梁華真', score: 2210, combo: 8, extra: '魔王破關', ts: 2 },
+                    { name: '60522李宸萱', score: 1920, combo: 6, extra: '魔王破關', ts: 3 }
+                ]
+            };
+            ['modeA', 'modeB', 'modeC', 'modeD'].forEach(m => {
+                if (!Array.isArray(lbStore[m]) || lbStore[m].length === 0) {
+                    lbStore[m] = defaults[m];
+                }
+            });
+        }
+
+        function saveWrongbook() {
+            try { localStorage.setItem(LS_WRONGBOOK_KEY, JSON.stringify(wrongbook)); } catch (e) {}
+            updateWrongbookUI();
+        }
+
+        function recordMistake(wordObj) {
+            if (!wordObj || !wordObj.word) return;
+            const prev = wrongbook[wordObj.word] || {
+                word: wordObj.word,
+                unit: wordObj.unit || '',
+                meaning: wordObj.meaning || '',
+                sentence: (wordObj.sentences && wordObj.sentences[0]) || '',
+                wrongCount: 0,
+                streakCorrect: 0
+            };
+            prev.wrongCount += 1;
+            prev.streakCorrect = 0;
+            if (!prev.meaning && wordObj.meaning) prev.meaning = wordObj.meaning;
+            if (!prev.sentence && wordObj.sentences && wordObj.sentences[0]) prev.sentence = wordObj.sentences[0];
+            wrongbook[wordObj.word] = prev;
+            saveWrongbook();
+        }
+
+        function recordCorrectForWrongbook(wordStr) {
+            if (!wrongbook[wordStr]) return;
+            wrongbook[wordStr].streakCorrect += 1;
+            if (wrongbook[wordStr].streakCorrect >= 2) {
+                delete wrongbook[wordStr];
+                showToast(`<i class="fas fa-check-circle text-emerald-300"></i> 「${escapeHtml(wordStr)}」已連續答對 2 次，順利移出錯題本！`);
+            }
+            saveWrongbook();
+        }
+
+        function recordModeResult(modeKey, score, combo, extraText) {
+            ensureSeededLeaderboard();
+            const playerName = currentUser || '訪客體驗者';
+            const list = lbStore[modeKey] || [];
+            const existingIdx = list.findIndex(r => r.name === playerName && r.isLocal);
+            const entry = { name: playerName, score, combo, extra: extraText, isLocal: true, ts: Date.now() };
+            if (existingIdx !== -1) {
+                if (score > list[existingIdx].score || (score === list[existingIdx].score && combo > list[existingIdx].combo)) {
+                    list[existingIdx] = entry;
+                }
+            } else {
+                list.push(entry);
+            }
+            list.sort((a, b) => (b.score - a.score) || (b.combo - a.combo));
+            lbStore[modeKey] = list.slice(0, 20);
+            try { localStorage.setItem(LS_LB_KEY, JSON.stringify(lbStore)); } catch (e) {}
+            updateBestScoreBadges();
+        }
+
+        function updateBestScoreBadges() {
+            const playerName = currentUser || '訪客體驗者';
+            ['modeA', 'modeB', 'modeC', 'modeD'].forEach(m => {
+                const el = document.getElementById(`best-${m}`);
+                if (!el) return;
+                const rec = (lbStore[m] || []).find(r => r.name === playerName && r.isLocal);
+                el.textContent = rec ? `${rec.score} 分（${rec.combo} 連擊）` : '尚無紀錄';
+            });
+        }
+
+        function updateWrongbookUI() {
+            const count = Object.keys(wrongbook).length;
+            const badge = document.getElementById('wrongbook-count-badge');
+            if (badge) badge.textContent = `${count} 題`;
+        }
+
+        function onWrongbookToggle() {
+            wrongbookOnly = Boolean(document.getElementById('wrongbook-only-chk')?.checked);
+        }
+
+        function initScopeSelection() {
+            const validNames = new Set(unitList.map(u => u.name));
+            try {
+                const saved = JSON.parse(localStorage.getItem(LS_SCOPE_KEY) || '[]');
+                const filtered = Array.isArray(saved) ? saved.filter(n => validNames.has(n)) : [];
+                if (filtered.length > 0) {
+                    selectedScopeUnits = filtered;
+                    return;
+                }
+            } catch (e) {}
+            const visible = unitList.filter(isUnitVisible).map(u => u.name);
+            selectedScopeUnits = visible.length > 0 ? visible.slice(0, 6) : unitList.slice(0, 4).map(u => u.name);
+        }
+
+        function saveScopeSelection() {
+            try { localStorage.setItem(LS_SCOPE_KEY, JSON.stringify(selectedScopeUnits)); } catch (e) {}
+            renderScopeSummaryUI();
+        }
+
+        function renderScopeSummaryUI() {
+            const chipsEl = document.getElementById('scope-chips');
+            const summaryEl = document.getElementById('scope-summary');
+            const cfgBtn = document.getElementById('config-scope-btn');
+            const lockBadge = document.getElementById('scope-lock-badge');
+            const teacherBtn = document.getElementById('teacher-preview-btn');
+            const accLabel = document.getElementById('account-label');
+
+            const hasAdminPower = isAdmin || teacherPreview;
+            if (cfgBtn) cfgBtn.classList.toggle('hidden', !hasAdminPower);
+            if (lockBadge) lockBadge.classList.toggle('hidden', hasAdminPower);
+            if (teacherBtn) {
+                teacherBtn.classList.toggle('is-active', teacherPreview);
+                teacherBtn.innerHTML = `<i class="fas fa-crown text-amber-500"></i> <span>${teacherPreview ? '關閉老師預覽' : '老師預覽'}</span>`;
+            }
+            if (accLabel) {
+                accLabel.textContent = currentUser ? `${currentUser}${isAdmin ? ' (管理員)' : ''}` : '訪客試玩';
+            }
+
+            if (!chipsEl || !summaryEl) return;
+            if (selectedScopeUnits.length === 0) {
+                chipsEl.innerHTML = '<span class="text-xs font-bold text-rose-500">尚未指定段考範圍，請老師點選設定</span>';
+                summaryEl.textContent = '目前未選定單元';
+                return;
+            }
+            let totalWords = 0;
+            chipsEl.innerHTML = selectedScopeUnits.map(name => {
+                const meta = unitList.find(u => u.name === name);
+                const wc = meta && meta.wordCount ? Number(meta.wordCount) : 0;
+                totalWords += wc;
+                return `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-[#F4F1ED] text-[#57534E] border border-[#D8D2CB]">${escapeHtml(name)}${wc ? ` <span class="text-gray-400">(${wc})</span>` : ''}</span>`;
+            }).join('');
+            summaryEl.textContent = `已納入 ${selectedScopeUnits.length} 個單元${totalWords > 0 ? `・共約 ${totalWords} 個語詞／成語` : ''}`;
+        }
+
+        function toggleTeacherPreview() {
+            teacherPreview = !teacherPreview;
+            renderScopeSummaryUI();
+            showToast(teacherPreview ? '<i class="fas fa-crown text-amber-300"></i> 已切換為老師預覽視角：可自訂段考範圍' : '<i class="fas fa-user-graduate text-sky-300"></i> 已切換回學生視角：段考範圍由老師鎖定');
+        }
+
+        // =========================================
+        // 老師指定範圍 Modal
+        // =========================================
+        function openScopeModal() {
+            const listEl = document.getElementById('scope-checkbox-list');
+            if (!listEl) return;
+            const chosen = new Set(selectedScopeUnits);
+            listEl.innerHTML = unitList.map(u => {
+                const checked = chosen.has(u.name) ? 'checked' : '';
+                const visTag = isUnitVisible(u) ? '' : '<span class="text-[10px] px-1.5 py-0.5 rounded bg-gray-200 text-gray-500 ml-1">隱藏中</span>';
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 border-gray-200 hover:border-amber-300 cursor-pointer bg-white">
+                        <span class="flex items-center gap-2 min-w-0 font-bold text-sm">
+                            <input type="checkbox" class="scope-chk w-4 h-4 accent-amber-600 shrink-0" value="${escapeHtml(u.name)}" ${checked} onchange="updateScopeModalCounter()">
+                            <span class="truncate">${escapeHtml(u.name)}${visTag}</span>
+                        </span>
+                        <span class="text-xs font-bold text-gray-400 shrink-0">${u.wordCount || ''}詞</span>
+                    </label>
+                `;
+            }).join('');
+            updateScopeModalCounter();
+            openModal('scope-modal');
+        }
+
+        function updateScopeModalCounter() {
+            const chks = document.querySelectorAll('.scope-chk:checked');
+            const el = document.getElementById('scope-selected-counter');
+            if (el) el.textContent = `已選 ${chks.length} 個單元`;
+        }
+
+        function quickSelectScope(type) {
+            document.querySelectorAll('.scope-chk').forEach(chk => {
+                const meta = unitList.find(u => u.name === chk.value);
+                if (type === 'clear') chk.checked = false;
+                else if (type === 'visible') chk.checked = isUnitVisible(meta);
+                else if (type === 'idioms') chk.checked = isUnitVisible(meta) && chk.value.includes('成語');
+                else if (type === 'lessons') chk.checked = isUnitVisible(meta) && !chk.value.includes('成語');
+            });
+            updateScopeModalCounter();
+        }
+
+        function saveScopeFromModal() {
+            const checked = Array.from(document.querySelectorAll('.scope-chk:checked')).map(c => c.value);
+            if (checked.length === 0) {
+                showToast('<i class="fas fa-exclamation-circle text-amber-300"></i> 請至少勾選 1 個單元');
+                return;
+            }
+            selectedScopeUnits = checked;
+            saveScopeSelection();
+            closeModal('scope-modal');
+            showToast(`<i class="fas fa-check text-emerald-300"></i> 已鎖定 ${checked.length} 個單元為本次段考範圍`);
+        }
+
+        // =========================================
+        // 載入合併語詞池（唯讀快取 + 平行請求）
+        // =========================================
+        async function loadScopeWordPool() {
+            const missing = selectedScopeUnits.filter(name => !Array.isArray(unitWordCache[name]));
+            if (missing.length > 0 && !isOfflineDemo) {
+                showToast(`<i class="fas fa-circle-notch fa-spin text-sky-300"></i> 正在唯讀載入 ${missing.length} 個單元題庫...`, 4000);
+                await Promise.all(missing.map(async (name) => {
+                    try {
+                        const data = await fetchWithRetry(`${GAS_API_URL}?action=getUnit&unitName=${encodeURIComponent(name)}`, 2, 18000);
+                        unitWordCache[name] = parseUnitWords(data.words || [], name);
+                    } catch (err) {
+                        console.warn('Unit load failed:', name, err);
+                    }
+                }));
+            }
+            let merged = [];
+            selectedScopeUnits.forEach(name => {
+                if (Array.isArray(unitWordCache[name])) merged = merged.concat(unitWordCache[name]);
+            });
+            if (merged.length < 4) {
+                buildDemoFallbackData();
+                selectedScopeUnits = unitList.map(u => u.name);
+                saveScopeSelection();
+                merged = unitWordCache[unitList[0].name].concat(unitWordCache[unitList[1].name]);
+            }
+            if (wrongbookOnly) {
+                const wbKeys = new Set(Object.keys(wrongbook));
+                const wbPool = merged.filter(item => wbKeys.has(item.word));
+                if (wbPool.length >= 4) return { playPool: wbPool, fullPool: merged };
+                showToast('<i class="fas fa-info-circle text-amber-300"></i> 錯題本不足 4 題，改採「錯題優先＋範圍補充」出題');
+            }
+            return { playPool: merged, fullPool: merged };
+        }
+
+        function prioritizeAndPick(playPool, fullPool, count, requireSentence = false) {
+            const wbSet = new Set(Object.keys(wrongbook));
+            const eligible = requireSentence
+                ? playPool.filter(item => item.sentences.some(s => s.includes(item.word)))
+                : [...playPool];
+            const base = eligible.length >= count ? eligible : (requireSentence ? fullPool.filter(item => item.sentences.some(s => s.includes(item.word))) : fullPool);
+            const fallback = base.length > 0 ? base : fullPool;
+
+            const wbItems = shuffleArray(fallback.filter(item => wbSet.has(item.word)));
+            const restItems = shuffleArray(fallback.filter(item => !wbSet.has(item.word)));
+            const combined = [...wbItems, ...restItems];
+            return combined.slice(0, Math.min(count, combined.length));
+        }
+
+        function pickDistractors(targetObj, fullPool, needed = 3) {
+            const others = fullPool.filter(item => item.word !== targetObj.word);
+            const sameLen = shuffleArray(others.filter(item => item.word.length === targetObj.word.length));
+            const nearLen = shuffleArray(others.filter(item => Math.abs(item.word.length - targetObj.word.length) === 1));
+            const rest = shuffleArray(others.filter(item => Math.abs(item.word.length - targetObj.word.length) > 1));
+            const unique = [];
+            const seen = new Set([targetObj.word]);
+            [...sameLen, ...nearLen, ...rest].forEach(item => {
+                if (unique.length < needed && !seen.has(item.word)) {
+                    seen.add(item.word);
+                    unique.push(item);
+                }
+            });
+            return unique;
+        }
+
+        function buildMaskedSentenceHtml(sentence, word, revealed = false) {
+            const parts = sentence.split(word);
+            if (parts.length <= 1) return `<span class="zy-scope">${escapeHtml(sentence)}</span>`;
+            const slotHtml = revealed
+                ? `<span class="blank-slot is-correct zy-scope">${escapeHtml(word)}</span>`
+                : `<span class="blank-slot no-zhuyin" aria-label="空格">＿＿</span>`;
+            return parts.map(p => `<span class="zy-scope">${escapeHtml(p)}</span>`).join(slotHtml);
+        }
+
+        // =========================================
+        // 舞台切換與四種遊戲入口
+        // =========================================
+        function clearStageTimer() {
+            if (activeStageTimer) {
+                clearInterval(activeStageTimer);
+                activeStageTimer = null;
+            }
+        }
+
+        function exitStageToLobby() {
+            clearStageTimer();
+            activeStageState = null;
+            document.getElementById('stage-view').classList.add('hidden');
+            document.getElementById('lobby-view').classList.remove('hidden');
+            renderScopeSummaryUI();
+            updateWrongbookUI();
+            updateBestScoreBadges();
+        }
+
+        async function launchGame(modeKey) {
+            clearStageTimer();
+            const { playPool, fullPool } = await loadScopeWordPool();
+            document.getElementById('lobby-view').classList.add('hidden');
+            document.getElementById('stage-view').classList.remove('hidden');
+            document.getElementById('stage-mode-title').textContent = MODE_LABELS[modeKey] || modeKey;
+
+            if (modeKey === 'modeA') startModeA(playPool, fullPool);
+            else if (modeKey === 'modeB') startModeB(playPool, fullPool);
+            else if (modeKey === 'modeC') startModeC(playPool, fullPool);
+            else if (modeKey === 'modeD') startModeD(playPool, fullPool);
+        }
+
+        // =========================================
+        // 模式 A：語境填空狙擊戰（例句挖空 + 同字數 4 選 1 + 兩段式鷹架 + 復仇）
+        // =========================================
+        function startModeA(playPool, fullPool) {
+            const items = prioritizeAndPick(playPool, fullPool, 12, true);
+            activeStageState = {
+                mode: 'modeA',
+                fullPool,
+                queue: items.map(item => buildContextQuestion(item, fullPool)),
+                revengeQueue: [],
+                inRevenge: false,
+                idx: 0,
+                hearts: 3,
+                score: 0,
+                combo: 0,
+                maxCombo: 0,
+                firstTryCorrect: 0,
+                totalMain: items.length,
+                mistakesInQ: 0,
+                resolved: false
+            };
+            renderModeAQuestion();
+        }
+
+        function buildContextQuestion(item, fullPool) {
+            const matching = item.sentences.filter(s => s.includes(item.word));
+            const sentence = matching.length > 0 ? matching[Math.floor(Math.random() * matching.length)] : '';
+            const distractors = pickDistractors(item, fullPool, 3);
+            const options = shuffleArray([item, ...distractors]);
+            return { item, sentence, options };
+        }
+
+        function renderModeAQuestion() {
+            const st = activeStageState;
+            const hud = document.getElementById('stage-hud');
+            const body = document.getElementById('stage-body');
+            if (!st || !hud || !body) return;
+
+            const q = st.queue[st.idx];
+            st.mistakesInQ = 0;
+            st.resolved = false;
+
+            const heartsHtml = Array.from({ length: 3 }, (_, i) => `<i class="fas fa-heart ${i < st.hearts ? 'text-rose-500' : 'text-gray-300'}"></i>`).join('');
+            const phaseTag = st.inRevenge
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300">⚔️ 錯題復仇 ${st.idx + 1}/${st.queue.length}</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">第 ${st.idx + 1} / ${st.queue.length} 題</span>`;
+
+            hud.innerHTML = `
+                ${phaseTag}
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 inline-flex items-center gap-1">${heartsHtml}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">🔥 連擊 ${st.combo}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">⭐ ${st.score} 分</span>
+            `;
+
+            const promptHtml = q.sentence
+                ? buildMaskedSentenceHtml(q.sentence, q.item.word, false)
+                : `<span class="text-sm text-gray-500 block mb-1">詞義猜詞：</span><span class="zy-scope">${escapeHtml(q.item.meaning)}</span>`;
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-400">
+                        <span>來源單元：${escapeHtml(q.item.unit)}（${q.item.word.length} 字詞）</span>
+                        <span>${st.inRevenge ? '完成所有復仇題即通關！' : '第一次答錯會有詞義線索提示'}</span>
+                    </div>
+                    <div id="modeA-sentence-box" class="bg-[#FAF8F5] border-2 border-[#E5DFD7] rounded-2xl p-5 md:p-6 text-lg md:text-2xl font-bold leading-relaxed text-[#4A4642]">
+                        ${promptHtml}
+                    </div>
+                    <div id="modeA-scaffold" class="hidden rounded-2xl p-4 border-2 text-sm font-bold leading-relaxed"></div>
+                    <div id="modeA-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((opt, i) => `
+                            <button type="button" class="choice-btn" data-opt-idx="${i}" onclick="handleModeAChoice(${i})">
+                                <span class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                                <span class="zy-scope">${escapeHtml(opt.word)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div id="modeA-next-wrap" class="hidden flex justify-end">
+                        <button type="button" onclick="advanceModeA()" class="action-btn text-sm" style="background: var(--btn-blue);">
+                            <span>${st.idx + 1 < st.queue.length ? '下一題' : (st.revengeQueue.length > 0 && !st.inRevenge ? '進入錯題復仇關' : '查看本局結算')}</span> <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            if (showZhuyin) annotateContainerZhuyin(body);
+        }
+
+        function handleModeAChoice(optIdx) {
+            const st = activeStageState;
+            if (!st || st.resolved) return;
+            const q = st.queue[st.idx];
+            const chosen = q.options[optIdx];
+            const btn = document.querySelector(`#modeA-options button[data-opt-idx="${optIdx}"]`);
+            const scaffold = document.getElementById('modeA-scaffold');
+            if (!btn || !scaffold) return;
+
+            if (chosen.word === q.item.word) {
+                st.resolved = true;
+                btn.classList.add('is-correct');
+                document.querySelectorAll('#modeA-options button').forEach(b => b.disabled = true);
+                if (st.mistakesInQ === 0 && !st.inRevenge) {
+                    st.firstTryCorrect++;
+                    st.combo++;
+                    st.maxCombo = Math.max(st.maxCombo, st.combo);
+                    st.score += 100 + st.combo * 20;
+                    recordCorrectForWrongbook(q.item.word);
+                } else if (st.inRevenge) {
+                    st.score += 60;
+                } else {
+                    st.score += 40;
+                }
+                const sentBox = document.getElementById('modeA-sentence-box');
+                if (sentBox && q.sentence) sentBox.innerHTML = buildMaskedSentenceHtml(q.sentence, q.item.word, true);
+                scaffold.className = 'rounded-2xl p-4 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-bold leading-relaxed';
+                scaffold.innerHTML = `✅ 答對了！「<span class="zy-scope">${escapeHtml(q.item.word)}</span>」：<span class="zy-scope">${escapeHtml(q.item.meaning)}</span>`;
+                scaffold.classList.remove('hidden');
+                document.getElementById('modeA-next-wrap')?.classList.remove('hidden');
+                if (showZhuyin) annotateContainerZhuyin(document.getElementById('stage-body'));
+                return;
+            }
+
+            // 答錯：兩段式錯題鷹架
+            st.mistakesInQ++;
+            st.combo = 0;
+            btn.classList.add('is-wrong');
+            btn.disabled = true;
+
+            if (st.mistakesInQ === 1) {
+                scaffold.className = 'rounded-2xl p-4 border-2 border-amber-300 bg-amber-50 text-amber-900 text-sm font-bold leading-relaxed';
+                scaffold.innerHTML = `
+                    <div class="mb-1">💡 <strong>線索提示（請再選一次，尚未扣愛心）</strong>：</div>
+                    <div>• 你選的「<span class="zy-scope">${escapeHtml(chosen.word)}</span>」意思是：<span class="zy-scope">${escapeHtml(chosen.meaning)}</span></div>
+                    <div class="mt-1 text-amber-800">• 句子需要表達的是：「<span class="zy-scope">${escapeHtml(q.item.meaning)}</span>」</div>
+                `;
+                scaffold.classList.remove('hidden');
+                if (!st.inRevenge && !st.revengeQueue.some(r => r.item.word === q.item.word)) {
+                    st.revengeQueue.push(buildContextQuestion(q.item, st.fullPool));
+                }
+                recordMistake(q.item);
+            } else {
+                st.hearts = Math.max(0, st.hearts - 1);
+                st.resolved = true;
+                const correctIdx = q.options.findIndex(o => o.word === q.item.word);
+                document.querySelectorAll('#modeA-options button').forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === correctIdx) b.classList.add('is-correct');
+                });
+                const sentBox = document.getElementById('modeA-sentence-box');
+                if (sentBox && q.sentence) sentBox.innerHTML = buildMaskedSentenceHtml(q.sentence, q.item.word, true);
+                scaffold.className = 'rounded-2xl p-4 border-2 border-rose-300 bg-rose-50 text-rose-900 text-sm font-bold leading-relaxed';
+                scaffold.innerHTML = `❌ 正確答案是「<strong class="zy-scope">${escapeHtml(q.item.word)}</strong>」：<span class="zy-scope">${escapeHtml(q.item.meaning)}</span>（已加入錯題本與復仇關）`;
+                scaffold.classList.remove('hidden');
+                document.getElementById('modeA-next-wrap')?.classList.remove('hidden');
+            }
+            if (showZhuyin) annotateContainerZhuyin(document.getElementById('stage-body'));
+        }
+
+        function advanceModeA() {
+            const st = activeStageState;
+            if (!st) return;
+            if (st.hearts <= 0 || (st.idx + 1 >= st.queue.length && (st.inRevenge || st.revengeQueue.length === 0))) {
+                const acc = st.totalMain > 0 ? ((st.firstTryCorrect / st.totalMain) * 100).toFixed(1) : '0.0';
+                recordModeResult('modeA', st.score, st.maxCombo, `${acc}% 一次答對`);
+                renderSummaryPanel({
+                    title: st.hearts <= 0 ? '愛心歸零・挑戰結束！' : '語境填空狙擊完成！',
+                    score: st.score,
+                    maxCombo: st.maxCombo,
+                    stats: [
+                        `首答正確率：${st.firstTryCorrect} / ${st.totalMain}（${acc}%）`,
+                        `錯題復仇關：${st.revengeQueue.length} 題${st.hearts > 0 ? '（全數複習完畢）' : ''}`
+                    ],
+                    modeKey: 'modeA'
+                });
+                return;
+            }
+            if (st.idx + 1 >= st.queue.length && !st.inRevenge && st.revengeQueue.length > 0) {
+                st.inRevenge = true;
+                st.queue = st.revengeQueue;
+                st.idx = 0;
+            } else {
+                st.idx++;
+            }
+            renderModeAQuestion();
+        }
+
+        // =========================================
+        // 模式 B：極速詞義配對消消樂（90 秒動態補位 + 罰秒 + TOP 3 複習）
+        // =========================================
+        function truncateText(str, maxLen = 30) {
+            const s = String(str || '').trim();
+            return s.length > maxLen ? s.slice(0, maxLen) + '…' : s;
+        }
+
+        function startModeB(playPool, fullPool) {
+            const pool = shuffleArray(playPool.length >= 5 ? playPool : fullPool);
+            const initial = pool.slice(0, 5);
+            activeStageState = {
+                mode: 'modeB',
+                pool,
+                cursor: 5,
+                leftSlots: initial.map(w => ({ word: w.word, item: w })),
+                rightSlots: shuffleArray(initial.map(w => ({ word: w.word, meaning: truncateText(w.meaning, 32), item: w }))),
+                selectedLeft: null,
+                selectedRight: null,
+                timeLeft: 90,
+                score: 0,
+                combo: 0,
+                maxCombo: 0,
+                matches: 0,
+                mistakesMap: {},
+                finished: false
+            };
+            renderModeBBoard();
+            activeStageTimer = setInterval(() => {
+                const st = activeStageState;
+                if (!st || st.finished) return;
+                st.timeLeft = Math.max(0, st.timeLeft - 1);
+                updateModeBHud();
+                if (st.timeLeft <= 0) finishModeB();
+            }, 1000);
+        }
+
+        function updateModeBHud() {
+            const st = activeStageState;
+            const hud = document.getElementById('stage-hud');
+            if (!st || !hud) return;
+            hud.innerHTML = `
+                <span class="px-3 py-1 rounded-full ${st.timeLeft <= 15 ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-sky-50 text-sky-800 border-sky-200'} border">⏱️ 剩餘 ${st.timeLeft} 秒</span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">🔥 連擊 ${st.combo}</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">⭐ ${st.score} 分（${st.matches} 對）</span>
+            `;
+        }
+
+        function renderModeBBoard() {
+            const st = activeStageState;
+            const body = document.getElementById('stage-body');
+            if (!st || !body) return;
+            updateModeBHud();
+            body.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between text-xs font-bold text-gray-500">
+                        <span>點選左邊語詞 ＋ 右邊對應詞義即可消除並自動補題</span>
+                        <span class="text-rose-600">配對錯誤將扣 2 秒並重置連擊</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 md:gap-5">
+                        <div class="space-y-2.5" id="match-left-col">
+                            ${st.leftSlots.map((slot, i) => `
+                                <button type="button" class="match-card w-full ${slot ? (st.selectedLeft === i ? 'is-selected' : '') : 'is-empty'}" onclick="pickMatchLeft(${i})">
+                                    <span class="text-base md:text-lg zy-scope">${slot ? escapeHtml(slot.word) : ''}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="space-y-2.5" id="match-right-col">
+                            ${st.rightSlots.map((slot, i) => `
+                                <button type="button" class="match-card w-full ${slot ? (st.selectedRight === i ? 'is-selected' : '') : 'is-empty'}" onclick="pickMatchRight(${i})">
+                                    <span class="text-xs md:text-sm leading-snug zy-scope">${slot ? escapeHtml(slot.meaning) : ''}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (showZhuyin) annotateContainerZhuyin(body);
+        }
+
+        function pickMatchLeft(idx) {
+            const st = activeStageState;
+            if (!st || st.finished || !st.leftSlots[idx]) return;
+            st.selectedLeft = st.selectedLeft === idx ? null : idx;
+            if (st.selectedLeft !== null && st.selectedRight !== null) evaluateMatchPair();
+            else renderModeBBoard();
+        }
+
+        function pickMatchRight(idx) {
+            const st = activeStageState;
+            if (!st || st.finished || !st.rightSlots[idx]) return;
+            st.selectedRight = st.selectedRight === idx ? null : idx;
+            if (st.selectedLeft !== null && st.selectedRight !== null) evaluateMatchPair();
+            else renderModeBBoard();
+        }
+
+        function evaluateMatchPair() {
+            const st = activeStageState;
+            const lIdx = st.selectedLeft;
+            const rIdx = st.selectedRight;
+            const left = st.leftSlots[lIdx];
+            const right = st.rightSlots[rIdx];
+            st.selectedLeft = null;
+            st.selectedRight = null;
+            if (!left || !right) { renderModeBBoard(); return; }
+
+            if (left.word === right.word) {
+                st.combo++;
+                st.maxCombo = Math.max(st.maxCombo, st.combo);
+                st.matches++;
+                st.score += 50 + st.combo * 10;
+                const lBtns = document.querySelectorAll('#match-left-col button');
+                const rBtns = document.querySelectorAll('#match-right-col button');
+                if (lBtns[lIdx]) lBtns[lIdx].classList.add('is-matched');
+                if (rBtns[rIdx]) rBtns[rIdx].classList.add('is-matched');
+                updateModeBHud();
+
+                setTimeout(() => {
+                    if (!activeStageState || activeStageState.finished) return;
+                    const activeWords = new Set(st.leftSlots.filter((s, idx) => s && idx !== lIdx).map(s => s.word));
+                    let nextItem = null;
+                    for (let tries = 0; tries < st.pool.length; tries++) {
+                        const cand = st.pool[st.cursor % st.pool.length];
+                        st.cursor++;
+                        if (!activeWords.has(cand.word)) { nextItem = cand; break; }
+                    }
+                    if (!nextItem) nextItem = st.pool[Math.floor(Math.random() * st.pool.length)];
+                    st.leftSlots[lIdx] = { word: nextItem.word, item: nextItem };
+                    st.rightSlots[rIdx] = { word: nextItem.word, meaning: truncateText(nextItem.meaning, 32), item: nextItem };
+                    renderModeBBoard();
+                }, 230);
+            } else {
+                st.combo = 0;
+                st.timeLeft = Math.max(0, st.timeLeft - 2);
+                const lBtns = document.querySelectorAll('#match-left-col button');
+                const rBtns = document.querySelectorAll('#match-right-col button');
+                if (lBtns[lIdx]) lBtns[lIdx].classList.add('is-error');
+                if (rBtns[rIdx]) rBtns[rIdx].classList.add('is-error');
+                st.mistakesMap[left.word] = (st.mistakesMap[left.word] || 0) + 1;
+                recordMistake(left.item);
+                updateModeBHud();
+                setTimeout(() => { if (activeStageState && !activeStageState.finished) renderModeBBoard(); }, 300);
+            }
+        }
+
+        function finishModeB() {
+            const st = activeStageState;
+            if (!st || st.finished) return;
+            st.finished = true;
+            clearStageTimer();
+            recordModeResult('modeB', st.score, st.maxCombo, `${st.matches} 對配對`);
+            const topMistakes = Object.entries(st.mistakesMap)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([w, cnt]) => {
+                    const obj = st.pool.find(p => p.word === w);
+                    return obj ? `「${obj.word}」（錯 ${cnt} 次）：${obj.meaning}` : `${w}（錯 ${cnt} 次）`;
+                });
+            renderSummaryPanel({
+                title: '90 秒極速配對結算！',
+                score: st.score,
+                maxCombo: st.maxCombo,
+                stats: [
+                    `成功配對：${st.matches} 組語詞`,
+                    topMistakes.length > 0 ? `本局最需複習 TOP ${topMistakes.length}：\n• ${topMistakes.join('\n• ')}` : '太厲害了，本局零誤配！'
+                ],
+                modeKey: 'modeB'
+            });
+        }
+
+        // =========================================
+        // 模式 C：字卡拼詞急先鋒（主動提取 + 跨課干擾字 + 綠黃灰逐格鷹架）
+        // =========================================
+        function startModeC(playPool, fullPool) {
+            const items = prioritizeAndPick(playPool, fullPool, 10, false);
+            activeStageState = {
+                mode: 'modeC',
+                fullPool,
+                queue: items.map(item => buildScrambleQuestion(item, fullPool)),
+                idx: 0,
+                score: 0,
+                combo: 0,
+                maxCombo: 0,
+                solvedClean: 0
+            };
+            renderModeCQuestion();
+        }
+
+        function buildScrambleQuestion(item, fullPool) {
+            const targetChars = Array.from(item.word);
+            const targetSet = new Set(targetChars);
+            const otherChars = [];
+            fullPool.forEach(p => {
+                if (p.word !== item.word) {
+                    Array.from(p.word).forEach(ch => {
+                        if (!targetSet.has(ch) && !otherChars.includes(ch)) otherChars.push(ch);
+                    });
+                }
+            });
+            const distractors = shuffleArray(otherChars).slice(0, 3);
+            const bank = shuffleArray([...targetChars, ...distractors]).map((ch, i) => ({ id: i, ch, used: false, eliminated: false }));
+            const matching = item.sentences.filter(s => s.includes(item.word));
+            const sentence = matching.length > 0 ? matching[0] : '';
+            return {
+                item,
+                sentence,
+                targetChars,
+                slots: new Array(targetChars.length).fill(null),
+                feedback: new Array(targetChars.length).fill(''),
+                locked: new Array(targetChars.length).fill(false),
+                bank,
+                attempts: 0,
+                hintUsed: false,
+                resolved: false
+            };
+        }
+
+        function renderModeCQuestion() {
+            const st = activeStageState;
+            const hud = document.getElementById('stage-hud');
+            const body = document.getElementById('stage-body');
+            if (!st || !hud || !body) return;
+            const q = st.queue[st.idx];
+
+            hud.innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">第 ${st.idx + 1} / ${st.queue.length} 題</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">🔥 連擊 ${st.combo}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">⭐ ${st.score} 分</span>
+            `;
+
+            const sentHtml = q.sentence
+                ? `<div class="mt-2 pt-2 border-t border-gray-200 text-sm md:text-base text-gray-600">${buildMaskedSentenceHtml(q.sentence, q.item.word, q.resolved)}</div>`
+                : '';
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <div class="bg-[#FAF8F5] border-2 border-[#E5DFD7] rounded-2xl p-4 md:p-5">
+                        <div class="text-xs font-bold text-gray-400 mb-1">詞義提示（${escapeHtml(q.item.unit)}・共 ${q.targetChars.length} 字）</div>
+                        <div class="text-base md:text-xl font-black text-[#4A4642] zy-scope">${escapeHtml(q.item.meaning)}</div>
+                        ${sentHtml}
+                    </div>
+
+                    <div id="modeC-slots" class="flex flex-wrap items-center justify-center gap-2.5 py-2">
+                        ${q.slots.map((slotObj, i) => {
+                            const fb = q.feedback[i] ? `fb-${q.feedback[i]}` : (slotObj ? 'filled' : '');
+                            return `<button type="button" class="tile-slot ${fb}" onclick="clearModeCSlot(${i})" title="點擊退回字卡">${slotObj ? escapeHtml(slotObj.ch) : ''}</button>`;
+                        }).join('')}
+                    </div>
+
+                    <div id="modeC-feedback" class="hidden rounded-2xl p-3.5 border-2 text-sm font-bold text-center"></div>
+
+                    <div id="modeC-bank" class="flex flex-wrap items-center justify-center gap-2.5 py-2">
+                        ${q.bank.map(b => `
+                            <button type="button" class="tile-bank-btn" ${b.used || b.eliminated || q.resolved ? 'disabled' : ''} onclick="pickModeCTile(${b.id})">
+                                <span class="zy-scope">${escapeHtml(b.ch)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <button type="button" onclick="useModeCHint()" ${q.hintUsed || q.resolved ? 'disabled' : ''} class="pill-btn text-xs !bg-amber-50 !border-amber-300 !text-amber-900">
+                            <i class="fas fa-lightbulb text-amber-500"></i> 提示下一字（-30 分）
+                        </button>
+                        <div id="modeC-next-wrap" class="${q.resolved ? '' : 'hidden'}">
+                            <button type="button" onclick="advanceModeC()" class="action-btn text-sm" style="background: var(--btn-purple);">
+                                <span>${st.idx + 1 < st.queue.length ? '下一題' : '查看總結算'}</span> <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (showZhuyin) annotateContainerZhuyin(body);
+        }
+
+        function pickModeCTile(bankId) {
+            const st = activeStageState;
+            if (!st) return;
+            const q = st.queue[st.idx];
+            if (q.resolved) return;
+            const tile = q.bank.find(b => b.id === bankId);
+            if (!tile || tile.used || tile.eliminated) return;
+            const emptyIdx = q.slots.findIndex(s => s === null);
+            if (emptyIdx === -1) return;
+
+            tile.used = true;
+            q.slots[emptyIdx] = tile;
+            q.feedback[emptyIdx] = '';
+            if (q.slots.every(s => s !== null)) evaluateModeCAssembly();
+            else renderModeCQuestion();
+        }
+
+        function clearModeCSlot(slotIdx) {
+            const st = activeStageState;
+            if (!st) return;
+            const q = st.queue[st.idx];
+            if (q.resolved || q.locked[slotIdx] || !q.slots[slotIdx]) return;
+            q.slots[slotIdx].used = false;
+            q.slots[slotIdx] = null;
+            q.feedback[slotIdx] = '';
+            renderModeCQuestion();
+        }
+
+        function useModeCHint() {
+            const st = activeStageState;
+            if (!st) return;
+            const q = st.queue[st.idx];
+            if (q.hintUsed || q.resolved) return;
+            const idx = q.slots.findIndex((s, i) => !s || s.ch !== q.targetChars[i]);
+            if (idx === -1) return;
+            if (q.slots[idx]) q.slots[idx].used = false;
+            const neededCh = q.targetChars[idx];
+            const tile = q.bank.find(b => !b.used && b.ch === neededCh) || q.bank.find(b => b.ch === neededCh);
+            if (tile) {
+                if (tile.used) {
+                    const prevIdx = q.slots.findIndex(s => s === tile);
+                    if (prevIdx !== -1) q.slots[prevIdx] = null;
+                }
+                tile.used = true;
+                q.slots[idx] = tile;
+                q.locked[idx] = true;
+                q.feedback[idx] = 'exact';
+            }
+            q.hintUsed = true;
+            st.score = Math.max(0, st.score - 30);
+            if (q.slots.every(s => s !== null)) evaluateModeCAssembly();
+            else renderModeCQuestion();
+        }
+
+        function evaluateModeCAssembly() {
+            const st = activeStageState;
+            const q = st.queue[st.idx];
+            const assembled = q.slots.map(s => s.ch).join('');
+            if (assembled === q.item.word) {
+                q.resolved = true;
+                q.feedback = q.targetChars.map(() => 'exact');
+                if (q.attempts === 0) {
+                    st.solvedClean++;
+                    st.combo++;
+                    st.maxCombo = Math.max(st.maxCombo, st.combo);
+                    st.score += 120 + st.combo * 20;
+                    recordCorrectForWrongbook(q.item.word);
+                } else {
+                    st.score += 50;
+                }
+                renderModeCQuestion();
+                const fb = document.getElementById('modeC-feedback');
+                if (fb) {
+                    fb.className = 'rounded-2xl p-3.5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-bold text-center';
+                    fb.innerHTML = `✅ 拼字正確！「<span class="zy-scope">${escapeHtml(q.item.word)}</span>」`;
+                    fb.classList.remove('hidden');
+                    if (showZhuyin) annotateContainerZhuyin(fb);
+                }
+                return;
+            }
+
+            q.attempts++;
+            st.combo = 0;
+            recordMistake(q.item);
+
+            // 綠／黃／灰回饋：保留位置對的格子，其餘讓學生修正
+            for (let i = 0; i < q.targetChars.length; i++) {
+                const ch = q.slots[i].ch;
+                if (ch === q.targetChars[i]) {
+                    q.feedback[i] = 'exact';
+                    q.locked[i] = true;
+                } else if (q.targetChars.includes(ch)) {
+                    q.feedback[i] = 'present';
+                } else {
+                    q.feedback[i] = 'absent';
+                }
+            }
+
+            if (q.attempts >= 2) {
+                q.resolved = true;
+                renderModeCQuestion();
+                const fb = document.getElementById('modeC-feedback');
+                if (fb) {
+                    fb.className = 'rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50 text-rose-900 text-sm font-bold text-center';
+                    fb.innerHTML = `❌ 正確拼法為「<strong class="zy-scope">${escapeHtml(q.item.word)}</strong>」（已收錄至錯題本）`;
+                    fb.classList.remove('hidden');
+                    if (showZhuyin) annotateContainerZhuyin(fb);
+                }
+            } else {
+                // 清空未鎖定的錯格，保留綠色位置
+                renderModeCQuestion();
+                const fb = document.getElementById('modeC-feedback');
+                if (fb) {
+                    fb.className = 'rounded-2xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-900 text-sm font-bold text-center';
+                    fb.innerHTML = `💡 <strong>已鎖定綠色正確位置</strong>（黃色＝有此字但順序不同；灰色＝干擾字），點擊未鎖定字格退回重拼！`;
+                    fb.classList.remove('hidden');
+                }
+            }
+        }
+
+        function advanceModeC() {
+            const st = activeStageState;
+            if (!st) return;
+            if (st.idx + 1 >= st.queue.length) {
+                recordModeResult('modeC', st.score, st.maxCombo, `${st.solvedClean}/${st.queue.length} 拼詞`);
+                renderSummaryPanel({
+                    title: '字卡拼詞急先鋒完成！',
+                    score: st.score,
+                    maxCombo: st.maxCombo,
+                    stats: [`一次拼對率：${st.solvedClean} / ${st.queue.length} 題`],
+                    modeKey: 'modeC'
+                });
+                return;
+            }
+            st.idx++;
+            renderModeCQuestion();
+        }
+
+        // =========================================
+        // 模式 D：考前魔王綜合競技場（3 階段 12 題 + 3 策略道具）
+        // =========================================
+        function startModeD(playPool, fullPool) {
+            const items = prioritizeAndPick(playPool, fullPool, 12, false);
+            const queue = items.map((item, idx) => {
+                if (idx < 4) {
+                    const correctText = item.quiz.options[item.quiz.correctIndex] || item.meaning;
+                    const shuffledOpts = shuffleArray(item.quiz.options).map(txt => ({
+                        text: txt,
+                        isCorrect: txt === correctText,
+                        wordRef: item
+                    }));
+                    return { stage: 1, type: 'quiz', item, prompt: item.quiz.question, options: shuffledOpts };
+                } else {
+                    const hasSent = item.sentences.some(s => s.includes(item.word));
+                    if (hasSent) {
+                        const qCtx = buildContextQuestion(item, fullPool);
+                        return {
+                            stage: idx < 8 ? 2 : 3,
+                            type: 'context',
+                            item,
+                            sentence: qCtx.sentence,
+                            options: qCtx.options.map(o => ({ text: o.word, isCorrect: o.word === item.word, wordRef: o }))
+                        };
+                    }
+                    const distractors = pickDistractors(item, fullPool, 3);
+                    const opts = shuffleArray([item, ...distractors]).map(o => ({ text: o.word, isCorrect: o.word === item.word, wordRef: o }));
+                    return { stage: idx < 8 ? 2 : 3, type: 'meaningMatch', item, prompt: `符合「${item.meaning}」的語詞是？`, options: opts };
+                }
+            });
+
+            activeStageState = {
+                mode: 'modeD',
+                fullPool,
+                queue,
+                idx: 0,
+                bossHp: queue.length,
+                bossMaxHp: queue.length,
+                shield: 4,
+                score: 0,
+                combo: 0,
+                maxCombo: 0,
+                speedBonus: 15,
+                freezeSecs: 0,
+                itemsLeft: { half: true, scope: true, freeze: true },
+                mistakesInQ: 0,
+                resolved: false
+            };
+
+            renderModeDQuestion();
+            activeStageTimer = setInterval(() => {
+                const st = activeStageState;
+                if (!st || st.resolved) return;
+                if (st.freezeSecs > 0) {
+                    st.freezeSecs--;
+                    updateModeDFreezeLabel();
+                } else if (st.speedBonus > 0) {
+                    st.speedBonus--;
+                    const bar = document.getElementById('arena-speed-bar');
+                    if (bar) bar.style.width = `${Math.round((st.speedBonus / 15) * 100)}%`;
+                }
+            }, 1000);
+        }
+
+        function updateModeDFreezeLabel() {
+            const el = document.getElementById('arena-speed-label');
+            if (!el || !activeStageState) return;
+            el.textContent = activeStageState.freezeSecs > 0 ? `❄️ 時光凍結中 (${activeStageState.freezeSecs}s)` : `⚡ 速度加分條`;
+        }
+
+        function renderModeDQuestion() {
+            const st = activeStageState;
+            const hud = document.getElementById('stage-hud');
+            const body = document.getElementById('stage-body');
+            if (!st || !hud || !body) return;
+
+            const q = st.queue[st.idx];
+            st.mistakesInQ = 0;
+            st.resolved = false;
+            st.speedBonus = 15;
+
+            const stageNames = { 1: 'Stage 1・詞義前哨', 2: 'Stage 2・語境突圍', 3: 'Stage 3・魔王終極戰' };
+            const shields = Array.from({ length: 4 }, (_, i) => `<i class="fas fa-shield-alt ${i < st.shield ? 'text-sky-600' : 'text-gray-300'}"></i>`).join('');
+
+            hud.innerHTML = `
+                <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-800 border border-orange-200">${stageNames[q.stage]}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 inline-flex items-center gap-1">護盾 ${shields}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">⭐ ${st.score} 分</span>
+            `;
+
+            const promptBlock = q.type === 'context'
+                ? buildMaskedSentenceHtml(q.sentence, q.item.word, false)
+                : `<span class="zy-scope">${escapeHtml(q.prompt)}</span>`;
+
+            body.innerHTML = `
+                <div class="space-y-4">
+                    <!-- 魔王血條 -->
+                    <div class="bg-rose-50/80 border-2 border-rose-200 rounded-2xl p-3 flex items-center gap-3">
+                        <span class="text-xl">🐉</span>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-xs font-black text-rose-800 mb-1">
+                                <span>段考大魔王 HP</span>
+                                <span>${st.bossHp} / ${st.bossMaxHp}</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-rose-200 overflow-hidden">
+                                <div class="h-full bg-rose-500 transition-all duration-300" style="width: ${Math.round((st.bossHp / st.bossMaxHp) * 100)}%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 速度加分進度條 -->
+                    <div>
+                        <div class="flex justify-between text-[11px] font-bold text-gray-500 mb-1">
+                            <span id="arena-speed-label">${st.freezeSecs > 0 ? `❄️ 時光凍結中 (${st.freezeSecs}s)` : '⚡ 速度加分條'}</span>
+                            <span>第 ${st.idx + 1} / ${st.queue.length} 題</span>
+                        </div>
+                        <div class="h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                            <div id="arena-speed-bar" class="h-full bg-amber-400 transition-all duration-500" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <div id="modeD-prompt" class="bg-[#FAF8F5] border-2 border-[#E5DFD7] rounded-2xl p-5 text-lg md:text-xl font-bold leading-relaxed text-[#4A4642]">
+                        ${promptBlock}
+                    </div>
+
+                    <div id="modeD-magnifier" class="hidden rounded-2xl p-3.5 border-2 border-sky-300 bg-sky-50 text-sky-900 text-sm font-bold"></div>
+                    <div id="modeD-scaffold" class="hidden rounded-2xl p-3.5 border-2 text-sm font-bold"></div>
+
+                    <div id="modeD-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((opt, i) => `
+                            <button type="button" class="choice-btn" data-opt-idx="${i}" onclick="handleModeDChoice(${i})">
+                                <span class="w-7 h-7 rounded-full bg-gray-100 text-gray-600 text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                                <span class="zy-scope">${escapeHtml(opt.text)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- 3 種策略道具列 -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-100">
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="item-half-btn" onclick="useArenaItem('half')" ${!st.itemsLeft.half || st.resolved ? 'disabled' : ''} class="pill-btn text-xs">✂️ 50/50 刪錯項</button>
+                            <button type="button" id="item-scope-btn" onclick="useArenaItem('scope')" ${!st.itemsLeft.scope || st.resolved ? 'disabled' : ''} class="pill-btn text-xs">🔍 詞義放大鏡</button>
+                            <button type="button" id="item-freeze-btn" onclick="useArenaItem('freeze')" ${!st.itemsLeft.freeze || st.resolved ? 'disabled' : ''} class="pill-btn text-xs">❄️ 時光凍結</button>
+                        </div>
+                        <div id="modeD-next-wrap" class="hidden">
+                            <button type="button" onclick="advanceModeD()" class="action-btn text-sm" style="background: var(--btn-orange);">
+                                <span>${st.idx + 1 < st.queue.length ? '繼續迎戰' : '魔王結算'}</span> <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            if (showZhuyin) annotateContainerZhuyin(body);
+        }
+
+        function useArenaItem(kind) {
+            const st = activeStageState;
+            if (!st || st.resolved || !st.itemsLeft[kind]) return;
+            const q = st.queue[st.idx];
+            st.itemsLeft[kind] = false;
+
+            if (kind === 'half') {
+                const wrongIndices = q.options.map((o, i) => (!o.isCorrect ? i : -1)).filter(i => i !== -1);
+                const toElim = shuffleArray(wrongIndices).slice(0, Math.max(1, Math.floor(wrongIndices.length / 2)));
+                toElim.forEach(i => {
+                    const b = document.querySelector(`#modeD-options button[data-opt-idx="${i}"]`);
+                    if (b) { b.classList.add('is-eliminated'); b.disabled = true; }
+                });
+            } else if (kind === 'scope') {
+                const mag = document.getElementById('modeD-magnifier');
+                if (mag) {
+                    const extraSent = q.item.sentences && q.item.sentences[0] ? `｜例句線索：${q.item.sentences[0].replace(new RegExp(escapeRegex(q.item.word), 'g'), '＿＿')}` : '';
+                    mag.innerHTML = `🔍 <strong>詞義放大鏡</strong>：「<span class="zy-scope">${escapeHtml(q.item.meaning)}</span>」<span class="zy-scope">${escapeHtml(extraSent)}</span>`;
+                    mag.classList.remove('hidden');
+                    if (showZhuyin) annotateContainerZhuyin(mag);
+                }
+            } else if (kind === 'freeze') {
+                st.freezeSecs = 10;
+                updateModeDFreezeLabel();
+            }
+            const btn = document.getElementById(`item-${kind}-btn`);
+            if (btn) btn.disabled = true;
+        }
+
+        function handleModeDChoice(optIdx) {
+            const st = activeStageState;
+            if (!st || st.resolved) return;
+            const q = st.queue[st.idx];
+            const opt = q.options[optIdx];
+            const btn = document.querySelector(`#modeD-options button[data-opt-idx="${optIdx}"]`);
+            const scaffold = document.getElementById('modeD-scaffold');
+            if (!btn || !scaffold) return;
+
+            if (opt.isCorrect) {
+                st.resolved = true;
+                st.bossHp = Math.max(0, st.bossHp - 1);
+                btn.classList.add('is-correct');
+                document.querySelectorAll('#modeD-options button').forEach(b => b.disabled = true);
+                if (st.mistakesInQ === 0) {
+                    st.combo++;
+                    st.maxCombo = Math.max(st.maxCombo, st.combo);
+                    st.score += 140 + st.combo * 20 + st.speedBonus * 4;
+                    recordCorrectForWrongbook(q.item.word);
+                } else {
+                    st.score += 70;
+                }
+                if (q.type === 'context') {
+                    const pBox = document.getElementById('modeD-prompt');
+                    if (pBox) pBox.innerHTML = buildMaskedSentenceHtml(q.sentence, q.item.word, true);
+                }
+                scaffold.className = 'rounded-2xl p-3.5 border-2 border-emerald-300 bg-emerald-50 text-emerald-900 text-sm font-bold';
+                scaffold.innerHTML = `⚔️ 命中魔王！造成 1 點傷害（「<span class="zy-scope">${escapeHtml(q.item.word)}</span>」：${escapeHtml(q.item.meaning)}）`;
+                scaffold.classList.remove('hidden');
+                document.getElementById('modeD-next-wrap')?.classList.remove('hidden');
+                if (showZhuyin) annotateContainerZhuyin(document.getElementById('stage-body'));
+                return;
+            }
+
+            st.mistakesInQ++;
+            st.combo = 0;
+            btn.classList.add('is-wrong');
+            btn.disabled = true;
+            recordMistake(q.item);
+
+            if (st.mistakesInQ === 1) {
+                scaffold.className = 'rounded-2xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-900 text-sm font-bold';
+                scaffold.innerHTML = `💡 <strong>兩段式引導</strong>：此語詞提示為「<span class="zy-scope">${escapeHtml(q.item.meaning)}</span>」，請再試一次！`;
+                scaffold.classList.remove('hidden');
+            } else {
+                st.shield = Math.max(0, st.shield - 1);
+                st.resolved = true;
+                document.querySelectorAll('#modeD-options button').forEach((b, i) => {
+                    b.disabled = true;
+                    if (q.options[i].isCorrect) b.classList.add('is-correct');
+                });
+                scaffold.className = 'rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50 text-rose-900 text-sm font-bold';
+                scaffold.innerHTML = `🛡️ 護盾受損！正解為「<strong class="zy-scope">${escapeHtml(q.item.word)}</strong>」（${escapeHtml(q.item.meaning)}）`;
+                scaffold.classList.remove('hidden');
+                document.getElementById('modeD-next-wrap')?.classList.remove('hidden');
+            }
+            if (showZhuyin) annotateContainerZhuyin(document.getElementById('stage-body'));
+        }
+
+        function advanceModeD() {
+            const st = activeStageState;
+            if (!st) return;
+            if (st.shield <= 0 || st.idx + 1 >= st.queue.length) {
+                clearStageTimer();
+                const outcome = st.shield > 0 && st.bossHp <= 0 ? '魔王破關' : `推進 ${st.idx + 1}/${st.queue.length} 關`;
+                recordModeResult('modeD', st.score, st.maxCombo, outcome);
+                renderSummaryPanel({
+                    title: st.shield <= 0 ? '護盾耗盡・再接再厲！' : '🎉 成功擊敗段考大魔王！',
+                    score: st.score,
+                    maxCombo: st.maxCombo,
+                    stats: [
+                        `戰果：${outcome}`,
+                        `剩餘護盾：${st.shield} / 4`
+                    ],
+                    modeKey: 'modeD'
+                });
+                return;
+            }
+            st.idx++;
+            renderModeDQuestion();
+        }
+
+        function renderSummaryPanel({ title, score, maxCombo, stats, modeKey }) {
+            clearStageTimer();
+            const body = document.getElementById('stage-body');
+            if (!body) return;
+            body.innerHTML = `
+                <div class="text-center py-6 space-y-4">
+                    <div class="text-4xl">🏆</div>
+                    <h3 class="text-2xl font-black m-0">${escapeHtml(title)}</h3>
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <span class="px-4 py-2 rounded-2xl bg-emerald-50 border-2 border-emerald-200 font-black text-emerald-800">⭐ 總分：${score} 分</span>
+                        <span class="px-4 py-2 rounded-2xl bg-amber-50 border-2 border-amber-200 font-black text-amber-800">🔥 最高連擊：${maxCombo}</span>
+                    </div>
+                    <div class="max-w-lg mx-auto bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 text-left space-y-1.5 text-sm font-bold text-gray-700 whitespace-pre-line">
+                        ${stats.map(s => `<div>${escapeHtml(s)}</div>`).join('')}
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button type="button" onclick="openLeaderboardModal('${modeKey}')" class="pill-btn">🏆 查看總複習排行榜</button>
+                        <button type="button" onclick="launchGame('${modeKey}')" class="action-btn text-sm" style="background: var(--btn-green);">🔄 再玩一局</button>
+                        <button type="button" onclick="exitStageToLobby()" class="action-btn text-sm" style="background: var(--btn-blue);">🏠 回總複習大廳</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================
+        // 獨立總複習排行榜、錯題本明細、帳號登入
+        // =========================================
+        function openLeaderboardModal(activeMode = 'modeA') {
+            ensureSeededLeaderboard();
+            const tabsEl = document.getElementById('lb-tabs');
+            const listEl = document.getElementById('lb-list');
+            if (!tabsEl || !listEl) return;
+
+            tabsEl.innerHTML = Object.entries(MODE_LABELS).map(([k, label]) => `
+                <button type="button" onclick="openLeaderboardModal('${k}')" class="pill-btn text-xs ${k === activeMode ? 'is-active' : ''}">${label}</button>
+            `).join('');
+
+            const playerName = currentUser || '訪客體驗者';
+            const rows = (lbStore[activeMode] || []).slice().sort((a, b) => (b.score - a.score) || (b.combo - a.combo));
+            listEl.innerHTML = rows.map((r, i) => {
+                const isMe = r.name === playerName && r.isLocal;
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${isMe ? 'bg-sky-50 border-sky-300' : 'bg-gray-50 border-gray-200'}">
+                        <div class="flex items-center gap-2.5 min-w-0 font-bold">
+                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0" style="background: ${i === 0 ? '#EAB308' : (i === 1 ? '#94A3B8' : (i === 2 ? '#D97706' : '#BDB5AD'))};">${i + 1}</span>
+                            <span class="truncate">${escapeHtml(r.name)}${isMe ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-200 text-sky-900">我</span>' : ''}</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs md:text-sm font-black shrink-0">
+                            <span class="text-gray-500 font-bold hidden sm:inline">${escapeHtml(r.extra || '')}</span>
+                            <span class="text-amber-700">🔥 ${r.combo}</span>
+                            <span class="text-emerald-700">⭐ ${r.score}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            openModal('leaderboard-modal');
+        }
+
+        function openWrongbookModal() {
+            const listEl = document.getElementById('wrongbook-list');
+            if (!listEl) return;
+            const entries = Object.values(wrongbook).sort((a, b) => b.wrongCount - a.wrongCount);
+            if (entries.length === 0) {
+                listEl.innerHTML = '<div class="text-center py-8 text-gray-400 font-bold">目前錯題本是空的，表現很棒！</div>';
+            } else {
+                listEl.innerHTML = entries.map(e => `
+                    <div class="p-3 rounded-2xl border border-gray-200 bg-gray-50 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-black text-base text-rose-700">${escapeHtml(e.word)}</span>
+                            <span class="text-xs font-bold text-gray-500">錯誤 ${e.wrongCount} 次｜連對進度 ${e.streakCorrect}/2</span>
+                        </div>
+                        <div class="text-xs font-bold text-gray-600">${escapeHtml(e.meaning)}</div>
+                    </div>
+                `).join('');
+            }
+            openModal('wrongbook-modal');
+        }
+
+        function clearWrongbook() {
+            wrongbook = {};
+            saveWrongbook();
+            openWrongbookModal();
+        }
+
+        function openLoginModal() {
+            document.getElementById('login-err')?.classList.add('hidden');
+            openModal('login-modal');
+        }
+
+        function submitLogin() {
+            const cls = (document.getElementById('login-class')?.value || '').trim();
+            const seatRaw = (document.getElementById('login-seat')?.value || '').trim();
+            const name = (document.getElementById('login-name')?.value || '').trim();
+            const seat = seatRaw.length === 1 ? '0' + seatRaw : seatRaw;
+            const combined = `${cls}${seat}${name}`;
+            const errEl = document.getElementById('login-err');
+
+            if (!cls || !seat || !name) {
+                if (errEl) { errEl.textContent = '請輸入完整班級、座號與姓名'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            if (studentWhitelist.length > 0 && !studentWhitelist.includes(combined)) {
+                if (errEl) { errEl.textContent = '查無此學生帳號資料'; errEl.classList.remove('hidden'); }
+                return;
+            }
+            currentUser = combined;
+            isAdmin = adminWhitelist.includes(combined);
+            try { localStorage.setItem(LS_AUTH_KEY, JSON.stringify({ user: currentUser, isAdmin })); } catch (e) {}
+            closeModal('login-modal');
+            renderScopeSummaryUI();
+            updateBestScoreBadges();
+            showToast(`<i class="fas fa-user-check text-emerald-300"></i> 歡迎 ${escapeHtml(currentUser)}`);
+        }
+
+        function logoutAccount() {
+            currentUser = '';
+            isAdmin = false;
+            teacherPreview = false;
+            try { localStorage.removeItem(LS_AUTH_KEY); } catch (e) {}
+            closeModal('login-modal');
+            renderScopeSummaryUI();
+            updateBestScoreBadges();
+        }
+
+        // =========================================
+        // 啟動（唯讀抓取 init）
+        // =========================================
+        async function bootLab() {
+            loadLocalStates();
+            syncZhuyinUI();
+            const banner = document.getElementById('source-banner');
+            try {
+                const data = await fetchWithRetry(`${GAS_API_URL}?action=init`, 2, 16000);
+                if (!data || !Array.isArray(data.units) || data.units.length === 0) throw new Error('Empty units');
+                unitList = data.units;
+                studentWhitelist = Array.isArray(data.whitelist) ? data.whitelist : [];
+                adminWhitelist = Array.isArray(data.adminList) ? data.adminList : [];
+                isOfflineDemo = false;
+                if (banner) {
+                    banner.className = 'rounded-2xl px-4 py-2 text-xs md:text-sm font-bold flex items-center justify-between gap-3 border-2 bg-emerald-50 border-emerald-200 text-emerald-800';
+                    banner.innerHTML = `<span><i class="fas fa-cloud mr-1.5"></i>已唯讀連線正式題庫（共 ${unitList.length} 個單元）</span><span class="text-xs opacity-75">不影響正式站進度與排行榜</span>`;
+                }
+            } catch (err) {
+                console.warn('Init fallback to demo:', err);
+                buildDemoFallbackData();
+                if (banner) {
+                    banner.className = 'rounded-2xl px-4 py-2 text-xs md:text-sm font-bold flex items-center justify-between gap-3 border-2 bg-amber-50 border-amber-200 text-amber-800';
+                    banner.innerHTML = `<span><i class="fas fa-laptop mr-1.5"></i>目前載入離線示範題庫（24 詞）供完整試玩</span>`;
+                }
+            }
+            if (currentUser && adminWhitelist.length > 0) {
+                isAdmin = adminWhitelist.includes(currentUser);
+            }
+            initScopeSelection();
+            renderScopeSummaryUI();
+            updateWrongbookUI();
+            updateBestScoreBadges();
+        }
+
+        document.addEventListener('DOMContentLoaded', bootLab);
+    </script>
+</body>
+</html>
