@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.6</title>
+    <title>國語詞語探索遊戲 v13.7</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -204,10 +204,45 @@
         html[data-layout="side"][data-density="compact"] .header-panel:not(.stage-narrow) .header-controls { flex-wrap: nowrap; width: auto; gap: 6px; }
         html[data-density="compact"] #right-panel { padding: 10px 12px !important; border-radius: 20px !important; }
         #right-panel { position: relative; }
-        #gameplay-tip-btn { background: var(--bg-base); color: var(--text-light); border: 1.5px solid var(--panel-border); padding: 2px 9px; border-radius: 9999px; font-size: 0.78rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: all 0.15s ease; white-space: nowrap; }
-        #gameplay-tip-btn:hover, #gameplay-tip-btn[aria-expanded="true"] { background: #EBF4FA; border-color: var(--btn-blue); color: var(--btn-blue-hover); }
-        #gameplay-tip-popover { position: absolute; top: 50px; left: 14px; right: 14px; z-index: 40; background: #FFFDF9; border: 2px solid var(--btn-blue); border-radius: 16px; padding: 10px 14px; box-shadow: 0 12px 28px rgba(105, 101, 97, 0.2); }
-        html[data-density="compact"] #right-hud-scores { margin-bottom: 6px !important; padding-bottom: 6px !important; gap: 4px 6px !important; }
+        #gameplay-tip-btn { background: transparent; color: #A69E94; border: none; width: 22px; height: 22px; padding: 0; border-radius: 9999px; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color 0.15s ease, background-color 0.15s ease; flex-shrink: 0; }
+        #gameplay-tip-btn:hover, #gameplay-tip-btn[aria-expanded="true"] { background: #EBF4FA; color: var(--btn-blue-hover); }
+        #gameplay-tip-popover { position: absolute; top: 44px; left: 14px; right: 14px; z-index: 40; background: #FFFDF9; border: 2px solid var(--btn-blue); border-radius: 16px; padding: 10px 14px; box-shadow: 0 12px 28px rgba(105, 101, 97, 0.2); }
+        html[data-density="compact"] #right-hud-scores { margin-bottom: 6px !important; padding-bottom: 6px !important; }
+        .score-meter-wrap { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+        .score-meter-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; line-height: 1.2; }
+        .score-meter-track { width: 100%; height: 5px; border-radius: 9999px; background: #EFEAE2; overflow: hidden; }
+        .score-meter-fill { height: 100%; width: 0%; border-radius: 9999px; background: linear-gradient(90deg, #EAB308, #F59E0B); transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease; }
+        #score-pill-box.is-reached .score-meter-fill { background: linear-gradient(90deg, #34D399, #10B981); }
+        #score-pill-box.is-reached #target-label-wrap { color: #059669 !important; font-weight: 800; }
+        #score-reached-check { display: none; }
+        #score-pill-box.is-reached #score-reached-check { display: inline-flex; align-items: center; gap: 3px; }
+        #score-pill-box.is-reached #target-text-prefix, #score-pill-box.is-reached #target-score-display { display: none; }
+        .word-group-chips.uniform-grid { display: grid; grid-template-columns: repeat(var(--uniform-cols, 4), minmax(0, 1fr)); gap: var(--word-gap-y, 8px) var(--word-gap-x, 8px); width: 100%; align-items: stretch; }
+        .word-group-chips.uniform-grid .word-tag { width: 100%; min-width: 0; padding-left: var(--word-pad-x, 6px); padding-right: var(--word-pad-x, 6px); }
+
+        /* 連線成功柔和金光飛入目標卡（無音效） */
+        .fly-gold-orb { position: fixed; width: 14px; height: 14px; border-radius: 9999px; pointer-events: none; z-index: 9990; background: radial-gradient(circle, #FFF8D6 0%, #F5B942 58%, rgba(245, 185, 66, 0) 100%); box-shadow: 0 0 12px rgba(245, 185, 66, 0.85); transform: translate(-50%, -50%) scale(1); transition: transform 0.62s cubic-bezier(0.22, 0.85, 0.35, 1), opacity 0.62s ease; }
+        @keyframes chipArriveGlow { 0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.72); } 45% { box-shadow: 0 0 0 6px rgba(245, 185, 66, 0.25); } 100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); } }
+        .word-tag.chip-arrive-glow { animation: chipArriveGlow 0.75s ease-out; }
+
+        /* 懸浮半透明背景暖莫蘭迪雙格水彩微動畫（節奏 C：6.5 秒，完全獨立於 #learning-modal 之外） */
+        #idiom-wc-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(250, 246, 238, 0.80); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+        #idiom-wc-overlay.show { opacity: 1; pointer-events: auto; transition-duration: 0.24s; }
+        .idiom-wc-frame-box { position: relative; width: min(92vw, 540px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; border: 2px solid rgba(255, 255, 255, 0.85); background: #F7F2E7; box-shadow: 0 18px 44px rgba(88, 78, 66, 0.22); transform: scale(0.96) translateY(6px); transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+        #idiom-wc-overlay.show .idiom-wc-frame-box { transform: scale(1) translateY(0); }
+        .idiom-wc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 1.05s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes wcKbPush { 0% { transform: scale(1.0) translate(0%, 0%); } 100% { transform: scale(1.095) translate(-1.5%, -0.9%); } }
+        @keyframes wcKbPull { 0% { transform: scale(1.09) translate(1.2%, -0.8%); } 100% { transform: scale(1.01) translate(0%, 0%); } }
+        .wc-anim-push { animation: wcKbPush 6.5s ease-out forwards; }
+        .wc-anim-pull { animation: wcKbPull 4.2s ease-out forwards; }
+        @keyframes wcDustFloat { 0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.25; } 50% { transform: translate(10px, -12px) scale(1.18); opacity: 0.82; } }
+        .wc-dust-dot { transform-box: fill-box; transform-origin: center; animation: wcDustFloat 3.4s ease-in-out infinite; }
+        @keyframes wcLeafGlide { 0% { transform: translate(-18px, -10px) rotate(0deg); opacity: 0; } 20% { opacity: 0.85; } 80% { opacity: 0.78; } 100% { transform: translate(92px, 58px) rotate(115deg); opacity: 0; } }
+        .wc-leaf-item { animation: wcLeafGlide 4.2s ease-in-out infinite; }
+        @keyframes wcPoemFade { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
+        .wc-poem-enter { animation: wcPoemFade 0.55s ease-out forwards; }
+        @keyframes wcBarRun { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+        .idiom-wc-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: #B89259; }
         html[data-device="touch"] .back-btn,
         html[data-device="touch"] .drag-word,
         html[data-device="touch"] .quiz-option { min-height: 40px; }
@@ -621,7 +656,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.6 (v13.6)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.7 (v13.7)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -720,18 +755,17 @@
 
             <div id="right-panel" class="flex-1 bg-white rounded-3xl p-3.5 md:p-5 shadow-md border-4 flex flex-col justify-between min-h-0 list-panel-box" style="border-color: var(--panel-border);">
                 <div class="flex flex-col flex-1 min-h-0">
-                    <div class="flex justify-between items-center gap-2 mb-2 shrink-0">
-                        <div class="flex items-center gap-2 min-w-0">
+                    <div class="flex justify-between items-center gap-2 mb-1.5 shrink-0">
+                        <div class="flex items-center gap-1 min-w-0">
                             <h3 class="text-base md:text-lg font-bold flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fas fa-list-ul" style="color: var(--btn-purple)"></i> 尋找目標
                             </h3>
-                            <button type="button" id="gameplay-tip-btn" onclick="toggleGameplayTip(event)" aria-expanded="false" aria-controls="gameplay-tip-popover" title="查看玩法說明">
-                                <i class="fas fa-question-circle" style="color: var(--btn-blue)"></i>
-                                <span>玩法</span>
+                            <button type="button" id="gameplay-tip-btn" onclick="toggleGameplayTip(event)" aria-expanded="false" aria-controls="gameplay-tip-popover" title="查看玩法說明" aria-label="玩法說明">
+                                <i class="far fa-question-circle"></i>
                             </button>
                         </div>
-                        <span class="text-xs md:text-sm font-bold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0" style="background: var(--bg-base); color: var(--text-main);">
-                            進度：<span id="found-count">0</span> / <span id="total-count">0</span>
+                        <span class="text-xs md:text-sm font-extrabold tabular-nums whitespace-nowrap shrink-0" style="color: var(--text-light);">
+                            <span id="found-count" style="color: var(--text-main);">0</span> / <span id="total-count">0</span>
                         </span>
                     </div>
                     <div id="gameplay-tip-popover" class="hidden" role="dialog" aria-label="遊戲玩法說明">
@@ -749,16 +783,22 @@
                             </button>
                         </div>
                     </div>
-                    <div id="right-hud-scores" class="flex flex-wrap items-center justify-between gap-1.5 mb-2 pb-2 border-b-2 shrink-0" style="border-color: var(--bg-base);">
-                        <div id="score-pill-box" class="score-pill inline-flex items-center gap-1 font-bold text-xs md:text-sm px-2.5 py-1 rounded-full bg-white border-2 whitespace-nowrap shrink-0 transition-colors" style="border-color: var(--panel-border);">
-                            <i class="fas fa-star" style="color: var(--btn-orange)"></i>
-                            <span>分數：<span id="score-display">0</span> 分</span>
-                        </div>
-                        <div class="target-score-pill inline-flex items-center gap-1 font-bold text-xs md:text-sm px-2.5 py-1 rounded-full bg-white border-2 whitespace-nowrap shrink-0" style="border-color: var(--panel-border);" title="達到單元目標分數即為達標">
-                            <i class="fas fa-bullseye text-red-400"></i>
-                            <span class="text-gray-500">目標：</span>
-                            <span id="target-score-display" class="text-red-500">0</span>
-                            <span class="text-gray-500">分</span>
+                    <div id="right-hud-scores" class="mb-2 pb-2 border-b shrink-0" style="border-color: #EFEAE2;">
+                        <div id="score-pill-box" class="score-meter-wrap transition-colors" title="達到單元目標分數即為達標">
+                            <div class="score-meter-row text-xs md:text-sm font-bold">
+                                <span class="inline-flex items-center gap-1 whitespace-nowrap" style="color: var(--text-main);">
+                                    <i class="fas fa-star" style="color: #E5A124;"></i>
+                                    <span id="score-display" class="tabular-nums font-extrabold">0</span>
+                                </span>
+                                <span id="target-label-wrap" class="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold" style="color: #8C857E;">
+                                    <span id="target-text-prefix">目標</span>
+                                    <span id="target-score-display" class="tabular-nums font-extrabold">0</span>
+                                    <span id="score-reached-check"><i class="fas fa-check-circle"></i> 已達標</span>
+                                </span>
+                            </div>
+                            <div class="score-meter-track">
+                                <div id="score-progress-fill" class="score-meter-fill"></div>
+                            </div>
                         </div>
                     </div>
                     <div id="word-list-container" class="word-list word-list-scroll"></div>
@@ -814,6 +854,35 @@
                 <button onclick="handleQuizActionBtn()" id="btn-ai-quiz" class="btn btn-quiz">
                     <i class="fas fa-question-circle"></i> 單字測驗
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 懸浮半透明暖莫蘭迪雙格水彩微動畫層（節奏 C：6.5 秒，100% 獨立於 #learning-modal 之外） -->
+    <div id="idiom-wc-overlay" onclick="dismissIdiomWatercolor()" title="點擊提前跳過並閱讀釋義">
+        <div class="idiom-wc-frame-box">
+            <img id="idiom-wc-img-1" class="idiom-wc-img" alt="" style="opacity: 1;" />
+            <img id="idiom-wc-img-2" class="idiom-wc-img" alt="" style="opacity: 0;" />
+            <svg viewBox="0 0 480 270" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="xMidYMid slice">
+                <circle class="wc-dust-dot" style="animation-delay:0s" cx="145" cy="84" r="3" fill="#FFF5CC"/>
+                <circle class="wc-dust-dot" style="animation-delay:0.9s" cx="322" cy="108" r="2.6" fill="#FFE9A6"/>
+                <circle class="wc-dust-dot" style="animation-delay:1.8s" cx="242" cy="68" r="2.8" fill="#FFF7D9"/>
+                <circle class="wc-dust-dot" style="animation-delay:2.4s" cx="368" cy="152" r="2.2" fill="#FFE7A3"/>
+                <g id="idiom-wc-leaves" opacity="0">
+                    <ellipse class="wc-leaf-item" style="animation-delay:0.1s" cx="120" cy="54" rx="7" ry="2.8" fill="#9FB28C" transform="rotate(-18 120 54)"/>
+                    <ellipse class="wc-leaf-item" style="animation-delay:1.5s" cx="278" cy="44" rx="6.5" ry="2.5" fill="#B4C49C" transform="rotate(24 278 44)"/>
+                </g>
+            </svg>
+            <div class="absolute inset-x-0 top-0 p-2.5 flex items-center justify-between pointer-events-none">
+                <span id="idiom-wc-word-tag" class="px-2.5 py-0.5 rounded-full text-xs font-bold tracking-widest text-[#5C5349] bg-[#FBF7EF]/85 border border-white/75 backdrop-blur-sm"></span>
+                <span class="px-2 py-0.5 rounded-full text-xs text-[#7A7064] bg-[#FBF7EF]/80">點擊跳過</span>
+            </div>
+            <div class="absolute inset-x-0 bottom-0 px-4 pt-7 pb-3 text-center"
+                 style="background: linear-gradient(to top, rgba(250,245,235,0.94) 0%, rgba(250,245,235,0.74) 65%, rgba(250,245,235,0) 100%);">
+                <p id="idiom-wc-poem" class="text-sm font-semibold tracking-widest text-[#4E463E] m-0" style="font-family: 'PingFang TC', 'Noto Serif TC', serif;"></p>
+            </div>
+            <div class="absolute inset-x-0 bottom-0 h-[3px] bg-[#DFD6C5]/75">
+                <div id="idiom-wc-bar" class="idiom-wc-bar-fill"></div>
             </div>
         </div>
     </div>
@@ -1033,7 +1102,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.6';
+        const FRONTEND_VERSION = 'v13.7';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1090,6 +1159,168 @@
         let currentLessonName = "";
         let lessonRecords = {};
         let perfectWords = [];
+        let quizStreak = 0;
+        let idiomWcTimers = [];
+
+        // 暖莫蘭迪雙格水彩微動畫設定表（節奏 C：6.5 秒；未來補充新成語僅需加資料，零程式碼重寫）
+        const IDIOM_WATERCOLOR_THEATER = {
+            '隔靴搔癢': {
+                img1: 'idiom_art/gexue_1.jpg',
+                img2: 'idiom_art/gexue_2.jpg',
+                poem1: '隔著厚靴抓癢，始終觸不到核心',
+                poem2: '直探根源，問題迎刃而解'
+            },
+            '瀰山遍野': {
+                img1: 'idiom_art/mishan_1.jpg',
+                img2: 'idiom_art/mishan_2.jpg',
+                poem1: '晨霧初開，野花悄然鋪滿山坡',
+                poem2: '極目所見，漫山遍野隨處皆是'
+            },
+            '彌山遍野': {
+                img1: 'idiom_art/mishan_1.jpg',
+                img2: 'idiom_art/mishan_2.jpg',
+                poem1: '晨霧初開，野花悄然鋪滿山坡',
+                poem2: '極目所見，漫山遍野隨處皆是'
+            },
+            '生吞活剝': {
+                img1: 'idiom_art/shengtun_1.jpg',
+                img2: 'idiom_art/shengtun_2.jpg',
+                poem1: '生硬剪貼他人佳句，硬塞成篇',
+                poem2: '不求理解只照抄，終讓人失笑'
+            },
+            '自怨自艾': {
+                img1: 'idiom_art/ziyuan_1.jpg',
+                img2: 'idiom_art/ziyuan_2.jpg',
+                poem1: '桐宮靜坐省思，原意「艾」（ㄧˋ）指改過',
+                poem2: '悔恨而自新，亦常指消極自責'
+            },
+            '過猶不及': {
+                img1: 'idiom_art/guoyou_1.jpg',
+                img2: 'idiom_art/guoyou_2.jpg',
+                poem1: '太滿溢流、太淺未足，兩端皆失衡',
+                poem2: '凡事拿捏分寸，恰到好處最合適'
+            }
+        };
+
+        function preloadUnitWatercolorArt() {
+            if (!Array.isArray(currentLessonData)) return;
+            currentLessonData.forEach(item => {
+                const cfg = IDIOM_WATERCOLOR_THEATER[item.word];
+                if (!cfg) return;
+                [cfg.img1, cfg.img2].forEach(url => {
+                    const pre = new Image();
+                    pre.src = url;
+                });
+            });
+        }
+
+        function clearIdiomWcTimers() {
+            idiomWcTimers.forEach(t => clearTimeout(t));
+            idiomWcTimers = [];
+        }
+
+        function dismissIdiomWatercolor() {
+            clearIdiomWcTimers();
+            const ov = document.getElementById('idiom-wc-overlay');
+            if (ov) ov.classList.remove('show');
+        }
+
+        function maybePlayIdiomWatercolor(wordStr) {
+            const cfg = IDIOM_WATERCOLOR_THEATER[wordStr];
+            const ov = document.getElementById('idiom-wc-overlay');
+            const img1 = document.getElementById('idiom-wc-img-1');
+            const img2 = document.getElementById('idiom-wc-img-2');
+            const leaves = document.getElementById('idiom-wc-leaves');
+            const tag = document.getElementById('idiom-wc-word-tag');
+            const poem = document.getElementById('idiom-wc-poem');
+            const bar = document.getElementById('idiom-wc-bar');
+            if (!cfg || !ov || !img1 || !img2) return;
+
+            clearIdiomWcTimers();
+            let aborted = false;
+            img1.onerror = () => { if (!aborted) { aborted = true; dismissIdiomWatercolor(); } };
+            img2.onerror = () => { if (!aborted) { aborted = true; dismissIdiomWatercolor(); } };
+
+            img1.style.opacity = '1';
+            img2.style.opacity = '0';
+            if (leaves) leaves.style.opacity = '0';
+            if (tag) tag.textContent = wordStr;
+
+            img1.classList.remove('wc-anim-push');
+            img2.classList.remove('wc-anim-pull');
+            img1.src = cfg.img1;
+            img2.src = cfg.img2;
+            void img1.offsetWidth;
+            img1.classList.add('wc-anim-push');
+
+            if (poem) {
+                poem.classList.remove('wc-poem-enter');
+                void poem.offsetWidth;
+                poem.textContent = cfg.poem1;
+                poem.classList.add('wc-poem-enter');
+            }
+            if (bar) {
+                bar.style.animation = 'none';
+                void bar.offsetWidth;
+                bar.style.animation = 'wcBarRun 6500ms linear forwards';
+            }
+
+            ov.classList.add('show');
+
+            idiomWcTimers.push(setTimeout(() => {
+                if (aborted) return;
+                img2.style.opacity = '1';
+                if (leaves) leaves.style.opacity = '1';
+                void img2.offsetWidth;
+                img2.classList.add('wc-anim-pull');
+                if (poem) {
+                    poem.classList.remove('wc-poem-enter');
+                    void poem.offsetWidth;
+                    poem.textContent = cfg.poem2;
+                    poem.classList.add('wc-poem-enter');
+                }
+            }, 2800));
+
+            idiomWcTimers.push(setTimeout(() => {
+                dismissIdiomWatercolor();
+            }, 6500));
+        }
+
+        function spawnGoldOrbToTag(cells, wordStr) {
+            if (!Array.isArray(cells) || cells.length === 0) return;
+            const mid = cells[Math.floor(cells.length / 2)];
+            const srcCell = document.querySelector(`.cell[data-r="${mid.r}"][data-c="${mid.c}"]`);
+            const targetTag = document.querySelector(`.word-tag[data-word="${CSS.escape(wordStr)}"]`);
+            if (!srcCell || !targetTag) return;
+
+            const sRect = srcCell.getBoundingClientRect();
+            const tRect = targetTag.getBoundingClientRect();
+            const sx = sRect.left + sRect.width / 2;
+            const sy = sRect.top + sRect.height / 2;
+            const tx = tRect.left + tRect.width / 2;
+            const ty = tRect.top + tRect.height / 2;
+
+            const orb = document.createElement('div');
+            orb.className = 'fly-gold-orb';
+            orb.style.left = `${sx}px`;
+            orb.style.top = `${sy}px`;
+            document.body.appendChild(orb);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    orb.style.transform = `translate(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px)) scale(0.45)`;
+                    orb.style.opacity = '0.15';
+                });
+            });
+            setTimeout(() => {
+                orb.remove();
+                const latestTag = document.querySelector(`.word-tag[data-word="${CSS.escape(wordStr)}"]`);
+                if (latestTag) {
+                    latestTag.classList.add('chip-arrive-glow');
+                    setTimeout(() => latestTag.classList.remove('chip-arrive-glow'), 800);
+                }
+            }, 640);
+        }
         let quizStatus = {};
         let wordColorMap = {};
         let cellColorMap = {};
@@ -1664,6 +1895,8 @@
             lessonRecords = {};
             foundWords = [];
             perfectWords = [];
+            quizStreak = 0;
+            dismissIdiomWatercolor();
             quizStatus = {};
             score = 0;
             timeElapsed = 0;
@@ -2413,6 +2646,8 @@
         function startFreshGameBoard() {
             foundWords = [];
             perfectWords = [];
+            quizStreak = 0;
+            dismissIdiomWatercolor();
             quizStatus = {};
             wordColorMap = {};
             cellColorMap = {};
@@ -2440,6 +2675,7 @@
             renderGrid();
             renderWordList();
             updateScoreAndTargetUI();
+            preloadUnitWatercolorArt();
             document.getElementById('time-display').innerText = formatTime(timeElapsed);
 
             startTimer();
@@ -2476,6 +2712,7 @@
             applyRestoredGridColors();
             renderWordList();
             updateScoreAndTargetUI();
+            preloadUnitWatercolorArt();
             document.getElementById('time-display').innerText = formatTime(timeElapsed);
 
             const allFound = currentLessonData.length > 0 && foundWords.length >= currentLessonData.length;
@@ -2612,20 +2849,18 @@
             const scoreEl = document.getElementById('score-display');
             const targetEl = document.getElementById('target-score-display');
             const pill = document.getElementById('score-pill-box');
+            const fillEl = document.getElementById('score-progress-fill');
             const target = getUnitTargetScore(currentLessonName, currentUser);
 
-            scoreEl.innerText = score;
-            targetEl.innerText = target;
+            if (scoreEl) scoreEl.innerText = score;
+            if (targetEl) targetEl.innerText = target;
 
-            if (score >= target && target > 0) {
-                pill.style.backgroundColor = '#ECFDF5';
-                pill.style.borderColor = '#34D399';
-                scoreEl.style.color = '#059669';
-            } else {
-                pill.style.backgroundColor = '#FFFFFF';
-                pill.style.borderColor = 'var(--panel-border)';
-                scoreEl.style.color = 'var(--text-main)';
-            }
+            const pct = target > 0 ? Math.min(100, Math.round((score / target) * 100)) : 0;
+            if (fillEl) fillEl.style.width = `${pct}%`;
+
+            const reached = score >= target && target > 0;
+            if (pill) pill.classList.toggle('is-reached', reached);
+            if (scoreEl) scoreEl.style.color = reached ? '#059669' : 'var(--text-main)';
         }
 
         // =========================================
@@ -2784,16 +3019,27 @@
             const targetMaxF = Math.max(13, Math.min(17, Math.round(baseCellFont * 0.62)));
             const minF = Math.max(12, Math.min(targetMaxF, Math.round(baseCellFont * 0.48)));
 
+            const uniformGrid = listEl.querySelector('.word-group-chips.uniform-grid');
+            const uniformCharLen = uniformGrid ? Number(uniformGrid.dataset.charLen || 4) : 0;
+
             const applyChipSpec = (px) => {
                 rightPanel.style.setProperty('--word-font-size', `${px}px`);
                 rightPanel.style.setProperty('--word-pad-y', `${Math.max(4, Math.round(px * 0.34))}px`);
-                rightPanel.style.setProperty('--word-pad-x', `${Math.max(8, Math.round(px * 0.72))}px`);
+                rightPanel.style.setProperty('--word-pad-x', `${Math.max(uniformGrid ? 5 : 8, Math.round(px * (uniformGrid ? 0.38 : 0.72)))}px`);
                 rightPanel.style.setProperty('--word-min-w', `${Math.max(46, Math.round(px * 3.4))}px`);
-                rightPanel.style.setProperty('--word-gap-x', `${Math.max(6, Math.round(px * 0.50))}px`);
-                rightPanel.style.setProperty('--word-gap-y', `${Math.max(6, Math.round(px * 0.50))}px`);
+                rightPanel.style.setProperty('--word-gap-x', `${Math.max(5, Math.round(px * (uniformGrid ? 0.42 : 0.50)))}px`);
+                rightPanel.style.setProperty('--word-gap-y', `${Math.max(6, Math.round(px * 0.48))}px`);
                 rightPanel.style.setProperty('--word-group-gap', `${Math.max(8, Math.round(px * 0.75))}px`);
                 rightPanel.style.setProperty('--word-radius', `${Math.max(8, Math.round(px * 0.68))}px`);
                 rightPanel.style.setProperty('--crown-size', `${Math.max(11, Math.round(px * 0.80))}px`);
+                if (uniformGrid && listEl.clientWidth > 0) {
+                    const availW = Math.max(120, listEl.clientWidth - 12);
+                    const gapX = Math.max(5, Math.round(px * 0.42));
+                    const minChipW = Math.max(62, uniformCharLen * px + Math.max(10, Math.round(px * 0.76)) + 6);
+                    const maxFitCols = Math.max(2, Math.min(5, Math.floor((availW + gapX) / (minChipW + gapX))));
+                    const cols = (uniformCharLen === 4 && availW >= 325) ? 4 : maxFitCols;
+                    uniformGrid.style.setProperty('--uniform-cols', String(cols));
+                }
             };
 
             applyChipSpec(targetMaxF);
@@ -3301,6 +3547,7 @@
             saveCurrentGameProgress();
 
             if (!silent) {
+                requestAnimationFrame(() => spawnGoldOrbToTag(cells, wordObj.word));
                 openModal(wordObj.word, true);
             }
         }
@@ -3332,6 +3579,7 @@
                 const tag = document.createElement('div');
                 const isFound = foundWords.includes(item.word);
                 tag.className = `word-tag${isFound ? ' found' : ''}`;
+                tag.dataset.word = item.word;
 
                 if (isFound && wordColorMap[item.word]) {
                     tag.style.backgroundColor = wordColorMap[item.word].bg;
@@ -3373,9 +3621,16 @@
                     listFrag.appendChild(groupEl);
                 });
             } else {
+                const allSingle = [...shortWords, ...longWords];
+                const charLens = new Set(allSingle.map(it => it.word.length));
                 const chipsEl = document.createElement('div');
-                chipsEl.className = 'word-group-chips';
-                [...shortWords, ...longWords].forEach(item => chipsEl.appendChild(buildTagEl(item)));
+                if (allSingle.length >= 8 && charLens.size === 1) {
+                    chipsEl.className = 'word-group-chips uniform-grid';
+                    chipsEl.dataset.charLen = String(allSingle[0].word.length);
+                } else {
+                    chipsEl.className = 'word-group-chips';
+                }
+                allSingle.forEach(item => chipsEl.appendChild(buildTagEl(item)));
                 listFrag.appendChild(chipsEl);
             }
             container.appendChild(listFrag);
@@ -3415,6 +3670,9 @@
 
             modal.classList.add('show');
             updateLearningModalQuizBtn();
+            if (isFreshDiscovery && IDIOM_WATERCOLOR_THEATER[wordStr]) {
+                maybePlayIdiomWatercolor(wordStr);
+            }
         }
 
         function renderCurrentSentence() {
@@ -3538,10 +3796,15 @@
                 if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-check text-xs"></i>';
                 clickedDiv.insertAdjacentHTML('beforeend', '<span class="plus-50-badge"><i class="fas fa-star text-yellow-200"></i>+50 分！</span>');
                 score += 50;
+                quizStreak++;
                 if (!perfectWords.includes(wordStr)) perfectWords.push(wordStr);
                 document.getElementById('modal-crown-badge')?.classList.remove('hidden');
                 updateScoreAndTargetUI();
-                showToast(`<i class="fas fa-crown text-yellow-300"></i> 答對了！「${escapeHtml(wordStr)}」獲得皇冠與 +50 分！`);
+                if (quizStreak >= 2) {
+                    showToast(`<i class="fas fa-crown text-yellow-300"></i> 連續 ${quizStreak} 題滿分皇冠 ✨！「${escapeHtml(wordStr)}」+50 分！`, 2800);
+                } else {
+                    showToast(`<i class="fas fa-crown text-yellow-300"></i> 答對了！「${escapeHtml(wordStr)}」獲得皇冠與 +50 分！`);
+                }
             } else {
                 clickedDiv.classList.add('wrong');
                 const wrongBadge = clickedDiv.querySelector('.quiz-opt-badge');
@@ -3552,6 +3815,7 @@
                     const correctBadge = correctDiv.querySelector('.quiz-opt-badge');
                     if (correctBadge) correctBadge.innerHTML = '<i class="fas fa-check text-xs"></i>';
                 }
+                quizStreak = 0;
                 showToast('<i class="fas fa-info-circle text-blue-300"></i> 再看一次正確答案，記住這個語詞的意思喔！');
             }
 
@@ -5527,6 +5791,8 @@
                 closeLeaderboardModal();
             } else if (document.getElementById('game-over-modal')?.classList.contains('show')) {
                 closeGameOverModal();
+            } else if (document.getElementById('idiom-wc-overlay')?.classList.contains('show')) {
+                dismissIdiomWatercolor();
             } else if (document.getElementById('learning-modal')?.classList.contains('show')) {
                 closeModal(false);
             } else if (activeBlankZone) {
