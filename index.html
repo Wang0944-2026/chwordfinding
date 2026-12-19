@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v14.1</title>
+    <title>國語詞語探索遊戲 v14.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -699,7 +699,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 14.1 (v14.1)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.2 (v14.2)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1177,7 +1177,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v14.1';
+        const FRONTEND_VERSION = 'v14.2';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1310,6 +1310,100 @@
                 mask2: 'idiom_art/jiehua_2_mask.png',
                 poem1: '借來他人芳菲花束，誠心轉贈',
                 poem2: '借他人之物作人情，討好送禮'
+            },
+            '削足適履': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/xuezu_1.jpg', mask: 'idiom_art/xuezu_1_mask.png', poem: '喜得精緻新鞋，迫不及待試穿' },
+                    { img: 'idiom_art/xuezu_2.jpg', mask: 'idiom_art/xuezu_2_mask.png', poem: '鞋小腳大，怎麼用力都擠不進去' },
+                    { img: 'idiom_art/xuezu_3.jpg', mask: 'idiom_art/xuezu_3_mask.png', poem: '竟想削足遷就小鞋，荒謬又不知變通' },
+                    { img: 'idiom_art/xuezu_4.jpg', mask: 'idiom_art/xuezu_4_mask.png', poem: '量清腳寸換合腳鞋，切莫死板硬湊' }
+                ]
+            },
+            '巾幗鬚眉': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/jinguo_1.jpg', mask: 'idiom_art/jinguo_1_mask.png', poem: '「巾幗」指女子頭巾，溫婉端莊' },
+                    { img: 'idiom_art/jinguo_2.jpg', mask: 'idiom_art/jinguo_2_mask.png', poem: '「鬚眉」指男子，剛毅豪邁' },
+                    { img: 'idiom_art/jinguo_3.jpg', mask: 'idiom_art/jinguo_3_mask.png', poem: '她卸下羅巾換戎裝，氣宇軒昂' },
+                    { img: 'idiom_art/jinguo_4.jpg', mask: 'idiom_art/jinguo_4_mask.png', poem: '不讓鬚眉之才，英姿颯爽令人敬佩' }
+                ]
+            },
+            '抽絲剝繭': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/chousi_1.jpg', mask: 'idiom_art/chousi_1_mask.png', poem: '從雪白蠶繭輕輕理出細絲' },
+                    { img: 'idiom_art/chousi_2.jpg', mask: 'idiom_art/chousi_2_mask.png', poem: '一層層撥開，線索漸漸分明' },
+                    { img: 'idiom_art/chousi_3.jpg', mask: 'idiom_art/chousi_3_mask.png', poem: '面對校園難題，依序細心推敲' },
+                    { img: 'idiom_art/chousi_4.jpg', mask: 'idiom_art/chousi_4_mask.png', poem: '抽絲剝繭分析，真相水落石出' }
+                ]
+            },
+            '一勞永逸': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/yilao_1.jpg', mask: 'idiom_art/yilao_1_mask.png', poem: '窗台天天滲水，反覆擦拭好辛苦' },
+                    { img: 'idiom_art/yilao_2.jpg', mask: 'idiom_art/yilao_2_mask.png', poem: '下定決心徹底檢修，一次做好' },
+                    { img: 'idiom_art/yilao_3.jpg', mask: 'idiom_art/yilao_3_mask.png', poem: '換上全新防水條，從根本解決' },
+                    { img: 'idiom_art/yilao_4.jpg', mask: 'idiom_art/yilao_4_mask.png', poem: '窗明几淨安心休憩，長久輕鬆無憂' }
+                ]
+            },
+            '枕戈待旦': {
+                titlePos: 'left',
+                img1: 'idiom_art/zhenge_1.jpg',
+                img2: 'idiom_art/zhenge_2.jpg',
+                mask1: 'idiom_art/zhenge_1_mask.png',
+                mask2: 'idiom_art/zhenge_2_mask.png',
+                poem1: '「戈」是古兵器，夜裡枕戈警醒不鬆懈',
+                poem2: '「旦」即天亮，晨光初破仍堅守待命'
+            },
+            '膝下猶虛': {
+                titlePos: 'right',
+                img1: 'idiom_art/xixia_1.jpg',
+                img2: 'idiom_art/xixia_2.jpg',
+                mask1: 'idiom_art/xixia_1_mask.png',
+                mask2: 'idiom_art/xixia_2_mask.png',
+                poem1: '年歲漸長，膝前卻空蕩無兒女相伴',
+                poem2: '滿院寂靜，望著鄰家孩童倍感孤單'
+            },
+            '生靈塗炭': {
+                titlePos: 'right',
+                img1: 'idiom_art/shengling_1.jpg',
+                img2: 'idiom_art/shengling_2.jpg',
+                mask1: 'idiom_art/shengling_1_mask.png',
+                mask2: 'idiom_art/shengling_2_mask.png',
+                poem1: '「塗」指泥沼、「炭」喻火熱，百姓困苦不堪',
+                poem2: '連災困厄亟待賑濟，願萬民早獲安居'
+            },
+            '權衡輕重': {
+                titlePos: 'left',
+                img1: 'idiom_art/quanheng_1.jpg',
+                img2: 'idiom_art/quanheng_2.jpg',
+                mask1: 'idiom_art/quanheng_1_mask.png',
+                mask2: 'idiom_art/quanheng_2_mask.png',
+                poem1: '「權」是秤錘、「衡」為秤桿，細測輕重',
+                poem2: '比較利害緩急，方能做出明智決定'
+            },
+            '進退維谷': {
+                titlePos: 'right',
+                img1: 'idiom_art/jintui_1.jpg',
+                img2: 'idiom_art/jintui_2.jpg',
+                mask1: 'idiom_art/jintui_1_mask.png',
+                mask2: 'idiom_art/jintui_2_mask.png',
+                poem1: '前方深谷阻路，回首退路亦遭落石封斷',
+                poem2: '進退皆難、無路可走，陷入兩難困境'
+            },
+            '天壤之別': {
+                titlePos: 'right',
+                img1: 'idiom_art/tianrang_1.jpg',
+                img2: 'idiom_art/tianrang_2.jpg',
+                mask1: 'idiom_art/tianrang_1_mask.png',
+                mask2: 'idiom_art/tianrang_2_mask.png',
+                poem1: '「壤」即大地，天高雲闊與低塵相隔千里',
+                poem2: '兩者懸殊至極，宛如天與地般不同'
             }
         };
 
