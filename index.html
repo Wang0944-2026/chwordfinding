@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.9</title>
+    <title>國語詞語探索遊戲 v14.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -694,7 +694,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.9 (v13.9)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.0 (v14.0)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1171,7 +1171,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.9';
+        const FRONTEND_VERSION = 'v14.0';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1286,6 +1286,24 @@
                 mask2: 'idiom_art/guoyou_2_mask.png',
                 poem1: '太滿溢流、太淺未足，兩端皆失衡',
                 poem2: '凡事拿捏分寸，恰到好處最合適'
+            },
+            '袖手旁觀': {
+                titlePos: 'left',
+                img1: 'idiom_art/xiushou_1.jpg',
+                img2: 'idiom_art/xiushou_2.jpg',
+                mask1: 'idiom_art/xiushou_1_mask.png',
+                mask2: 'idiom_art/xiushou_2_mask.png',
+                poem1: '眾人揮汗忙碌，唯獨雙手藏袖站在一旁',
+                poem2: '置身事外冷眼看，毫不伸手相助'
+            },
+            '借花獻佛': {
+                titlePos: 'right',
+                img1: 'idiom_art/jiehua_1.jpg',
+                img2: 'idiom_art/jiehua_2.jpg',
+                mask1: 'idiom_art/jiehua_1_mask.png',
+                mask2: 'idiom_art/jiehua_2_mask.png',
+                poem1: '借來他人芳菲花束，誠心轉贈',
+                poem2: '借他人之物作人情，討好送禮'
             }
         };
 
