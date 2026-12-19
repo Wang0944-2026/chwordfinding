@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.8</title>
+    <title>國語詞語探索遊戲 v13.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -225,23 +225,26 @@
         @keyframes chipArriveGlow { 0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.72); } 45% { box-shadow: 0 0 0 6px rgba(245, 185, 66, 0.25); } 100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); } }
         .word-tag.chip-arrive-glow { animation: chipArriveGlow 0.75s ease-out; }
 
-        /* 懸浮半透明 80% 真實輪廓羽化＋90% 透明同步底暈暖莫蘭迪雙格水彩微動畫（節奏 C：6.6 秒，完全獨立於 #learning-modal 之外） */
-        #idiom-wc-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: rgba(250, 246, 238, 0.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1); }
-        #idiom-wc-overlay.show { opacity: 1; pointer-events: auto; transition-duration: 0.3s; }
-        .idiom-wc-canvas-wrap { position: relative; aspect-ratio: 16 / 9; width: min(84vw, calc(82dvh * 16 / 9), 1240px); max-height: 82dvh; container-type: inline-size; display: flex; align-items: center; justify-content: center; pointer-events: none; transform: scale(0.97); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
-        #idiom-wc-overlay.show .idiom-wc-canvas-wrap { transform: scale(1); }
-        .wc-frame-group { transform-box: fill-box; transform-origin: center; }
-        #wc-group-1 { transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1); }
-        #wc-group-2 { transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
-        @keyframes wcGentlePush { 0% { transform: scale(1.0) translate(0px, 0px); } 100% { transform: scale(1.04) translate(-4px, -2px); } }
-        @keyframes wcGentlePull { 0% { transform: scale(1.04) translate(4px, -2px); } 100% { transform: scale(1.0) translate(0px, 0px); } }
-        .anim-kb-push { animation: wcGentlePush 6.6s ease-out forwards; }
-        .anim-kb-pull { animation: wcGentlePull 4.2s ease-out forwards; }
-        @keyframes goldRingBreathe {
-            0%, 100% { border-color: rgba(184, 146, 89, 0.48); box-shadow: 0 0 0 0 rgba(210, 174, 112, 0.0), 0 0 8px rgba(210, 174, 112, 0.16); transform: scale(1); }
-            50% { border-color: rgba(184, 146, 89, 0.88); box-shadow: 0 0 0 4px rgba(210, 174, 112, 0.14), 0 0 14px rgba(210, 174, 112, 0.30); transform: scale(1.05); }
+        /* 懸浮半透明 80% 真實輪廓羽化＋90% 透明同步底暈暖莫蘭迪雙格水彩微動畫（60FPS Offscreen Canvas 預合成＋純 GPU 合成層，零格 2 閃現） */
+        #idiom-wc-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: rgba(250, 246, 238, 0.75); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); contain: layout style; opacity: 0; pointer-events: none; transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity; }
+        #idiom-wc-overlay.show { opacity: 1; pointer-events: auto; transition-duration: 0.22s; }
+        .idiom-wc-canvas-wrap { position: relative; aspect-ratio: 16 / 9; width: min(84vw, calc(82dvh * 16 / 9), 1240px); max-height: 82dvh; container-type: inline-size; display: flex; align-items: center; justify-content: center; pointer-events: none; transform: translate3d(0, 0, 0) scale(0.97); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+        #idiom-wc-overlay.show .idiom-wc-canvas-wrap { transform: translate3d(0, 0, 0) scale(1); }
+        /* 四周 36px 暖米白底暈安全出血邊（760x427 畫芯 → 832x499 畫布） */
+        .wc-stage-bleed { position: absolute; left: -4.737%; right: -4.737%; top: -8.431%; bottom: -8.431%; pointer-events: none; }
+        .wc-frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+        #wc-canvas-1 { transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1); }
+        #wc-canvas-2 { transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes wcGentlePush { 0% { transform: translate3d(0px, 0px, 0) scale(1.0); } 100% { transform: translate3d(-8px, -3px, 0) scale(1.045); } }
+        @keyframes wcGentlePull { 0% { transform: translate3d(8px, -3px, 0) scale(1.045); } 100% { transform: translate3d(0px, 0px, 0) scale(1.0); } }
+        .anim-kb-push { animation: wcGentlePush 6.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+        .anim-kb-pull { animation: wcGentlePull 4.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+        @keyframes goldHaloPulse {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.42; }
+            50% { transform: translate3d(0, 0, 0) scale(1.22); opacity: 0.85; }
         }
-        .wc-gold-close-btn { position: absolute; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 2.6vw, 32px); z-index: 130; width: 40px; height: 40px; border-radius: 9999px; background: transparent; border: 1px solid rgba(184, 146, 89, 0.62); display: flex; align-items: center; justify-content: center; cursor: pointer; animation: goldRingBreathe 2.8s ease-in-out infinite; transition: background-color 0.2s ease; }
+        .wc-gold-close-btn { position: absolute; top: clamp(14px, 2.4vh, 26px); right: clamp(16px, 2.6vw, 32px); z-index: 130; width: 40px; height: 40px; border-radius: 9999px; background: transparent; border: 1px solid rgba(184, 146, 89, 0.62); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color 0.2s ease; }
+        .wc-gold-close-btn::after { content: ''; position: absolute; inset: -1px; border-radius: 9999px; border: 1px solid rgba(210, 174, 112, 0.72); pointer-events: none; will-change: transform, opacity; animation: goldHaloPulse 2.8s ease-in-out infinite; }
         .wc-gold-close-btn:hover { background: rgba(250, 246, 238, 0.45); }
         @keyframes replayGentlePulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(196, 154, 92, 0.32); }
@@ -251,29 +254,32 @@
         .modal-title-replay { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 9999px; background: linear-gradient(135deg, #fdf6e7, #f3e4c3); border: 1px solid rgba(186, 145, 84, 0.58); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; line-height: 1; animation: replayGentlePulse 3s ease-in-out infinite; transition: transform 0.2s ease, background 0.2s ease; }
         .modal-title-replay.hidden { display: none; }
         .modal-title-replay:hover { transform: translateY(-50%) scale(1.12); background: linear-gradient(135deg, #f7e6c1, #ebd19a); }
-        /* 智慧避讓直行成語＋溫潤松煙淡墨宣紙滲墨襯底（書法二連韻律：揮墨 → 出字） */
+        /* 智慧避讓直行成語＋溫潤松煙淡墨宣紙滲墨襯底（外層 clip 展開＋內層 GPU 快取 SVG，無賞印） */
         .wc-ink-title-wrap { position: absolute; top: 5.5%; width: clamp(54px, 9.2cqw, 102px); height: clamp(148px, 26.5cqw, 290px); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
         .wc-ink-title-wrap.pos-right { right: 3.5%; left: auto; }
         .wc-ink-title-wrap.pos-left { left: 3.5%; right: auto; }
-        .wc-ink-splash-layer { clip-path: inset(0 0 100% 0); opacity: 0; transition: clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; }
-        .wc-ink-title-wrap.ink-on .wc-ink-splash-layer { clip-path: inset(0 0 0% 0); opacity: 1; }
-        .wc-vertical-idiom-text { writing-mode: vertical-rl; text-orientation: upright; font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif; font-size: clamp(17px, 2.95cqw, 34px); letter-spacing: 0.26em; line-height: 1; color: #FAF6EE; text-shadow: 0 1px 5px rgba(56, 48, 40, 0.45); opacity: 0; transform: translateY(-6px); transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
-        .wc-ink-title-wrap.text-on .wc-vertical-idiom-text { opacity: 1; transform: translateY(0); }
+        .wc-ink-splash-clip { position: absolute; inset: 0; clip-path: inset(0 0 100% 0); opacity: 0; transition: clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; will-change: clip-path, opacity; }
+        .wc-ink-title-wrap.ink-on .wc-ink-splash-clip { clip-path: inset(0 0 0% 0); opacity: 1; }
+        .wc-ink-splash-svg { width: 100%; height: 100%; overflow: visible; transform: translateZ(0); will-change: transform; display: block; }
+        .wc-vertical-idiom-text { writing-mode: vertical-rl; text-orientation: upright; font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif; font-size: clamp(17px, 2.95cqw, 34px); letter-spacing: 0.26em; line-height: 1; color: #FAF6EE; text-shadow: 0 1px 5px rgba(56, 48, 40, 0.45); opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+        .wc-ink-title-wrap.text-on .wc-vertical-idiom-text { opacity: 1; transform: translate3d(0, 0, 0); }
         /* 去框融入畫意詩句與呼吸進度細線 */
-        .wc-poetic-wrap { pointer-events: none; position: absolute; left: 0; right: 0; bottom: clamp(-14px, -1.2vh, -6px); display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; }
-        .wc-feather-poem-text { font-family: 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif; font-size: clamp(15px, 2.25cqw, 26px); letter-spacing: 0.16em; font-weight: 600; color: #463e35; margin: 0; text-shadow: 0 0 10px rgba(250, 246, 238, 1), 0 0 22px rgba(250, 246, 238, 0.98), 0 2px 32px rgba(250, 246, 238, 0.96); }
-        @keyframes wcPoemFade { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: translateY(0); } }
+        .wc-poetic-wrap { pointer-events: none; position: absolute; left: 0; right: 0; bottom: clamp(-14px, -1.2vh, -6px); z-index: 22; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; }
+        .wc-feather-poem-text { font-family: 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif; font-size: clamp(15px, 2.25cqw, 26px); letter-spacing: 0.16em; font-weight: 600; color: #463e35; margin: 0; text-shadow: 0 0 10px rgba(250, 246, 238, 1), 0 0 22px rgba(250, 246, 238, 0.98), 0 2px 32px rgba(250, 246, 238, 0.96); will-change: opacity, transform; }
+        @keyframes wcPoemFade { 0% { opacity: 0; transform: translate3d(0, 5px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
         .wc-poem-enter { animation: wcPoemFade 0.55s ease-out forwards; }
         .wc-poem-hidden { opacity: 0; }
         .wc-fine-bar-track { margin-top: 6px; width: 20cqw; max-width: 152px; min-width: 88px; height: 2px; border-radius: 9999px; background: rgba(203, 181, 143, 0.35); overflow: hidden; }
         @keyframes wcBarRun { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-        .wc-fine-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: rgba(184, 146, 89, 0.85); }
-        @keyframes wcDustFloat { 0%, 100% { transform: translate(0, 0) scale(0.85); opacity: 0.25; } 50% { transform: translate(12px, -10px) scale(1.2); opacity: 0.8; } }
-        .wc-dust-dot { transform-box: fill-box; transform-origin: center; animation: wcDustFloat 3.6s ease-in-out infinite; }
+        .wc-fine-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: rgba(184, 146, 89, 0.85); will-change: transform; }
+        /* 純 CSS 徑向漸層浮塵（零 SVG 負擔，純 GPU translate3d + opacity） */
+        .wc-dust-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; transition: opacity 0.8s ease; }
+        @keyframes wcDustFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.25; } 50% { transform: translate3d(12px, -10px, 0) scale(1.2); opacity: 0.78; } }
+        .wc-dust-dot { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgba(255, 246, 208, 0.95) 0%, rgba(255, 233, 166, 0.45) 55%, rgba(255, 233, 166, 0) 100%); will-change: transform, opacity; animation: wcDustFloat 3.6s ease-in-out infinite; }
         @media (prefers-reduced-motion: reduce) {
-            .anim-kb-push, .anim-kb-pull, .wc-gold-close-btn, .modal-title-replay, .wc-dust-dot { animation: none !important; }
+            .anim-kb-push, .anim-kb-pull, .wc-gold-close-btn::after, .modal-title-replay, .wc-dust-dot { animation: none !important; }
             .idiom-wc-canvas-wrap { transform: none !important; transition: none !important; }
-            .wc-ink-splash-layer { transition: opacity 0.25s ease !important; clip-path: inset(0 0 0% 0) !important; }
+            .wc-ink-splash-clip { transition: opacity 0.25s ease !important; clip-path: inset(0 0 0% 0) !important; }
         }
         html[data-device="touch"] .back-btn,
         html[data-device="touch"] .drag-word,
@@ -688,7 +694,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.8 (v13.8)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.9 (v13.9)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -893,7 +899,7 @@
         </div>
     </div>
 
-    <!-- 懸浮半透明 80% 真實輪廓羽化＋90% 透明同步底暈暖莫蘭迪雙格水彩微動畫層（空白處透明度 25%，點空白不關閉，僅右上 × 或播畢關閉） -->
+    <!-- 懸浮半透明 80% 真實輪廓羽化＋90% 透明同步底暈暖莫蘭迪雙格水彩微動畫層（60FPS Offscreen Canvas 預合成，點空白不關閉，僅右上 × 或播畢關閉） -->
     <div id="idiom-wc-overlay">
         <button id="idiom-wc-close-btn" type="button" onclick="dismissIdiomWatercolor()" title="關閉動畫開始閱讀" aria-label="關閉動畫" class="wc-gold-close-btn">
             <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="#96733f" stroke-width="1.5" stroke-linecap="round">
@@ -903,59 +909,40 @@
         </button>
 
         <div id="wc-canvas-wrap" class="idiom-wc-canvas-wrap">
-            <svg viewBox="0 0 760 427" class="w-full h-full overflow-visible block" preserveAspectRatio="xMidYMid meet">
-                <defs>
-                    <filter id="wc-sync-halo-blur" x="-15%" y="-15%" width="130%" height="130%">
-                        <feGaussianBlur stdDeviation="20"/>
-                    </filter>
-                    <mask id="wc-mask-1" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="427" style="mask-type: luminance;">
-                        <image id="wc-mask-img1" href="" x="0" y="0" width="760" height="427" preserveAspectRatio="none"/>
-                    </mask>
-                    <mask id="wc-mask-2" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="427" style="mask-type: luminance;">
-                        <image id="wc-mask-img2" href="" x="0" y="0" width="760" height="427" preserveAspectRatio="none"/>
-                    </mask>
-                </defs>
-
-                <!-- 格 1：90% 透明同步輪廓底暈 ＋ 真實輪廓羽化主水彩 -->
-                <g id="wc-group-1" class="wc-frame-group" style="opacity: 0;">
-                    <rect x="0" y="0" width="760" height="427" fill="#F7F1E5" opacity="0.10" mask="url(#wc-mask-1)" filter="url(#wc-sync-halo-blur)"/>
-                    <image id="wc-svg-img1" href="" x="0" y="0" width="760" height="427" preserveAspectRatio="xMidYMid slice" mask="url(#wc-mask-1)"/>
-                </g>
-
-                <!-- 格 2：90% 透明同步輪廓底暈 ＋ 非對稱重疊疊影＋零透底字 -->
-                <g id="wc-group-2" class="wc-frame-group" style="opacity: 0;">
-                    <rect x="0" y="0" width="760" height="427" fill="#F7F1E5" opacity="0.10" mask="url(#wc-mask-2)" filter="url(#wc-sync-halo-blur)"/>
-                    <image id="wc-svg-img2" href="" x="0" y="0" width="760" height="427" preserveAspectRatio="xMidYMid slice" mask="url(#wc-mask-2)"/>
-                    <g opacity="0.72" class="pointer-events-none">
-                        <circle class="wc-dust-dot" style="animation-delay:0s" cx="245" cy="145" r="3.4" fill="#fff6d0"/>
-                        <circle class="wc-dust-dot" style="animation-delay:0.9s" cx="495" cy="175" r="3" fill="#ffe9a6"/>
-                        <circle class="wc-dust-dot" style="animation-delay:1.9s" cx="560" cy="210" r="2.8" fill="#ffe8a3"/>
-                    </g>
-                </g>
-            </svg>
+            <div class="wc-stage-bleed">
+                <canvas id="wc-canvas-1" width="832" height="499" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+                <canvas id="wc-canvas-2" width="832" height="499" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+            </div>
+            <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
+                <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
+                <span class="wc-dust-dot" style="left:65%; top:41%; width:6px; height:6px; animation-delay:0.9s;"></span>
+                <span class="wc-dust-dot" style="left:74%; top:49%; width:5.5px; height:5.5px; animation-delay:1.9s;"></span>
+            </div>
 
             <!-- 直行成語＋溫潤松煙淡墨宣紙滲墨襯底（智慧左右避讓） -->
             <div id="wc-ink-title-wrap" class="wc-ink-title-wrap pos-right">
-                <svg viewBox="0 0 110 260" class="wc-ink-splash-layer absolute inset-0 w-full h-full overflow-visible" aria-hidden="true">
-                    <defs>
-                        <filter id="sumi-bleed" x="-25%" y="-15%" width="150%" height="130%">
-                            <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="7" result="noise"/>
-                            <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-                            <feGaussianBlur in="disp" stdDeviation="1.3"/>
-                        </filter>
-                    </defs>
-                    <path d="M55,10 C78,12 94,36 88,68 C82,102 96,138 89,172 C83,204 88,236 66,248 C46,258 24,244 20,214 C16,184 22,150 16,118 C10,84 18,46 32,24 C39,14 47,9 55,10 Z"
-                          fill="#7D7265" opacity="0.34" filter="url(#sumi-bleed)"/>
-                    <path d="M56,22 C73,24 81,46 77,80 C74,114 82,148 75,180 C69,208 71,226 55,232 C39,237 30,218 29,188 C28,158 23,126 28,92 C32,60 39,20 56,22 Z"
-                          fill="#4B433B" opacity="0.72" filter="url(#sumi-bleed)"/>
-                    <circle cx="92" cy="40" r="4.4" fill="#5D5349" opacity="0.46" filter="url(#sumi-bleed)"/>
-                    <circle cx="100" cy="54" r="2.2" fill="#6F6458" opacity="0.42"/>
-                    <circle cx="17" cy="70" r="3.6" fill="#5F554B" opacity="0.44" filter="url(#sumi-bleed)"/>
-                    <circle cx="12" cy="84" r="1.8" fill="#786D61" opacity="0.38"/>
-                    <circle cx="94" cy="196" r="3.4" fill="#5D5349" opacity="0.40" filter="url(#sumi-bleed)"/>
-                    <circle cx="18" cy="212" r="2.8" fill="#6B6054" opacity="0.38"/>
-                    <ellipse cx="86" cy="222" rx="4.2" ry="2.4" fill="#7D7265" opacity="0.35" transform="rotate(-16 86 222)"/>
-                </svg>
+                <div class="wc-ink-splash-clip" aria-hidden="true">
+                    <svg viewBox="0 0 110 260" class="wc-ink-splash-svg">
+                        <defs>
+                            <filter id="sumi-bleed" x="-25%" y="-15%" width="150%" height="130%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise"/>
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+                                <feGaussianBlur in="disp" stdDeviation="1.0"/>
+                            </filter>
+                        </defs>
+                        <path d="M55,10 C78,12 94,36 88,68 C82,102 96,138 89,172 C83,204 88,236 66,248 C46,258 24,244 20,214 C16,184 22,150 16,118 C10,84 18,46 32,24 C39,14 47,9 55,10 Z"
+                              fill="#7D7265" opacity="0.34" filter="url(#sumi-bleed)"/>
+                        <path d="M56,22 C73,24 81,46 77,80 C74,114 82,148 75,180 C69,208 71,226 55,232 C39,237 30,218 29,188 C28,158 23,126 28,92 C32,60 39,20 56,22 Z"
+                              fill="#4B433B" opacity="0.72" filter="url(#sumi-bleed)"/>
+                        <circle cx="92" cy="40" r="4.4" fill="#5D5349" opacity="0.46" filter="url(#sumi-bleed)"/>
+                        <circle cx="100" cy="54" r="2.2" fill="#6F6458" opacity="0.42"/>
+                        <circle cx="17" cy="70" r="3.6" fill="#5F554B" opacity="0.44" filter="url(#sumi-bleed)"/>
+                        <circle cx="12" cy="84" r="1.8" fill="#786D61" opacity="0.38"/>
+                        <circle cx="94" cy="196" r="3.4" fill="#5D5349" opacity="0.40" filter="url(#sumi-bleed)"/>
+                        <circle cx="18" cy="212" r="2.8" fill="#6B6054" opacity="0.38"/>
+                        <ellipse cx="86" cy="222" rx="4.2" ry="2.4" fill="#7D7265" opacity="0.35" transform="rotate(-16 86 222)"/>
+                    </svg>
+                </div>
                 <div id="wc-word-label" class="wc-vertical-idiom-text relative z-10 font-bold pt-1"></div>
             </div>
 
@@ -1184,7 +1171,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.8';
+        const FRONTEND_VERSION = 'v13.9';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1302,17 +1289,92 @@
             }
         };
 
+        const wcFrameBitmapCache = new Map();
+        const wcFramePromiseCache = new Map();
+        let idiomWcPlaySeq = 0;
+
+        function loadDecodedImage(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.decoding = 'async';
+                img.onload = () => {
+                    if (typeof img.decode === 'function') {
+                        img.decode().catch(() => {}).then(() => resolve(img));
+                    } else {
+                        resolve(img);
+                    }
+                };
+                img.onerror = () => reject(new Error('Failed to load ' + url));
+                img.src = url;
+            });
+        }
+
+        function ensureWatercolorFrameReady(photoUrl, maskUrl) {
+            const key = `${photoUrl}|${maskUrl}`;
+            if (wcFrameBitmapCache.has(key)) {
+                return Promise.resolve(wcFrameBitmapCache.get(key));
+            }
+            if (wcFramePromiseCache.has(key)) {
+                return wcFramePromiseCache.get(key);
+            }
+            const p = Promise.all([loadDecodedImage(photoUrl), loadDecodedImage(maskUrl)])
+                .then(([photoImg, maskImg]) => {
+                    const pad = 36;
+                    const coreW = 760;
+                    const coreH = 427;
+                    const outW = coreW + pad * 2; // 832
+                    const outH = coreH + pad * 2; // 499
+
+                    // 離屏暫存：純 GPU Alpha destination-in 合成（零 getImageData）
+                    const tmp = document.createElement('canvas');
+                    tmp.width = coreW;
+                    tmp.height = coreH;
+                    const tctx = tmp.getContext('2d');
+                    tctx.drawImage(photoImg, 0, 0, coreW, coreH);
+                    tctx.globalCompositeOperation = 'destination-in';
+                    tctx.drawImage(maskImg, 0, 0, coreW, coreH);
+                    tctx.globalCompositeOperation = 'source-over';
+
+                    // 離屏主畫布：先鋪 90% 透明同步底暈，再貼上真實輪廓羽化水彩
+                    const out = document.createElement('canvas');
+                    out.width = outW;
+                    out.height = outH;
+                    const octx = out.getContext('2d');
+                    octx.save();
+                    octx.globalAlpha = 0.10;
+                    if ('filter' in octx) {
+                        octx.filter = 'blur(18px)';
+                        octx.drawImage(maskImg, pad, pad, coreW, coreH);
+                    } else {
+                        octx.drawImage(maskImg, pad - 12, pad - 7, coreW + 24, coreH + 14);
+                    }
+                    octx.restore();
+                    octx.drawImage(tmp, pad, pad, coreW, coreH);
+
+                    wcFrameBitmapCache.set(key, out);
+                    wcFramePromiseCache.delete(key);
+                    return out;
+                })
+                .catch(err => {
+                    wcFramePromiseCache.delete(key);
+                    throw err;
+                });
+            wcFramePromiseCache.set(key, p);
+            return p;
+        }
+
         function preloadUnitWatercolorArt() {
             if (!Array.isArray(currentLessonData)) return;
-            currentLessonData.forEach(item => {
-                const cfg = IDIOM_WATERCOLOR_THEATER[item.word];
-                if (!cfg) return;
-                [cfg.img1, cfg.img2, cfg.mask1, cfg.mask2].forEach(url => {
-                    if (!url) return;
-                    const pre = new Image();
-                    pre.src = url;
+            const list = currentLessonData
+                .map(item => IDIOM_WATERCOLOR_THEATER[item.word])
+                .filter(Boolean);
+            if (list.length === 0) return;
+            setTimeout(() => {
+                list.forEach(cfg => {
+                    ensureWatercolorFrameReady(cfg.img1, cfg.mask1).catch(() => {});
+                    ensureWatercolorFrameReady(cfg.img2, cfg.mask2).catch(() => {});
                 });
-            });
+            }, 120);
         }
 
         function clearIdiomWcTimers() {
@@ -1320,10 +1382,31 @@
             idiomWcTimers = [];
         }
 
+        function resetIdiomWcCanvases() {
+            const c1 = document.getElementById('wc-canvas-1');
+            const c2 = document.getElementById('wc-canvas-2');
+            const dustLayer = document.getElementById('wc-dust-layer');
+            [c1, c2].forEach(c => {
+                if (!c) return;
+                c.style.transition = 'none';
+                c.style.opacity = '0';
+                c.style.visibility = 'hidden';
+                c.classList.remove('anim-kb-push', 'anim-kb-pull');
+                const ctx = c.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+            });
+            if (dustLayer) dustLayer.style.opacity = '0';
+        }
+
         function dismissIdiomWatercolor() {
+            const dismissSeq = ++idiomWcPlaySeq;
             clearIdiomWcTimers();
             const ov = document.getElementById('idiom-wc-overlay');
             if (ov) ov.classList.remove('show');
+            idiomWcTimers.push(setTimeout(() => {
+                if (dismissSeq !== idiomWcPlaySeq) return;
+                resetIdiomWcCanvases();
+            }, 600));
         }
 
         function setIdiomWcPoem(txt) {
@@ -1343,41 +1426,26 @@
         function maybePlayIdiomWatercolor(wordStr) {
             const cfg = IDIOM_WATERCOLOR_THEATER[wordStr];
             const ov = document.getElementById('idiom-wc-overlay');
-            const grp1 = document.getElementById('wc-group-1');
-            const grp2 = document.getElementById('wc-group-2');
-            const img1 = document.getElementById('wc-svg-img1');
-            const img2 = document.getElementById('wc-svg-img2');
-            const mImg1 = document.getElementById('wc-mask-img1');
-            const mImg2 = document.getElementById('wc-mask-img2');
+            const c1 = document.getElementById('wc-canvas-1');
+            const c2 = document.getElementById('wc-canvas-2');
+            const dustLayer = document.getElementById('wc-dust-layer');
             const inkTitleWrap = document.getElementById('wc-ink-title-wrap');
             const wordLabel = document.getElementById('wc-word-label');
             const poem = document.getElementById('idiom-wc-poem');
             const bar = document.getElementById('idiom-wc-bar');
-            if (!cfg || !ov || !grp1 || !grp2 || !img1 || !img2 || !mImg1 || !mImg2) return;
+            if (!cfg || !ov || !c1 || !c2) return;
 
+            const playSeq = ++idiomWcPlaySeq;
             clearIdiomWcTimers();
-            let aborted = false;
-            const handleErr = () => { if (!aborted) { aborted = true; dismissIdiomWatercolor(); } };
-            img1.onerror = handleErr;
-            img2.onerror = handleErr;
-            mImg1.onerror = handleErr;
-            mImg2.onerror = handleErr;
 
+            // 同步徹底歸零雙畫布與所有動畫狀態（HTML 真實 reflow，數學上保證格 2 在 t < 3000ms 絕不出現）
+            resetIdiomWcCanvases();
             if (wordLabel) wordLabel.textContent = wordStr;
             if (inkTitleWrap) {
                 inkTitleWrap.classList.toggle('pos-left', cfg.titlePos === 'left');
                 inkTitleWrap.classList.toggle('pos-right', cfg.titlePos !== 'left');
                 inkTitleWrap.classList.remove('ink-on', 'text-on');
             }
-
-            // 強制暫停 transition 並將所有圖層歸零（杜絕格 2 殘留與重播搶拍）
-            grp1.style.transition = 'none';
-            grp2.style.transition = 'none';
-            grp1.style.opacity = '0';
-            grp2.style.opacity = '0';
-            grp1.classList.remove('anim-kb-push');
-            grp2.classList.remove('anim-kb-pull');
-
             if (poem) {
                 poem.classList.remove('wc-poem-enter');
                 poem.classList.add('wc-poem-hidden');
@@ -1387,62 +1455,95 @@
                 bar.style.animation = 'none';
                 bar.style.transform = 'scaleX(0)';
             }
+            void ov.offsetWidth;
 
-            img1.setAttribute('href', cfg.img1);
-            mImg1.setAttribute('href', cfg.mask1);
-            img2.setAttribute('href', cfg.img2);
-            mImg2.setAttribute('href', cfg.mask2);
+            const frame1Promise = ensureWatercolorFrameReady(cfg.img1, cfg.mask1);
+            const frame2Promise = ensureWatercolorFrameReady(cfg.img2, cfg.mask2);
+            frame2Promise.catch(() => {});
 
-            void grp1.offsetWidth;
-            grp1.style.transition = '';
-            grp2.style.transition = '';
+            frame1Promise.then(frame1Canvas => {
+                if (playSeq !== idiomWcPlaySeq) return;
 
-            ov.classList.add('show');
-
-            // 拍 1 (0ms)：格 1 水彩純淨登場並緩慢推鏡
-            requestAnimationFrame(() => {
-                if (aborted) return;
-                grp1.style.opacity = '1';
-                grp1.classList.add('anim-kb-push');
-            });
-
-            // 拍 2 (340ms 揮墨 → 520ms 出字)：書法二連韻律
-            idiomWcTimers.push(setTimeout(() => {
-                if (!aborted && inkTitleWrap) inkTitleWrap.classList.add('ink-on');
-            }, 340));
-            idiomWcTimers.push(setTimeout(() => {
-                if (!aborted && inkTitleWrap) inkTitleWrap.classList.add('text-on');
-            }, 520));
-
-            // 拍 3 (680ms)：底部第 1 句宋體詩句浮現＋淡金細進度線展開
-            idiomWcTimers.push(setTimeout(() => {
-                if (aborted) return;
-                setIdiomWcPoem(cfg.poem1);
-                if (bar) {
-                    bar.style.transform = '';
-                    void bar.offsetWidth;
-                    bar.style.animation = 'wcBarRun 5920ms linear forwards';
+                const ctx1 = c1.getContext('2d');
+                if (ctx1) {
+                    ctx1.clearRect(0, 0, c1.width, c1.height);
+                    ctx1.drawImage(frame1Canvas, 0, 0);
                 }
-            }, 680));
+                // 確保格 2 維持空白且完全隱藏
+                c2.style.transition = 'none';
+                c2.style.opacity = '0';
+                c2.style.visibility = 'hidden';
 
-            // 拍 4 (3000ms)：非對稱重疊疊影 — 格 2 先淡入 (0.75s)
-            idiomWcTimers.push(setTimeout(() => {
-                if (aborted) return;
-                grp2.style.opacity = '1';
-                void grp2.offsetWidth;
-                grp2.classList.add('anim-kb-pull');
-                setIdiomWcPoem(cfg.poem2);
-            }, 3000));
+                c1.style.transition = 'none';
+                c1.style.visibility = 'visible';
+                c1.style.opacity = '1';
+                void c1.offsetWidth;
 
-            // 拍 4b (3250ms)：格 1 延遲 250ms 再淡出 (0.85s)，零殘影不透底字
-            idiomWcTimers.push(setTimeout(() => {
-                if (!aborted) grp1.style.opacity = '0';
-            }, 3250));
+                requestAnimationFrame(() => {
+                    if (playSeq !== idiomWcPlaySeq) return;
+                    ov.classList.add('show');
+                    c1.classList.add('anim-kb-push');
+                });
 
-            // 收場 (6600ms)：柔和淡出露出小視窗與標題旁 🎬 重播鈕
-            idiomWcTimers.push(setTimeout(() => {
-                dismissIdiomWatercolor();
-            }, 6600));
+                // 拍 2 (340ms 揮墨 → 520ms 出字)：書法二連韻律
+                idiomWcTimers.push(setTimeout(() => {
+                    if (playSeq === idiomWcPlaySeq && inkTitleWrap) inkTitleWrap.classList.add('ink-on');
+                }, 340));
+                idiomWcTimers.push(setTimeout(() => {
+                    if (playSeq === idiomWcPlaySeq && inkTitleWrap) inkTitleWrap.classList.add('text-on');
+                }, 520));
+
+                // 拍 3 (680ms)：底部第 1 句宋體詩句浮現＋淡金細進度線展開
+                idiomWcTimers.push(setTimeout(() => {
+                    if (playSeq !== idiomWcPlaySeq) return;
+                    setIdiomWcPoem(cfg.poem1);
+                    if (bar) {
+                        bar.style.transform = '';
+                        void bar.offsetWidth;
+                        bar.style.animation = 'wcBarRun 5920ms linear forwards';
+                    }
+                }, 680));
+
+                // 拍 4 (3000ms)：格 2 預合成就緒後才繪製並淡入 (0.75s)
+                idiomWcTimers.push(setTimeout(() => {
+                    frame2Promise.then(frame2Canvas => {
+                        if (playSeq !== idiomWcPlaySeq) return;
+                        const ctx2 = c2.getContext('2d');
+                        if (ctx2) {
+                            ctx2.clearRect(0, 0, c2.width, c2.height);
+                            ctx2.drawImage(frame2Canvas, 0, 0);
+                        }
+                        c2.style.transition = 'none';
+                        c2.style.opacity = '0';
+                        c2.style.visibility = 'visible';
+                        void c2.offsetWidth;
+                        c2.style.transition = '';
+
+                        requestAnimationFrame(() => {
+                            if (playSeq !== idiomWcPlaySeq) return;
+                            c2.style.opacity = '1';
+                            c2.classList.add('anim-kb-pull');
+                            if (dustLayer) dustLayer.style.opacity = '0.72';
+                            setIdiomWcPoem(cfg.poem2);
+                        });
+
+                        // 拍 4b (延遲 250ms)：格 1 平滑淡出 (0.85s)，非對稱重疊零殘影
+                        idiomWcTimers.push(setTimeout(() => {
+                            if (playSeq !== idiomWcPlaySeq) return;
+                            c1.style.transition = '';
+                            c1.style.opacity = '0';
+                        }, 250));
+                    }).catch(() => {});
+                }, 3000));
+
+                // 收場 (6600ms)：柔和淡出露出小視窗與標題旁 🎬 重播鈕
+                idiomWcTimers.push(setTimeout(() => {
+                    if (playSeq !== idiomWcPlaySeq) return;
+                    dismissIdiomWatercolor();
+                }, 6600));
+            }).catch(() => {
+                if (playSeq === idiomWcPlaySeq) dismissIdiomWatercolor();
+            });
         }
 
         function spawnGoldOrbToTag(cells, wordStr) {
