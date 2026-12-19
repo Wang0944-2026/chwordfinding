@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v13.5</title>
+    <title>國語詞語探索遊戲 v13.6</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -258,10 +258,30 @@
         .box-sentence { background: #EDF1F4; border-left: 5px solid var(--btn-blue); color: #5B6B75; }
         .box-quiz { background: #EEF3ED; border-left: 5px solid var(--btn-green); color: #586B54; }
 
-        .quiz-option { background: white; border: 2px solid var(--panel-border); padding: 10px 12px; margin-top: 8px; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-weight: bold; text-align: justify; text-justify: inter-ideograph; line-break: strict; text-wrap: pretty; }
-        .quiz-option:hover { background: var(--bg-base); }
-        .quiz-option.correct { background: var(--cell-found-bg); border-color: var(--cell-found-border); color: var(--cell-found-text); pointer-events: none; }
-        .quiz-option.wrong { background: #E8D6D6; border-color: #CFA3A3; color: #8A5A5A; pointer-events: none; }
+        .quiz-option { background: white; border: 2px solid var(--panel-border); padding: 10px 14px; margin-top: 9px; border-radius: 14px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s; font-weight: bold; text-align: justify; text-justify: inter-ideograph; line-break: strict; text-wrap: pretty; position: relative; display: flex; align-items: flex-start; gap: 10px; font-size: 0.96rem; line-height: 1.5; }
+        .quiz-option:first-child { margin-top: 0; }
+        .quiz-option:hover { background: var(--bg-base); transform: translateY(-1px); }
+        .quiz-opt-badge { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-base); color: var(--text-main); border: 1.5px solid var(--panel-border); font-size: 0.78rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.2s; }
+        .quiz-opt-text { flex: 1; min-width: 0; }
+        .quiz-option.correct { background: #5B8C74; border-color: #426C57; color: #FFFFFF; pointer-events: none; transform: none; }
+        .quiz-option.correct .quiz-opt-badge { background: #FFFFFF; border-color: #FFFFFF; color: #3D6B54; }
+        .quiz-option.wrong { background: #FDECEC; border-color: #E3A3A3; color: #9F3A3A; pointer-events: none; transform: none; }
+        .quiz-option.wrong .quiz-opt-badge { background: #D96B6B; border-color: #D96B6B; color: #FFFFFF; }
+        .plus-50-badge { position: absolute; top: -11px; right: 12px; padding: 2px 9px; border-radius: 9999px; background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFFFFF; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.02em; border: 2px solid #FFFFFF; box-shadow: 0 3px 8px rgba(217, 119, 6, 0.35); white-space: nowrap; pointer-events: none; z-index: 12; animation: bounceIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-flex; align-items: center; gap: 3px; line-height: 1.25; }
+
+        /* 詞語小測驗視窗（#learning-modal）專屬精品學習卡佈局：固定標題／底部按鈕、拓寬減少折行、零撐高 */
+        #learning-modal .modal-content { width: min(94vw, 560px); max-width: 94vw; padding: clamp(20px, 2.6vw, 26px) clamp(14px, 2.4vw, 24px) clamp(16px, 2vw, 20px); overflow: hidden; align-items: stretch; text-align: left; }
+        .learning-modal-header { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 2px 32px 10px 32px; }
+        .learning-modal-crown { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 10px; border-radius: 9999px; background: #FEF3C7; color: #B45309; border: 1.5px solid #FCD34D; font-size: 0.74rem; font-weight: 800; }
+        .learning-modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 4px 4px 2px; }
+        .learning-modal-body::-webkit-scrollbar { width: 5px; }
+        .learning-modal-body::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 10px; }
+        #learning-modal .meaning-box { padding: 11px 14px; margin: 0 0 10px 0; font-size: 0.98rem; line-height: 1.55; border-radius: 14px; }
+        #learning-modal .content-box { padding: 13px 15px; margin: 0; border-radius: 16px; }
+        #modal-buttons { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--bg-base); flex-shrink: 0; }
+        #modal-buttons .btn { margin: 0; white-space: nowrap; padding: 10px clamp(10px, 2vw, 18px); font-size: clamp(0.84rem, 2.5vw, 0.98rem); gap: 6px; }
+        #btn-ai-sentence { flex: 4.2 1 0%; }
+        #btn-ai-quiz { flex: 5.8 1 0%; }
 
         .btn { color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: all 0.15s; margin: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
         .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: none !important; }
@@ -601,7 +621,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 13.5 (v13.5)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 13.6 (v13.6)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -775,18 +795,23 @@
         <div class="modal-content">
             <div class="modal-header-bar" id="modal-color-bar"></div>
             <button onclick="closeModal()" class="close-btn"><i class="fas fa-times"></i></button>
-            <h2 id="modal-word" class="text-3xl font-bold mb-1 mt-2 tracking-widest">語詞</h2>
-            <div class="meaning-box justify-text"><p id="modal-meaning" class="justify-text"></p></div>
-            <div id="content-box" class="content-box box-sentence justify-text"></div>
-            <div id="quiz-box" class="content-box box-quiz justify-text">
-                <p id="quiz-question" class="font-bold mb-3 text-lg justify-text"></p>
-                <div id="quiz-options" class="flex flex-col"></div>
+            <div class="learning-modal-header">
+                <h2 id="modal-word" class="text-2xl sm:text-3xl font-bold tracking-widest m-0">語詞</h2>
+                <span id="modal-crown-badge" class="learning-modal-crown hidden"><i class="fas fa-crown text-amber-500"></i> 一次答對皇冠</span>
             </div>
-            <div class="flex justify-center mt-4 w-full gap-2 border-t-2 pt-4" style="border-color: var(--bg-base);" id="modal-buttons">
-                <button onclick="showContent('sentence')" id="btn-ai-sentence" class="btn btn-sentence flex-1">
+            <div class="learning-modal-body">
+                <div class="meaning-box justify-text"><p id="modal-meaning" class="justify-text"></p></div>
+                <div id="content-box" class="content-box box-sentence justify-text"></div>
+                <div id="quiz-box" class="content-box box-quiz justify-text">
+                    <p id="quiz-question" class="font-bold mb-3 text-base sm:text-lg justify-text"></p>
+                    <div id="quiz-options" class="flex flex-col"></div>
+                </div>
+            </div>
+            <div id="modal-buttons">
+                <button onclick="showContent('sentence')" id="btn-ai-sentence" class="btn btn-sentence">
                     <i class="fas fa-pencil-alt"></i> 換個例句
                 </button>
-                <button onclick="handleQuizActionBtn()" id="btn-ai-quiz" class="btn btn-quiz flex-1">
+                <button onclick="handleQuizActionBtn()" id="btn-ai-quiz" class="btn btn-quiz">
                     <i class="fas fa-question-circle"></i> 單字測驗
                 </button>
             </div>
@@ -1008,7 +1033,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v13.5';
+        const FRONTEND_VERSION = 'v13.6';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -3376,7 +3401,10 @@
             colorBar.style.background = palette ? palette.bg : 'var(--btn-blue)';
 
             document.getElementById('modal-word').innerText = target.word;
+            document.getElementById('modal-crown-badge')?.classList.toggle('hidden', !perfectWords.includes(wordStr));
             document.getElementById('modal-meaning').innerHTML = `<strong>解釋：</strong>${preventOrphanText(escapeHtml(target.meaning))}`;
+            const modalBody = modal.querySelector('.learning-modal-body');
+            if (modalBody) modalBody.scrollTop = 0;
 
             // 直接顯示第 1 句例句（零延遲），並更新按鈕文字
             const contentBox = document.getElementById('content-box');
@@ -3437,14 +3465,25 @@
                 const shuffled = shuffleArray(indexedOpts);
                 const alreadyDone = Boolean(quizStatus[currentModalWord.word]);
 
-                shuffled.forEach(opt => {
+                const optLetters = ['A', 'B', 'C', 'D'];
+                const isPerfect = perfectWords.includes(currentModalWord.word);
+
+                shuffled.forEach((opt, displayIdx) => {
                     const div = document.createElement('div');
                     div.className = 'quiz-option justify-text';
                     div.dataset.origIdx = String(opt.origIdx);
-                    div.innerHTML = preventOrphanText(escapeHtml(opt.text));
+                    const badgeLabel = (alreadyDone && opt.origIdx === q.correctIndex)
+                        ? '<i class="fas fa-check text-xs"></i>'
+                        : (optLetters[displayIdx] || String(displayIdx + 1));
+                    div.innerHTML = `<span class="quiz-opt-badge">${badgeLabel}</span><span class="quiz-opt-text justify-text">${preventOrphanText(escapeHtml(opt.text))}</span>`;
 
                     if (alreadyDone) {
-                        if (opt.origIdx === q.correctIndex) div.classList.add('correct');
+                        if (opt.origIdx === q.correctIndex) {
+                            div.classList.add('correct');
+                            if (isPerfect) {
+                                div.insertAdjacentHTML('beforeend', '<span class="plus-50-badge"><i class="fas fa-star text-yellow-200"></i>+50 分！</span>');
+                            }
+                        }
                         div.style.pointerEvents = 'none';
                     } else {
                         div.onclick = () => handleQuizAnswer(div, opt.origIdx, q.correctIndex);
@@ -3463,13 +3502,13 @@
             const isDone = Boolean(quizStatus[currentModalWord.word]);
             const inQuizView = document.getElementById('quiz-box')?.classList.contains('show');
             if (!isDone) {
-                quizBtn.className = 'btn btn-quiz flex-1';
+                quizBtn.className = 'btn btn-quiz';
                 quizBtn.innerHTML = '<i class="fas fa-question-circle"></i> 單字測驗';
             } else if (inQuizView) {
-                quizBtn.className = 'btn btn-quiz-done flex-1';
+                quizBtn.className = 'btn btn-quiz-done';
                 quizBtn.innerHTML = '<i class="fas fa-check-circle"></i> 完成並繼續找字';
             } else {
-                quizBtn.className = 'btn btn-quiz flex-1';
+                quizBtn.className = 'btn btn-quiz';
                 quizBtn.innerHTML = '<i class="fas fa-eye"></i> 查看測驗結果';
             }
         }
@@ -3495,15 +3534,24 @@
 
             if (selectedIdx === correctIdx) {
                 clickedDiv.classList.add('correct');
-                clickedDiv.innerHTML += ` <span class="plus-50">+50分！</span>`;
+                const badgeEl = clickedDiv.querySelector('.quiz-opt-badge');
+                if (badgeEl) badgeEl.innerHTML = '<i class="fas fa-check text-xs"></i>';
+                clickedDiv.insertAdjacentHTML('beforeend', '<span class="plus-50-badge"><i class="fas fa-star text-yellow-200"></i>+50 分！</span>');
                 score += 50;
                 if (!perfectWords.includes(wordStr)) perfectWords.push(wordStr);
+                document.getElementById('modal-crown-badge')?.classList.remove('hidden');
                 updateScoreAndTargetUI();
                 showToast(`<i class="fas fa-crown text-yellow-300"></i> 答對了！「${escapeHtml(wordStr)}」獲得皇冠與 +50 分！`);
             } else {
                 clickedDiv.classList.add('wrong');
+                const wrongBadge = clickedDiv.querySelector('.quiz-opt-badge');
+                if (wrongBadge) wrongBadge.innerHTML = '<i class="fas fa-times text-xs"></i>';
                 const correctDiv = allOpts.find(el => Number(el.dataset.origIdx) === correctIdx);
-                if (correctDiv) correctDiv.classList.add('correct');
+                if (correctDiv) {
+                    correctDiv.classList.add('correct');
+                    const correctBadge = correctDiv.querySelector('.quiz-opt-badge');
+                    if (correctBadge) correctBadge.innerHTML = '<i class="fas fa-check text-xs"></i>';
+                }
                 showToast('<i class="fas fa-info-circle text-blue-300"></i> 再看一次正確答案，記住這個語詞的意思喔！');
             }
 
