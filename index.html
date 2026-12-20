@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v14.2</title>
+    <title>國語詞語探索遊戲 v14.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -230,7 +230,7 @@
         #idiom-wc-overlay.show { opacity: 1; pointer-events: auto; transition-duration: 0.22s; }
         .idiom-wc-canvas-wrap { position: relative; aspect-ratio: 16 / 9; width: min(84vw, calc(82dvh * 16 / 9), 1240px); max-height: 82dvh; container-type: inline-size; display: flex; align-items: center; justify-content: center; pointer-events: none; transform: translate3d(0, 0, 0) scale(0.97); transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
         #idiom-wc-overlay.show .idiom-wc-canvas-wrap { transform: translate3d(0, 0, 0) scale(1); }
-        /* 四周 36px 暖米白底暈安全出血邊（760x427 畫芯 → 832x499 畫布） */
+        /* 四周 48px 暖米白底暈安全出血邊（1024x576 畫芯 → 1120x672 畫布） */
         .wc-stage-bleed { position: absolute; left: -4.737%; right: -4.737%; top: -8.431%; bottom: -8.431%; pointer-events: none; }
         .wc-frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
         #wc-canvas-1, #wc-canvas-2 { transition: opacity 0.72s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -699,7 +699,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 14.2 (v14.2)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.3 (v14.3)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -915,8 +915,8 @@
 
         <div id="wc-canvas-wrap" class="idiom-wc-canvas-wrap">
             <div class="wc-stage-bleed">
-                <canvas id="wc-canvas-1" width="832" height="499" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
-                <canvas id="wc-canvas-2" width="832" height="499" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+                <canvas id="wc-canvas-1" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+                <canvas id="wc-canvas-2" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
             </div>
             <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
                 <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
@@ -1177,7 +1177,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v14.2';
+        const FRONTEND_VERSION = 'v14.3';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1437,11 +1437,11 @@
             }
             const p = Promise.all([loadDecodedImage(photoUrl), loadDecodedImage(maskUrl)])
                 .then(([photoImg, maskImg]) => {
-                    const pad = 36;
-                    const coreW = 760;
-                    const coreH = 427;
-                    const outW = coreW + pad * 2; // 832
-                    const outH = coreH + pad * 2; // 499
+                    const pad = 48;
+                    const coreW = 1024;
+                    const coreH = 576;
+                    const outW = coreW + pad * 2; // 1120
+                    const outH = coreH + pad * 2; // 672
 
                     // 離屏暫存：純 GPU Alpha destination-in 合成（零 getImageData）
                     const tmp = document.createElement('canvas');
@@ -1464,7 +1464,7 @@
                         octx.filter = 'blur(18px)';
                         octx.drawImage(maskImg, pad, pad, coreW, coreH);
                     } else {
-                        octx.drawImage(maskImg, pad - 12, pad - 7, coreW + 24, coreH + 14);
+                        octx.drawImage(maskImg, pad - 16, pad - 9, coreW + 32, coreH + 18);
                     }
                     octx.restore();
                     octx.drawImage(tmp, pad, pad, coreW, coreH);
