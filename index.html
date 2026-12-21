@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v14.3</title>
+    <title>國語詞語探索遊戲 v14.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -699,7 +699,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 14.3 (v14.3)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.4 (v14.4)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1177,7 +1177,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v14.3';
+        const FRONTEND_VERSION = 'v14.4';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1404,6 +1404,120 @@
                 mask2: 'idiom_art/tianrang_2_mask.png',
                 poem1: '「壤」即大地，天高雲闊與低塵相隔千里',
                 poem2: '兩者懸殊至極，宛如天與地般不同'
+            },
+            // 第九～十課 生字延伸成語（v14.4 新增 12 則｜5 則 4 格＋7 則 2 格｜全站累計 29 則／30 鍵）
+            '暗度陳倉': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/andu_1.jpg', mask: 'idiom_art/andu_1_mask.png', poem: '懸崖正面大張旗鼓修棧道，吸引對方目光' },
+                    { img: 'idiom_art/andu_2.jpg', mask: 'idiom_art/andu_2_mask.png', poem: '另派輕裝隊伍，趁夜悄行隱密山間小徑' },
+                    { img: 'idiom_art/andu_3.jpg', mask: 'idiom_art/andu_3_mask.png', poem: '翻越險嶺繞至後方，神不知鬼不覺抵「陳倉」' },
+                    { img: 'idiom_art/andu_4.jpg', mask: 'idiom_art/andu_4_mask.png', poem: '兵臨城下燈火齊明，出奇制勝令人驚嘆' }
+                ]
+            },
+            '寅吃卯糧': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/yinchi_1.jpg', mask: 'idiom_art/yinchi_1_mask.png', poem: '「寅」年剛開春，穀倉竟已空空如也' },
+                    { img: 'idiom_art/yinchi_2.jpg', mask: 'idiom_art/yinchi_2_mask.png', poem: '忍不住偷開標著「卯」年新芽的預備倉取米' },
+                    { img: 'idiom_art/yinchi_3.jpg', mask: 'idiom_art/yinchi_3_mask.png', poem: '挨到「卯」年開倉時，裡頭只剩空碗回聲' },
+                    { img: 'idiom_art/yinchi_4.jpg', mask: 'idiom_art/yinchi_4_mask.png', poem: '預支未來終究捉襟見肘，須懂得量入為出' }
+                ]
+            },
+            '亦步亦趨': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/yibu_1.jpg', mask: 'idiom_art/yibu_1_mask.png', poem: '先生漫步疾行，氣度優雅從容' },
+                    { img: 'idiom_art/yibu_2.jpg', mask: 'idiom_art/yibu_2_mask.png', poem: '弟子毫無主見，只顧一模一樣照抄步伐' },
+                    { img: 'idiom_art/yibu_3.jpg', mask: 'idiom_art/yibu_3_mask.png', poem: '只顧低頭模仿，連水窪也不辨差點跌跤' },
+                    { img: 'idiom_art/yibu_4.jpg', mask: 'idiom_art/yibu_4_mask.png', poem: '融會貫通畫出己意，切莫盲目跟隨他人' }
+                ]
+            },
+            '名韁利鎖': {
+                titlePos: 'right',
+                img1: 'idiom_art/mingjiang_1.jpg',
+                img2: 'idiom_art/mingjiang_2.jpg',
+                mask1: 'idiom_art/mingjiang_1_mask.png',
+                mask2: 'idiom_art/mingjiang_2_mask.png',
+                poem1: '「韁」纏虛名、「鎖」繫財利，束縛不得自由',
+                poem2: '卸下名利重擔，方能自在坦然過生活'
+            },
+            '鐘鳴鼎食': {
+                titlePos: 'left',
+                img1: 'idiom_art/zhongming_1.jpg',
+                img2: 'idiom_art/zhongming_2.jpg',
+                mask1: 'idiom_art/zhongming_1_mask.png',
+                mask2: 'idiom_art/zhongming_2_mask.png',
+                poem1: '敲奏華麗「編鐘」、列「鼎」烹珍饈',
+                poem2: '昔日豪門顯貴，排場極盛生活奢華'
+            },
+            '斷簡殘篇': {
+                titlePos: 'right',
+                img1: 'idiom_art/duanjian_1.jpg',
+                img2: 'idiom_art/duanjian_2.jpg',
+                mask1: 'idiom_art/duanjian_1_mask.png',
+                mask2: 'idiom_art/duanjian_2_mask.png',
+                poem1: '「簡」為竹簡，繩斷散落只剩零碎殘頁',
+                poem2: '古籍殘缺難辨，猶須細心拼湊還原'
+            },
+            '明鏡高懸': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/mingjing_1.jpg', mask: 'idiom_art/mingjing_1_mask.png', poem: '兩位旅人各執一詞，為了遺失玉佩爭執' },
+                    { img: 'idiom_art/mingjing_2.jpg', mask: 'idiom_art/mingjing_2_mask.png', poem: '清廉縣官升堂，上方「明鏡」澄澈高懸' },
+                    { img: 'idiom_art/mingjing_3.jpg', mask: 'idiom_art/mingjing_3_mask.png', poem: '細察玉佩缺角與錦囊，是非曲直頓時分明' },
+                    { img: 'idiom_art/mingjing_4.jpg', mask: 'idiom_art/mingjing_4_mask.png', poem: '公正審案毫無私心，百姓心服誠懇道謝' }
+                ]
+            },
+            '群策群力': {
+                titlePos: 'right',
+                frameDurationMs: 2100,
+                frames: [
+                    { img: 'idiom_art/qunce_1.jpg', mask: 'idiom_art/qunce_1_mask.png', poem: '校慶布置重任在肩，一人面對滿桌材料發愁' },
+                    { img: 'idiom_art/qunce_2.jpg', mask: 'idiom_art/qunce_2_mask.png', poem: '同學齊聚討論點子，共同畫出分工藍圖' },
+                    { img: 'idiom_art/qunce_3.jpg', mask: 'idiom_art/qunce_3_mask.png', poem: '有人剪貼彩繪、有人搬桌架，各盡一份心力' },
+                    { img: 'idiom_art/qunce_4.jpg', mask: 'idiom_art/qunce_4_mask.png', poem: '齊心協力大功告成，歡欣迎接熱鬧園遊會' }
+                ]
+            },
+            '一筆勾銷': {
+                titlePos: 'left',
+                img1: 'idiom_art/yibi_1.jpg',
+                img2: 'idiom_art/yibi_2.jpg',
+                mask1: 'idiom_art/yibi_1_mask.png',
+                mask2: 'idiom_art/yibi_2_mask.png',
+                poem1: '翻開舊日帳冊，往昔誤會與欠帳令人愁眉',
+                poem2: '提筆一劃全數抹去，前嫌盡釋握手言和'
+            },
+            '江河日下': {
+                titlePos: 'right',
+                img1: 'idiom_art/jianghe_1.jpg',
+                img2: 'idiom_art/jianghe_2.jpg',
+                mask1: 'idiom_art/jianghe_1_mask.png',
+                mask2: 'idiom_art/jianghe_2_mask.png',
+                poem1: '往昔大江浩蕩寬廣，兩岸商船往來興盛',
+                poem2: '如今水量日漸枯竭低落，喻情勢一天不如一天'
+            },
+            '緊鑼密鼓': {
+                titlePos: 'left',
+                img1: 'idiom_art/jinluo_1.jpg',
+                img2: 'idiom_art/jinluo_2.jpg',
+                mask1: 'idiom_art/jinluo_1_mask.png',
+                mask2: 'idiom_art/jinluo_2_mask.png',
+                poem1: '後臺鑼聲急敲、鼓點密集，眾人加緊整備',
+                poem2: '大幕將啟萬事俱備，迎接盛大登場時刻'
+            },
+            '寡不敵眾': {
+                titlePos: 'left',
+                img1: 'idiom_art/guabu_1.jpg',
+                img2: 'idiom_art/guabu_2.jpg',
+                mask1: 'idiom_art/guabu_1_mask.png',
+                mask2: 'idiom_art/guabu_2_mask.png',
+                poem1: '僅剩兩人嚴陣防守，面對五人聯手逼近',
+                poem2: '人數懸殊終難抵擋，體會「寡不敵眾」之勢'
             }
         };
 
