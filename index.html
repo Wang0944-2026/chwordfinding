@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v14.6</title>
+    <title>國語詞語探索遊戲 v14.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -234,11 +234,6 @@
         .wc-stage-bleed { position: absolute; left: -4.737%; right: -4.737%; top: -8.431%; bottom: -8.431%; pointer-events: none; }
         .wc-frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
         #wc-canvas-1, #wc-canvas-2 { transition: opacity 0.72s cubic-bezier(0.4, 0, 0.2, 1); }
-        /* 第 3 軌：多圖連貫真動態影片＋多幀聯集輪廓羽化遮罩（路線 C） */
-        .wc-video-stage { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.28s ease; z-index: 3; }
-        .wc-video-stage.active { opacity: 1; visibility: visible; }
-        .wc-video-halo { position: absolute; inset: -1.6% -2.2%; background: #F7F1E5; opacity: 0.14; filter: blur(10px); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; pointer-events: none; }
-        .wc-video-player { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; pointer-events: none; }
         @keyframes wcGentlePush { 0% { transform: translate3d(0px, 0px, 0) scale(1.0); } 100% { transform: translate3d(-8px, -3px, 0) scale(1.045); } }
         @keyframes wcGentlePull { 0% { transform: translate3d(8px, -3px, 0) scale(1.045); } 100% { transform: translate3d(0px, 0px, 0) scale(1.0); } }
         .anim-kb-push { animation: wcGentlePush 6.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
@@ -704,7 +699,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 14.6 (v14.6)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.4 (v14.4)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -922,10 +917,6 @@
             <div class="wc-stage-bleed">
                 <canvas id="wc-canvas-1" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
                 <canvas id="wc-canvas-2" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
-            </div>
-            <div id="wc-video-stage" class="wc-video-stage" aria-hidden="true">
-                <div id="wc-video-halo" class="wc-video-halo"></div>
-                <video id="wc-video-player" class="wc-video-player" muted playsinline preload="metadata"></video>
             </div>
             <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
                 <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
@@ -1186,7 +1177,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v14.6';
+        const FRONTEND_VERSION = 'v14.4';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1245,7 +1236,6 @@
         let perfectWords = [];
         let quizStreak = 0;
         let idiomWcTimers = [];
-        let idiomWcVideoCleanup = null;
 
         // 暖莫蘭迪雙格水彩微動畫設定表（節奏 C：6.6 秒真實輪廓羽化＋直行松煙淡墨；未來補充新成語僅需加資料，零程式碼重寫）
         const IDIOM_WATERCOLOR_THEATER = {
@@ -1305,14 +1295,6 @@
             },
             '袖手旁觀': {
                 titlePos: 'left',
-                video: 'idiom_art/xiushou_story_anim.mp4',
-                poster: 'idiom_art/xiushou_story_poster.jpg',
-                mask: 'idiom_art/xiushou_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '眾人揮汗忙碌，唯獨雙手藏袖站在一旁' },
-                    { at: 5.0, text: '置身事外冷眼看，毫不伸手相助' }
-                ],
                 img1: 'idiom_art/xiushou_1.jpg',
                 img2: 'idiom_art/xiushou_2.jpg',
                 mask1: 'idiom_art/xiushou_1_mask.png',
@@ -1322,14 +1304,6 @@
             },
             '借花獻佛': {
                 titlePos: 'right',
-                video: 'idiom_art/jiehua_story_anim.mp4',
-                poster: 'idiom_art/jiehua_story_poster.jpg',
-                mask: 'idiom_art/jiehua_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '借來他人芳菲花束，誠心轉贈' },
-                    { at: 5.0, text: '借他人之物作人情，討好送禮' }
-                ],
                 img1: 'idiom_art/jiehua_1.jpg',
                 img2: 'idiom_art/jiehua_2.jpg',
                 mask1: 'idiom_art/jiehua_1_mask.png',
@@ -1339,16 +1313,6 @@
             },
             '削足適履': {
                 titlePos: 'right',
-                video: 'idiom_art/xuezu_story_anim.mp4',
-                poster: 'idiom_art/xuezu_story_poster.jpg',
-                mask: 'idiom_art/xuezu_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '喜得精緻新鞋，迫不及待試穿' },
-                    { at: 3.0, text: '鞋小腳大，怎麼用力都擠不進去' },
-                    { at: 5.5, text: '竟想削足遷就小鞋，荒謬又不知變通' },
-                    { at: 8.0, text: '量清腳寸換合腳鞋，切莫死板硬湊' }
-                ],
                 frameDurationMs: 2100,
                 frames: [
                     { img: 'idiom_art/xuezu_1.jpg', mask: 'idiom_art/xuezu_1_mask.png', poem: '喜得精緻新鞋，迫不及待試穿' },
@@ -1359,16 +1323,6 @@
             },
             '巾幗鬚眉': {
                 titlePos: 'right',
-                video: 'idiom_art/jinguo_story_anim.mp4',
-                poster: 'idiom_art/jinguo_story_poster.jpg',
-                mask: 'idiom_art/jinguo_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '「巾幗」指女子頭巾，溫婉端莊' },
-                    { at: 2.7, text: '「鬚眉」指男子，剛毅豪邁' },
-                    { at: 5.2, text: '她卸下羅巾換戎裝，氣宇軒昂' },
-                    { at: 7.5, text: '不讓鬚眉之才，英姿颯爽令人敬佩' }
-                ],
                 frameDurationMs: 2100,
                 frames: [
                     { img: 'idiom_art/jinguo_1.jpg', mask: 'idiom_art/jinguo_1_mask.png', poem: '「巾幗」指女子頭巾，溫婉端莊' },
@@ -1379,16 +1333,6 @@
             },
             '抽絲剝繭': {
                 titlePos: 'right',
-                video: 'idiom_art/chousi_story_anim.mp4',
-                poster: 'idiom_art/chousi_story_poster.jpg',
-                mask: 'idiom_art/chousi_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '從雪白蠶繭輕輕理出細絲' },
-                    { at: 3.0, text: '一層層撥開，線索漸漸分明' },
-                    { at: 5.5, text: '面對校園難題，依序細心推敲' },
-                    { at: 7.5, text: '抽絲剝繭分析，真相水落石出' }
-                ],
                 frameDurationMs: 2100,
                 frames: [
                     { img: 'idiom_art/chousi_1.jpg', mask: 'idiom_art/chousi_1_mask.png', poem: '從雪白蠶繭輕輕理出細絲' },
@@ -1399,16 +1343,6 @@
             },
             '一勞永逸': {
                 titlePos: 'right',
-                video: 'idiom_art/yilao_story_anim.mp4',
-                poster: 'idiom_art/yilao_story_poster.jpg',
-                mask: 'idiom_art/yilao_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '窗台天天滲水，反覆擦拭好辛苦' },
-                    { at: 3.0, text: '下定決心徹底檢修，一次做好' },
-                    { at: 5.5, text: '換上全新防水條，從根本解決' },
-                    { at: 8.0, text: '窗明几淨安心休憩，長久輕鬆無憂' }
-                ],
                 frameDurationMs: 2100,
                 frames: [
                     { img: 'idiom_art/yilao_1.jpg', mask: 'idiom_art/yilao_1_mask.png', poem: '窗台天天滲水，反覆擦拭好辛苦' },
@@ -1419,14 +1353,6 @@
             },
             '枕戈待旦': {
                 titlePos: 'left',
-                video: 'idiom_art/zhenge_story_anim.mp4',
-                poster: 'idiom_art/zhenge_story_poster.jpg',
-                mask: 'idiom_art/zhenge_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '「戈」是古兵器，夜裡枕戈警醒不鬆懈' },
-                    { at: 5.5, text: '「旦」即天亮，晨光初破仍堅守待命' }
-                ],
                 img1: 'idiom_art/zhenge_1.jpg',
                 img2: 'idiom_art/zhenge_2.jpg',
                 mask1: 'idiom_art/zhenge_1_mask.png',
@@ -1436,14 +1362,6 @@
             },
             '膝下猶虛': {
                 titlePos: 'right',
-                video: 'idiom_art/xixia_story_anim.mp4',
-                poster: 'idiom_art/xixia_story_poster.jpg',
-                mask: 'idiom_art/xixia_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '年歲漸長，膝前卻空蕩無兒女相伴' },
-                    { at: 4.0, text: '滿院寂靜，望著鄰家孩童倍感孤單' }
-                ],
                 img1: 'idiom_art/xixia_1.jpg',
                 img2: 'idiom_art/xixia_2.jpg',
                 mask1: 'idiom_art/xixia_1_mask.png',
@@ -1453,14 +1371,6 @@
             },
             '生靈塗炭': {
                 titlePos: 'right',
-                video: 'idiom_art/shengling_story_anim.mp4',
-                poster: 'idiom_art/shengling_story_poster.jpg',
-                mask: 'idiom_art/shengling_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '「塗」指泥沼、「炭」喻火熱，百姓困苦不堪' },
-                    { at: 4.5, text: '連災困厄亟待賑濟，願萬民早獲安居' }
-                ],
                 img1: 'idiom_art/shengling_1.jpg',
                 img2: 'idiom_art/shengling_2.jpg',
                 mask1: 'idiom_art/shengling_1_mask.png',
@@ -1470,14 +1380,6 @@
             },
             '權衡輕重': {
                 titlePos: 'left',
-                video: 'idiom_art/quanheng_story_anim.mp4',
-                poster: 'idiom_art/quanheng_story_poster.jpg',
-                mask: 'idiom_art/quanheng_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '「權」是秤錘、「衡」為秤桿，細測輕重' },
-                    { at: 5.0, text: '比較利害緩急，方能做出明智決定' }
-                ],
                 img1: 'idiom_art/quanheng_1.jpg',
                 img2: 'idiom_art/quanheng_2.jpg',
                 mask1: 'idiom_art/quanheng_1_mask.png',
@@ -1487,14 +1389,6 @@
             },
             '進退維谷': {
                 titlePos: 'right',
-                video: 'idiom_art/jintui_story_anim.mp4',
-                poster: 'idiom_art/jintui_story_poster.jpg',
-                mask: 'idiom_art/jintui_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '前方深谷阻路，回首退路亦遭落石封斷' },
-                    { at: 5.5, text: '進退皆難、無路可走，陷入兩難困境' }
-                ],
                 img1: 'idiom_art/jintui_1.jpg',
                 img2: 'idiom_art/jintui_2.jpg',
                 mask1: 'idiom_art/jintui_1_mask.png',
@@ -1504,14 +1398,6 @@
             },
             '天壤之別': {
                 titlePos: 'right',
-                video: 'idiom_art/tianrang_story_anim.mp4',
-                poster: 'idiom_art/tianrang_story_poster.jpg',
-                mask: 'idiom_art/tianrang_story_anim_mask.png',
-                durationSec: 10.0,
-                cues: [
-                    { at: 0.0, text: '「壤」即大地，天高雲闊與低塵相隔千里' },
-                    { at: 5.8, text: '兩者懸殊至極，宛如天與地般不同' }
-                ],
                 img1: 'idiom_art/tianrang_1.jpg',
                 img2: 'idiom_art/tianrang_2.jpg',
                 mask1: 'idiom_art/tianrang_1_mask.png',
@@ -1709,7 +1595,7 @@
             return p;
         }
 
-        // 三軌設定正規化：支援 2 格繪本 ({img1,img2})、4 格無字水彩漫畫 ({frames}) 與第 3 軌連貫影片 ({video,poster,mask,cues})
+        // 雙軌設定正規化：同時支援既有 2 格繪本 ({img1,img2,...}) 與新 4 格無字水彩漫畫 ({frames:[...]})
         function normalizeIdiomTheaterConfig(cfg) {
             if (!cfg) return null;
             let frames = [];
@@ -1725,65 +1611,36 @@
                     frames.push({ img: cfg.img2, mask: cfg.mask2, poem: cfg.poem2 || '' });
                 }
             }
+            if (frames.length === 0) return null;
 
-            let framesNorm = null;
-            if (frames.length > 0) {
-                const isMultiPanel = frames.length >= 3;
-                let startTimes = [0];
-                let totalMs = 6600;
-                let poemStartMs = 680;
+            const isMultiPanel = frames.length >= 3;
+            let startTimes = [0];
+            let totalMs = 6600;
+            let poemStartMs = 680;
 
-                if (isMultiPanel) {
-                    const stepMs = Number(cfg.frameDurationMs) > 0 ? Number(cfg.frameDurationMs) : 2100;
-                    startTimes = frames.map((_, idx) => idx * stepMs);
-                    totalMs = frames.length * stepMs + 200; // 4 格預設 8600ms
-                    poemStartMs = 560;
-                } else if (frames.length === 2) {
-                    startTimes = [0, 3000];
-                    totalMs = 6600;
-                    poemStartMs = 680;
-                } else {
-                    startTimes = [0];
-                    totalMs = 4500;
-                    poemStartMs = 560;
-                }
-
-                framesNorm = {
-                    mode: 'frames',
-                    titlePos: cfg.titlePos === 'left' ? 'left' : 'right',
-                    frames,
-                    isMultiPanel,
-                    startTimes,
-                    totalMs,
-                    poemStartMs
-                };
+            if (isMultiPanel) {
+                const stepMs = Number(cfg.frameDurationMs) > 0 ? Number(cfg.frameDurationMs) : 2100;
+                startTimes = frames.map((_, idx) => idx * stepMs);
+                totalMs = frames.length * stepMs + 200; // 4 格預設 8600ms
+                poemStartMs = 560;
+            } else if (frames.length === 2) {
+                startTimes = [0, 3000];
+                totalMs = 6600;
+                poemStartMs = 680;
+            } else {
+                startTimes = [0];
+                totalMs = 4500;
+                poemStartMs = 560;
             }
 
-            if (cfg.video && cfg.mask) {
-                let cues = Array.isArray(cfg.cues)
-                    ? cfg.cues
-                        .filter(c => c && typeof c.text === 'string' && c.text.trim())
-                        .map(c => ({ at: Math.max(0, Number(c.at) || 0), text: c.text }))
-                        .sort((a, b) => a.at - b.at)
-                    : [];
-                if (cues.length === 0) {
-                    const fallbackPoem = cfg.poem || (frames[0] && frames[0].poem) || '';
-                    if (fallbackPoem) cues = [{ at: 0, text: fallbackPoem }];
-                }
-                const durationSec = Number(cfg.durationSec) > 0 ? Number(cfg.durationSec) : 10.0;
-                return {
-                    mode: 'video',
-                    titlePos: cfg.titlePos === 'left' ? 'left' : 'right',
-                    video: cfg.video,
-                    poster: cfg.poster || '',
-                    mask: cfg.mask,
-                    durationSec,
-                    cues,
-                    fallback: framesNorm
-                };
-            }
-
-            return framesNorm;
+            return {
+                titlePos: cfg.titlePos === 'left' ? 'left' : 'right',
+                frames,
+                isMultiPanel,
+                startTimes,
+                totalMs,
+                poemStartMs
+            };
         }
 
         function updateIdiomWcStepDots(dotsEl, activeIdx) {
@@ -1803,12 +1660,6 @@
             if (list.length === 0) return;
             setTimeout(() => {
                 list.forEach(norm => {
-                    if (norm.mode === 'video') {
-                        // 影片軌僅輕量預載海報與聯集遮罩，避免預先抓取多支 MP4 浪費頻寬
-                        if (norm.poster) { const imgP = new Image(); imgP.src = norm.poster; }
-                        if (norm.mask) { const imgM = new Image(); imgM.src = norm.mask; }
-                        return;
-                    }
                     norm.frames.forEach(f => {
                         ensureWatercolorFrameReady(f.img, f.mask).catch(() => {});
                     });
@@ -1821,22 +1672,7 @@
             idiomWcTimers = [];
         }
 
-        function resetIdiomWcVideo() {
-            if (typeof idiomWcVideoCleanup === 'function') {
-                const fn = idiomWcVideoCleanup;
-                idiomWcVideoCleanup = null;
-                fn();
-            }
-            const videoStage = document.getElementById('wc-video-stage');
-            const videoEl = document.getElementById('wc-video-player');
-            if (videoStage) videoStage.classList.remove('active');
-            if (videoEl) {
-                try { videoEl.pause(); } catch (e) {}
-            }
-        }
-
         function resetIdiomWcCanvases() {
-            resetIdiomWcVideo();
             const c1 = document.getElementById('wc-canvas-1');
             const c2 = document.getElementById('wc-canvas-2');
             const dustLayer = document.getElementById('wc-dust-layer');
@@ -1856,10 +1692,6 @@
         function dismissIdiomWatercolor() {
             const dismissSeq = ++idiomWcPlaySeq;
             clearIdiomWcTimers();
-            const videoEl = document.getElementById('wc-video-player');
-            if (videoEl) {
-                try { videoEl.pause(); } catch (e) {}
-            }
             const ov = document.getElementById('idiom-wc-overlay');
             if (ov) ov.classList.remove('show');
             idiomWcTimers.push(setTimeout(() => {
@@ -1882,9 +1714,39 @@
             maybePlayIdiomWatercolor(currentModalWord.word);
         }
 
-        function playIdiomWatercolorFrames(norm, playSeq, els) {
-            const { ov, c1, c2, dustLayer, inkTitleWrap, bar, stepDots } = els;
+        function maybePlayIdiomWatercolor(wordStr) {
+            const norm = normalizeIdiomTheaterConfig(IDIOM_WATERCOLOR_THEATER[wordStr]);
+            const ov = document.getElementById('idiom-wc-overlay');
+            const c1 = document.getElementById('wc-canvas-1');
+            const c2 = document.getElementById('wc-canvas-2');
+            const dustLayer = document.getElementById('wc-dust-layer');
+            const inkTitleWrap = document.getElementById('wc-ink-title-wrap');
+            const wordLabel = document.getElementById('wc-word-label');
+            const poem = document.getElementById('idiom-wc-poem');
+            const bar = document.getElementById('idiom-wc-bar');
+            const stepDots = document.getElementById('idiom-wc-step-dots');
             if (!norm || !ov || !c1 || !c2) return;
+
+            const playSeq = ++idiomWcPlaySeq;
+            clearIdiomWcTimers();
+
+            // 同步徹底歸零雙畫布與所有動畫狀態（HTML 真實 reflow，保證重播絕不閃現後格）
+            resetIdiomWcCanvases();
+            if (wordLabel) wordLabel.textContent = wordStr;
+            if (inkTitleWrap) {
+                inkTitleWrap.classList.toggle('pos-left', norm.titlePos === 'left');
+                inkTitleWrap.classList.toggle('pos-right', norm.titlePos !== 'left');
+                inkTitleWrap.classList.remove('ink-on', 'text-on');
+            }
+            if (poem) {
+                poem.classList.remove('wc-poem-enter');
+                poem.classList.add('wc-poem-hidden');
+                poem.textContent = '';
+            }
+            if (bar) {
+                bar.style.animation = 'none';
+                bar.style.transform = 'scaleX(0)';
+            }
             if (stepDots) {
                 if (norm.isMultiPanel) {
                     stepDots.innerHTML = norm.frames.map(() => '<span class="wc-step-dot"></span>').join('');
@@ -1895,6 +1757,7 @@
                     stepDots.classList.remove('show');
                 }
             }
+            void ov.offsetWidth;
 
             const framePromises = norm.frames.map(f => {
                 const p = ensureWatercolorFrameReady(f.img, f.mask);
@@ -2000,185 +1863,6 @@
             }).catch(() => {
                 if (playSeq === idiomWcPlaySeq) dismissIdiomWatercolor();
             });
-        }
-
-        function maybePlayIdiomWatercolor(wordStr) {
-            const norm = normalizeIdiomTheaterConfig(IDIOM_WATERCOLOR_THEATER[wordStr]);
-            const ov = document.getElementById('idiom-wc-overlay');
-            const c1 = document.getElementById('wc-canvas-1');
-            const c2 = document.getElementById('wc-canvas-2');
-            const videoStage = document.getElementById('wc-video-stage');
-            const videoHalo = document.getElementById('wc-video-halo');
-            const videoEl = document.getElementById('wc-video-player');
-            const dustLayer = document.getElementById('wc-dust-layer');
-            const inkTitleWrap = document.getElementById('wc-ink-title-wrap');
-            const wordLabel = document.getElementById('wc-word-label');
-            const poem = document.getElementById('idiom-wc-poem');
-            const bar = document.getElementById('idiom-wc-bar');
-            const stepDots = document.getElementById('idiom-wc-step-dots');
-            if (!norm || !ov || !c1 || !c2) return;
-
-            const els = { ov, c1, c2, dustLayer, inkTitleWrap, bar, stepDots };
-            const playSeq = ++idiomWcPlaySeq;
-            clearIdiomWcTimers();
-
-            // 同步徹底歸零雙畫布、影片層與所有動畫狀態（HTML 真實 reflow，保證重播絕不閃現後格）
-            resetIdiomWcCanvases();
-            if (wordLabel) wordLabel.textContent = wordStr;
-            if (inkTitleWrap) {
-                inkTitleWrap.classList.toggle('pos-left', norm.titlePos === 'left');
-                inkTitleWrap.classList.toggle('pos-right', norm.titlePos !== 'left');
-                inkTitleWrap.classList.remove('ink-on', 'text-on');
-            }
-            if (poem) {
-                poem.classList.remove('wc-poem-enter');
-                poem.classList.add('wc-poem-hidden');
-                poem.textContent = '';
-            }
-            if (bar) {
-                bar.style.animation = 'none';
-                bar.style.transform = 'scaleX(0)';
-            }
-            void ov.offsetWidth;
-
-            const prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-            if (norm.mode === 'video' && prefersReduced && norm.fallback) {
-                playIdiomWatercolorFrames(norm.fallback, playSeq, els);
-                return;
-            }
-
-            if (norm.mode === 'video' && videoStage && videoEl) {
-                const maskVal = `url('${norm.mask}')`;
-                if (videoHalo) {
-                    videoHalo.style.webkitMaskImage = maskVal;
-                    videoHalo.style.maskImage = maskVal;
-                }
-                videoEl.style.webkitMaskImage = maskVal;
-                videoEl.style.maskImage = maskVal;
-                videoEl.poster = norm.poster || '';
-                if (videoEl.getAttribute('src') !== norm.video) {
-                    videoEl.setAttribute('src', norm.video);
-                    videoEl.load();
-                } else {
-                    try { videoEl.currentTime = 0; } catch (e) {}
-                }
-
-                if (stepDots) {
-                    if (norm.cues.length >= 2) {
-                        stepDots.innerHTML = norm.cues.map(() => '<span class="wc-step-dot"></span>').join('');
-                        stepDots.classList.add('show');
-                        updateIdiomWcStepDots(stepDots, 0);
-                    } else {
-                        stepDots.innerHTML = '';
-                        stepDots.classList.remove('show');
-                    }
-                }
-
-                let activeCueIdx = -1;
-                let barStarted = false;
-                let fallbackTriggered = false;
-
-                const startBar = () => {
-                    if (barStarted || playSeq !== idiomWcPlaySeq) return;
-                    barStarted = true;
-                    const durSec = (Number.isFinite(videoEl.duration) && videoEl.duration > 0.5)
-                        ? videoEl.duration
-                        : norm.durationSec;
-                    if (bar) {
-                        bar.style.animation = 'none';
-                        bar.style.transform = '';
-                        void bar.offsetWidth;
-                        bar.style.animation = `wcBarRun ${Math.round(durSec * 1000)}ms linear forwards`;
-                    }
-                    idiomWcTimers.push(setTimeout(() => {
-                        if (playSeq === idiomWcPlaySeq) dismissIdiomWatercolor();
-                    }, Math.round(durSec * 1000) + 1800));
-                };
-
-                const onLoadedMeta = () => { startBar(); };
-                const onTimeUpdate = () => {
-                    if (playSeq !== idiomWcPlaySeq || norm.cues.length === 0) return;
-                    const t = videoEl.currentTime || 0;
-                    let idx = 0;
-                    for (let i = 0; i < norm.cues.length; i++) {
-                        if (t >= norm.cues[i].at) idx = i;
-                    }
-                    if (idx !== activeCueIdx && activeCueIdx !== -1) {
-                        activeCueIdx = idx;
-                        setIdiomWcPoem(norm.cues[idx].text);
-                        if (norm.cues.length >= 2) updateIdiomWcStepDots(stepDots, idx);
-                    }
-                };
-                const onEnded = () => {
-                    if (playSeq !== idiomWcPlaySeq) return;
-                    idiomWcTimers.push(setTimeout(() => {
-                        if (playSeq === idiomWcPlaySeq) dismissIdiomWatercolor();
-                    }, 650));
-                };
-                const onError = () => {
-                    if (fallbackTriggered || playSeq !== idiomWcPlaySeq) return;
-                    fallbackTriggered = true;
-                    resetIdiomWcVideo();
-                    if (norm.fallback) {
-                        playIdiomWatercolorFrames(norm.fallback, playSeq, els);
-                    } else {
-                        dismissIdiomWatercolor();
-                    }
-                };
-
-                idiomWcVideoCleanup = () => {
-                    videoEl.removeEventListener('loadedmetadata', onLoadedMeta);
-                    videoEl.removeEventListener('timeupdate', onTimeUpdate);
-                    videoEl.removeEventListener('ended', onEnded);
-                    videoEl.removeEventListener('error', onError);
-                };
-
-                videoEl.addEventListener('loadedmetadata', onLoadedMeta);
-                videoEl.addEventListener('timeupdate', onTimeUpdate);
-                videoEl.addEventListener('ended', onEnded);
-                videoEl.addEventListener('error', onError);
-
-                videoStage.classList.add('active');
-                requestAnimationFrame(() => {
-                    if (playSeq !== idiomWcPlaySeq) return;
-                    ov.classList.add('show');
-                });
-
-                const playPromise = videoEl.play();
-                if (playPromise && typeof playPromise.catch === 'function') {
-                    playPromise.catch(() => {
-                        // 若自動播放遭阻擋且有靜態備援，則無縫退回畫布軌
-                        if (playSeq === idiomWcPlaySeq && videoEl.paused && norm.fallback && !fallbackTriggered) {
-                            onError();
-                        }
-                    });
-                }
-
-                if (videoEl.readyState >= 1) {
-                    startBar();
-                } else {
-                    idiomWcTimers.push(setTimeout(startBar, 900));
-                }
-
-                // 書法二連韻律 (340ms 揮墨 → 520ms 出字)＋初始第 1 句字幕
-                idiomWcTimers.push(setTimeout(() => {
-                    if (playSeq === idiomWcPlaySeq && inkTitleWrap) inkTitleWrap.classList.add('ink-on');
-                }, 340));
-                idiomWcTimers.push(setTimeout(() => {
-                    if (playSeq === idiomWcPlaySeq && inkTitleWrap) inkTitleWrap.classList.add('text-on');
-                }, 520));
-                idiomWcTimers.push(setTimeout(() => {
-                    if (playSeq !== idiomWcPlaySeq) return;
-                    if (norm.cues[0]) {
-                        activeCueIdx = 0;
-                        setIdiomWcPoem(norm.cues[0].text);
-                        if (norm.cues.length >= 2) updateIdiomWcStepDots(stepDots, 0);
-                    }
-                }, 500));
-                return;
-            }
-
-            playIdiomWatercolorFrames(norm, playSeq, els);
         }
 
         function spawnGoldOrbToTag(cells, wordStr) {
