@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>各單元成語微動畫總覽檢視器 — v14.9</title>
+    <style>
+        :root {
+            --bg-base: #F6F1E8;
+            --bg-dot: #EBE2D3;
+            --panel-bg: #FFFDF8;
+            --panel-border: #E1D6C5;
+            --ink-main: #4A4035;
+            --ink-sub: #7E7162;
+            --accent: #A97E49;
+            --accent-deep: #855F31;
+            --accent-soft: #F3E7D2;
+            --badge-2: #EEF2EC;
+            --badge-2-txt: #526B4F;
+            --badge-3: #EAF1F6;
+            --badge-3-txt: #3E607A;
+            --badge-4: #F8EFE1;
+            --badge-4-txt: #8A5D2A;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+            color: var(--ink-main);
+            background-color: var(--bg-base);
+            background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+            background-size: 26px 26px;
+        }
+        .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+        .top-header {
+            background: var(--panel-bg);
+            border: 2px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 20px 24px;
+            box-shadow: 0 8px 24px rgba(105, 84, 52, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .title-block h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+            font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif;
+            color: #3E3328;
+            letter-spacing: 0.04em;
+        }
+        .title-meta {
+            margin-top: 6px;
+            font-size: 0.9rem;
+            color: var(--ink-sub);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .stat-pill {
+            background: var(--accent-soft);
+            color: var(--accent-deep);
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .search-input {
+            width: 220px;
+            max-width: 100%;
+            padding: 9px 14px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--panel-border);
+            background: #FCF9F2;
+            color: var(--ink-main);
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(169, 126, 73, 0.16); }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--panel-border);
+            background: #FFFFFF;
+            color: var(--ink-main);
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+        .btn:hover { background: #F5EFE3; transform: translateY(-1px); }
+        .btn-primary {
+            background: linear-gradient(135deg, #B88A52, #9B703D);
+            border-color: #8F6432;
+            color: #FFFDF8;
+            box-shadow: 0 3px 10px rgba(133, 95, 49, 0.22);
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, #A97D47, #8C6332); color: #FFFDF8; }
+        .filter-bar { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .filter-pill {
+            border: 1.5px solid var(--panel-border);
+            background: rgba(255, 253, 248, 0.9);
+            color: var(--ink-main);
+            padding: 7px 14px;
+            border-radius: 9999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .filter-pill:hover { background: var(--accent-soft); border-color: #D2BA96; }
+        .filter-pill.active { background: var(--ink-main); color: #FFFDF8; border-color: var(--ink-main); box-shadow: 0 3px 8px rgba(74, 64, 53, 0.2); }
+        .filter-count { font-size: 0.76rem; padding: 1px 7px; border-radius: 9999px; background: rgba(169, 126, 73, 0.14); color: var(--accent-deep); }
+        .filter-pill.active .filter-count { background: rgba(255, 253, 248, 0.22); color: #FFFDF8; }
+        .grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+        .card {
+            background: var(--panel-bg);
+            border: 1.5px solid var(--panel-border);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 14px rgba(105, 84, 52, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .card:hover { transform: translateY(-4px); border-color: #C9A978; box-shadow: 0 12px 28px rgba(105, 84, 52, 0.14); }
+        .card-thumb-wrap { position: relative; aspect-ratio: 16 / 9; background: #EFE7D8; overflow: hidden; }
+        .card-thumb { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+        .card:hover .card-thumb { transform: scale(1.04); }
+        .card-play-hint {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            background: rgba(58, 48, 38, 0.72);
+            color: #FFFDF8;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+        .card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .card-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #3E3328; font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif; letter-spacing: 0.06em; }
+        .frame-badge { font-size: 0.74rem; font-weight: 700; padding: 2px 9px; border-radius: 9999px; white-space: nowrap; }
+        .frame-badge.f2 { background: var(--badge-2); color: var(--badge-2-txt); }
+        .frame-badge.f3 { background: var(--badge-3); color: var(--badge-3-txt); }
+        .frame-badge.f4 { background: var(--badge-4); color: var(--badge-4-txt); }
+        .card-meaning { margin: 0; font-size: 0.85rem; line-height: 1.5; color: #6B5E50; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .card-tags { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 5px; }
+        .unit-tag { font-size: 0.72rem; color: var(--ink-sub); background: #F4EFE5; border: 1px solid #E6DDCD; padding: 2px 8px; border-radius: 9999px; }
+        .empty-state { grid-column: 1 / -1; text-align: center; padding: 48px 20px; color: var(--ink-sub); font-size: 1rem; background: var(--panel-bg); border: 1.5px dashed var(--panel-border); border-radius: 20px; }
+        .footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: #9A8D7D; }
+
+        /* 全螢幕動態水彩劇場（與主遊戲 v14.9 同引擎，零圓點符號） */
+        #idiom-wc-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(250, 246, 238, 0.92);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            padding: 18px 16px 86px;
+        }
+        #idiom-wc-overlay.show { opacity: 1; pointer-events: auto; }
+        .idiom-wc-canvas-wrap {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: min(86vw, calc(74dvh * 16 / 9), 1200px);
+            max-height: 74dvh;
+            container-type: inline-size;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            transform: translate3d(0, 0, 0) scale(0.98);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #idiom-wc-overlay.show .idiom-wc-canvas-wrap { transform: translate3d(0, 0, 0) scale(1); }
+        .wc-stage-bleed { position: absolute; left: -4.737%; right: -4.737%; top: -8.431%; bottom: -8.431%; pointer-events: none; }
+        .wc-frame-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; transform: translate3d(0, 0, 0); backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+        #wc-canvas-1, #wc-canvas-2 { transition: opacity 0.72s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes wcGentlePush { 0% { transform: translate3d(0px, 0px, 0) scale(1.0); } 100% { transform: translate3d(-8px, -3px, 0) scale(1.045); } }
+        @keyframes wcGentlePull { 0% { transform: translate3d(8px, -3px, 0) scale(1.045); } 100% { transform: translate3d(0px, 0px, 0) scale(1.0); } }
+        .anim-kb-push { animation: wcGentlePush 6.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+        .anim-kb-pull { animation: wcGentlePull 4.2s cubic-bezier(0.25, 0.1, 0.25, 1) forwards; }
+        .wc-gold-close-btn {
+            position: fixed;
+            top: clamp(14px, 2.2vh, 24px);
+            right: clamp(16px, 2.4vw, 28px);
+            z-index: 140;
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            background: rgba(255, 253, 248, 0.78);
+            border: 1.5px solid rgba(184, 146, 89, 0.68);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.16s;
+        }
+        .wc-gold-close-btn:hover { background: #F5EBD8; transform: scale(1.06); }
+        .wc-index-pill {
+            position: fixed;
+            top: clamp(16px, 2.4vh, 26px);
+            left: clamp(16px, 2.4vw, 28px);
+            z-index: 140;
+            background: rgba(255, 253, 248, 0.85);
+            border: 1px solid rgba(184, 146, 89, 0.5);
+            color: #6B573B;
+            padding: 5px 14px;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+        .wc-ink-title-wrap { position: absolute; top: 5.5%; width: clamp(54px, 9.2cqw, 102px); height: clamp(148px, 26.5cqw, 290px); z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+        .wc-ink-title-wrap.pos-right { right: 3.5%; left: auto; }
+        .wc-ink-title-wrap.pos-left { left: 3.5%; right: auto; }
+        .wc-ink-splash-clip { position: absolute; inset: 0; clip-path: inset(0 0 100% 0); opacity: 0; transition: clip-path 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease; will-change: clip-path, opacity; }
+        .wc-ink-title-wrap.ink-on .wc-ink-splash-clip { clip-path: inset(0 0 0% 0); opacity: 1; }
+        .wc-ink-splash-svg { width: 100%; height: 100%; overflow: visible; transform: translateZ(0); display: block; }
+        .wc-vertical-idiom-text { writing-mode: vertical-rl; text-orientation: upright; font-family: 'Songti TC', 'Noto Serif TC', 'PMingLiU', serif; font-size: clamp(17px, 2.95cqw, 34px); letter-spacing: 0.26em; line-height: 1; color: #FAF6EE; text-shadow: 0 1px 5px rgba(56, 48, 40, 0.45); opacity: 0; transform: translate3d(0, -6px, 0); transition: opacity 0.48s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+        .wc-ink-title-wrap.text-on .wc-vertical-idiom-text { opacity: 1; transform: translate3d(0, 0, 0); }
+        .wc-poetic-wrap { pointer-events: none; position: absolute; left: 0; right: 0; bottom: clamp(-14px, -1.2vh, -6px); z-index: 22; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 16px; }
+        .wc-feather-poem-text { font-family: 'Songti TC', 'Noto Serif TC', 'PingFang TC', serif; font-size: clamp(15px, 2.25cqw, 26px); letter-spacing: 0.16em; font-weight: 600; color: #463e35; margin: 0; text-shadow: 0 0 10px rgba(250, 246, 238, 1), 0 0 22px rgba(250, 246, 238, 0.98), 0 2px 32px rgba(250, 246, 238, 0.96); }
+        @keyframes wcPoemFade { 0% { opacity: 0; transform: translate3d(0, 5px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
+        .wc-poem-enter { animation: wcPoemFade 0.55s ease-out forwards; }
+        .wc-poem-hidden { opacity: 0; }
+        .wc-fine-bar-track { margin-top: 6px; width: 20cqw; max-width: 152px; min-width: 88px; height: 2px; border-radius: 9999px; background: rgba(203, 181, 143, 0.35); overflow: hidden; }
+        @keyframes wcBarRun { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+        .wc-fine-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: rgba(184, 146, 89, 0.85); will-change: transform; }
+        .wc-dust-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; transition: opacity 0.8s ease; }
+        @keyframes wcDustFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.25; } 50% { transform: translate3d(12px, -10px, 0) scale(1.2); opacity: 0.78; } }
+        .wc-dust-dot { position: absolute; border-radius: 9999px; background: radial-gradient(circle, rgba(255, 246, 208, 0.95) 0%, rgba(255, 233, 166, 0.45) 55%, rgba(255, 233, 166, 0) 100%); animation: wcDustFloat 3.6s ease-in-out infinite; }
+        .viewer-dock { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 140; width: min(94vw, 960px); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .viewer-meaning { font-size: 0.9rem; color: #5C4E3F; background: rgba(255, 253, 248, 0.9); border: 1px solid rgba(184, 146, 89, 0.35); padding: 6px 16px; border-radius: 14px; text-align: center; max-width: 100%; line-height: 1.45; }
+        .viewer-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+        .ctrl-btn { padding: 7px 14px; border-radius: 9999px; border: 1.5px solid rgba(184, 146, 89, 0.55); background: rgba(255, 253, 248, 0.94); color: #4A3E31; font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s ease; }
+        .ctrl-btn:hover { background: #F5EBD8; }
+        .ctrl-btn.is-on { background: #8B6435; color: #FFFDF8; border-color: #795428; }
+        .viewer-err { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(255, 253, 248, 0.95); border: 1.5px solid #D9B794; padding: 16px 22px; border-radius: 16px; color: #7A4B2A; font-weight: 700; display: none; z-index: 30; }
+        .viewer-err.show { display: block; }
+        @media (prefers-reduced-motion: reduce) {
+            .anim-kb-push, .anim-kb-pull, .wc-dust-dot { animation: none !important; }
+            .idiom-wc-canvas-wrap { transform: none !important; transition: none !important; }
+            .wc-ink-splash-clip { transition: opacity 0.25s ease !important; clip-path: inset(0 0 0% 0) !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header class="top-header">
+            <div class="title-block">
+                <h1>各單元成語微動畫總覽檢視器</h1>
+                <div class="title-meta">
+                    <span class="stat-pill">共 29 則微動畫</span>
+                    <span class="stat-pill">涵蓋 8 個單元</span>
+                    <span>無須登入・點擊任意卡片即可動態播放</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <input id="search-input" class="search-input" type="search" placeholder="搜尋成語或釋義..." aria-label="搜尋成語或釋義">
+                <button id="play-unit-btn" class="btn btn-primary" type="button">▶ 連續播放本單元</button>
+                <a class="btn" href="./index.html">← 返回找字遊戲</a>
+            </div>
+        </header>
+
+        <nav id="filter-bar" class="filter-bar" aria-label="單元篩選"></nav>
+
+        <main id="card-grid" class="grid"></main>
+
+        <footer class="footer">大榮老師製作 © 2026 | 成語微動畫檢視器（同步主程式 v14.9）</footer>
+    </div>
+
+    <div id="idiom-wc-overlay" role="dialog" aria-modal="true" aria-label="成語微動畫動態播放器">
+        <div id="wc-index-pill" class="wc-index-pill">1 / 1</div>
+        <button id="wc-close-btn" class="wc-gold-close-btn" type="button" aria-label="關閉動畫" title="關閉 (Esc)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#855F31" stroke-width="1.8" stroke-linecap="round">
+                <line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/>
+            </svg>
+        </button>
+
+        <div class="idiom-wc-canvas-wrap">
+            <div class="wc-stage-bleed">
+                <canvas id="wc-canvas-1" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+                <canvas id="wc-canvas-2" width="1120" height="672" class="wc-frame-canvas" style="opacity: 0; visibility: hidden;"></canvas>
+            </div>
+            <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
+                <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
+                <span class="wc-dust-dot" style="left:65%; top:41%; width:6px; height:6px; animation-delay:0.9s;"></span>
+                <span class="wc-dust-dot" style="left:74%; top:49%; width:5.5px; height:5.5px; animation-delay:1.9s;"></span>
+            </div>
+            <div id="wc-ink-title-wrap" class="wc-ink-title-wrap pos-right">
+                <div class="wc-ink-splash-clip" aria-hidden="true">
+                    <svg viewBox="0 0 110 260" class="wc-ink-splash-svg">
+                        <defs>
+                            <filter id="sumi-bleed" x="-25%" y="-15%" width="150%" height="130%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="7" result="noise"/>
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" result="disp"/>
+                                <feGaussianBlur in="disp" stdDeviation="1.0"/>
+                            </filter>
+                        </defs>
+                        <path d="M55,10 C78,12 94,36 88,68 C82,102 96,138 89,172 C83,204 88,236 66,248 C46,258 24,244 20,214 C16,184 22,150 16,118 C10,84 18,46 32,24 C39,14 47,9 55,10 Z" fill="#7D7265" opacity="0.34" filter="url(#sumi-bleed)"/>
+                        <path d="M56,22 C73,24 81,46 77,80 C74,114 82,148 75,180 C69,208 71,226 55,232 C39,237 30,218 29,188 C28,158 23,126 28,92 C32,60 39,20 56,22 Z" fill="#4B433B" opacity="0.72" filter="url(#sumi-bleed)"/>
+                        <circle cx="92" cy="40" r="4.4" fill="#5D5349" opacity="0.46" filter="url(#sumi-bleed)"/>
+                        <circle cx="100" cy="54" r="2.2" fill="#6F6458" opacity="0.42"/>
+                        <circle cx="17" cy="70" r="3.6" fill="#5F554B" opacity="0.44" filter="url(#sumi-bleed)"/>
+                        <circle cx="12" cy="84" r="1.8" fill="#786D61" opacity="0.38"/>
+                        <circle cx="94" cy="196" r="3.4" fill="#5D5349" opacity="0.40" filter="url(#sumi-bleed)"/>
+                        <circle cx="18" cy="212" r="2.8" fill="#6B6054" opacity="0.38"/>
+                        <ellipse cx="86" cy="222" rx="4.2" ry="2.4" fill="#7D7265" opacity="0.35" transform="rotate(-16 86 222)"/>
+                    </svg>
+                </div>
+                <div id="wc-word-label" class="wc-vertical-idiom-text" style="position:relative; z-index:10; font-weight:700; padding-top:4px;"></div>
+            </div>
+            <div class="wc-poetic-wrap">
+                <p id="idiom-wc-poem" class="wc-feather-poem-text wc-poem-hidden"></p>
+                <div class="wc-fine-bar-track">
+                    <div id="idiom-wc-bar" class="wc-fine-bar-fill"></div>
+                </div>
+            </div>
+            <div id="viewer-err" class="viewer-err">圖片資源載入失敗，請確認本網頁與圖檔資料夾位於同一目錄下。</div>
+        </div>
+
+        <div class="viewer-dock">
+            <div id="viewer-meaning" class="viewer-meaning"></div>
+            <div class="viewer-controls">
+                <button id="ctrl-prev" class="ctrl-btn" type="button">◀ 上一則</button>
+                <button id="ctrl-replay" class="ctrl-btn" type="button">🎬 重播</button>
+                <button id="ctrl-next" class="ctrl-btn" type="button">下一則 ▶</button>
+                <button id="ctrl-autoplay" class="ctrl-btn" type="button" aria-pressed="false">連續播放：關</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ALL_ANIMATIONS = [{"word": "一勞永逸", "meaning": "經過一次的勞苦解決問題，就能獲得長久或永久的舒適與安逸。", "units": ["第七～八課 生字延伸成語", "第七課 明智的抉擇"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/yilao_1.jpg", "mask": "idiom_art/yilao_1_mask.png", "poem": "窗台天天滲水，反覆擦拭好辛苦"}, {"img": "idiom_art/yilao_2.jpg", "mask": "idiom_art/yilao_2_mask.png", "poem": "下定決心徹底檢修，一次做好"}, {"img": "idiom_art/yilao_3.jpg", "mask": "idiom_art/yilao_3_mask.png", "poem": "換上全新防水條，從根本解決"}, {"img": "idiom_art/yilao_4.jpg", "mask": "idiom_art/yilao_4_mask.png", "poem": "窗明几淨安心休憩，長久輕鬆無憂"}]}, {"word": "削足適履", "meaning": "比喻不顧實際情況與需要，拘泥成例或硬性規格而勉強遷就，不知變通。", "units": ["第七～八課 生字延伸成語", "第七課 明智的抉擇"], "titlePos": "right", "frameDurationMs": 2200, "frames": [{"img": "idiom_art/xuezu_1.jpg", "mask": "idiom_art/xuezu_1_mask.png", "poem": "喜得精緻新鞋，迫不及待試穿"}, {"img": "idiom_art/xuezu_2.jpg", "mask": "idiom_art/xuezu_2_mask.png", "poem": "鞋小腳大，怎麼用力都擠不進去"}, {"img": "idiom_art/xuezu_3.jpg?v=14.7", "mask": "idiom_art/xuezu_3_mask.png?v=14.7", "poem": "旁有合腳鞋卻不知變通，竟執意硬削遷就"}, {"img": "idiom_art/xuezu_4.jpg?v=14.7", "mask": "idiom_art/xuezu_4_mask.png?v=14.7", "poem": "懂變通改換合腳新鞋，切莫死板硬湊"}]}, {"word": "天壤之別", "meaning": "比喻兩者之間相差極大，宛如天與地般懸殊。", "units": ["第七～八課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/tianrang_1.jpg", "mask": "idiom_art/tianrang_1_mask.png", "poem": "「壤」即大地，天高雲闊與低塵相隔千里"}, {"img": "idiom_art/tianrang_2.jpg", "mask": "idiom_art/tianrang_2_mask.png", "poem": "兩者懸殊至極，宛如天與地般不同"}]}, {"word": "巾幗鬚眉", "meaning": "指性格豪爽剛毅、具有不讓男子氣概或才能的傑出女性。", "units": ["第七～八課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/jinguo_1.jpg", "mask": "idiom_art/jinguo_1_mask.png", "poem": "「巾幗」指女子頭巾，溫婉端莊"}, {"img": "idiom_art/jinguo_2.jpg", "mask": "idiom_art/jinguo_2_mask.png", "poem": "「鬚眉」指男子，剛毅豪邁"}, {"img": "idiom_art/jinguo_3.jpg", "mask": "idiom_art/jinguo_3_mask.png", "poem": "她卸下羅巾換戎裝，氣宇軒昂"}, {"img": "idiom_art/jinguo_4.jpg", "mask": "idiom_art/jinguo_4_mask.png", "poem": "不讓鬚眉之才，英姿颯爽令人敬佩"}]}, {"word": "抽絲剝繭", "meaning": "比喻依照線索由淺入深、層層細心分析，藉以探求事情真正的真相。", "units": ["第七～八課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 2500, "frames": [{"img": "idiom_art/chousi_1.jpg?v=14.7", "mask": "idiom_art/chousi_1_mask.png?v=14.7", "poem": "從蠶繭抽出第一縷細絲，尋出雜亂線索起頭"}, {"img": "idiom_art/chousi_2.jpg?v=14.7", "mask": "idiom_art/chousi_2_mask.png?v=14.7", "poem": "循著脈絡逐一拆解理順，錯綜頭緒漸趨分明"}, {"img": "idiom_art/chousi_3.jpg?v=14.7", "mask": "idiom_art/chousi_3_mask.png?v=14.7", "poem": "層層剖析直見真相，複雜難題終豁然開朗"}]}, {"word": "枕戈待旦", "meaning": "頭枕著兵器等待天亮，形容保家衛國、準備禦敵的意志堅定且不敢鬆懈。", "units": ["第七～八課 生字延伸成語", "第八課 飢渴好「火」伴"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/zhenge_1.jpg", "mask": "idiom_art/zhenge_1_mask.png", "poem": "「戈」是古兵器，夜裡枕戈警醒不鬆懈"}, {"img": "idiom_art/zhenge_2.jpg", "mask": "idiom_art/zhenge_2_mask.png", "poem": "「旦」即天亮，晨光初破仍堅守待命"}]}, {"word": "權衡輕重", "meaning": "仔細評估並比較事情的輕重緩急與利害得失，再做出判斷。", "units": ["第七～八課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/quanheng_1.jpg?v=14.7", "mask": "idiom_art/quanheng_1_mask.png?v=14.7", "poem": "「權」是秤錘、「衡」為秤桿，細辨要事與玩樂"}, {"img": "idiom_art/quanheng_2.jpg?v=14.7", "mask": "idiom_art/quanheng_2_mask.png?v=14.7", "poem": "分清輕重緩急，先辦要事才明智"}]}, {"word": "生吞活剝", "meaning": "比喻做學問或學習事務時只知盲目照抄他人的文章或經驗，而不求深入理解。", "units": ["第七～八課 生字延伸成語"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/shengtun_1.jpg", "mask": "idiom_art/shengtun_1_mask.png", "poem": "生硬剪貼他人佳句，硬塞成篇"}, {"img": "idiom_art/shengtun_2.jpg", "mask": "idiom_art/shengtun_2_mask.png", "poem": "不求理解只照抄，終讓人失笑"}]}, {"word": "生靈塗炭", "meaning": "形容百姓處於極為悲慘、水深火熱的艱苦困境中。", "units": ["第七～八課 生字延伸成語", "第八課 飢渴好「火」伴"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/shengling_1.jpg", "mask": "idiom_art/shengling_1_mask.png", "poem": "「塗」指泥沼，災禍戰亂使百姓流離失所"}, {"img": "idiom_art/shengling_2.jpg?v=14.7", "mask": "idiom_art/shengling_2_mask.png?v=14.7", "poem": "「炭」喻火熱焦土，戰禍災劫下民不聊生"}]}, {"word": "膝下猶虛", "meaning": "指夫婦年歲漸長或婚後多年，身邊卻仍然沒有兒女相伴。", "units": ["第七～八課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/xixia_1.jpg", "mask": "idiom_art/xixia_1_mask.png", "poem": "年歲漸長，膝前卻空蕩無兒女相伴"}, {"img": "idiom_art/xixia_2.jpg", "mask": "idiom_art/xixia_2_mask.png", "poem": "滿院寂靜，望著鄰家孩童倍感孤單"}]}, {"word": "進退維谷", "meaning": "形容前進與後退都無路可走，陷入極度困難兩難的處境。", "units": ["第七～八課 生字延伸成語", "第七課 明智的抉擇"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/jintui_1.jpg", "mask": "idiom_art/jintui_1_mask.png", "poem": "前方深谷阻路，回首退路亦遭落石封斷"}, {"img": "idiom_art/jintui_2.jpg", "mask": "idiom_art/jintui_2_mask.png", "poem": "進退皆難、無路可走，陷入兩難困境"}]}, {"word": "隔靴搔癢", "meaning": "比喻言論、行動或方法不切實際，沒有掌握到真正的核心與要點。", "units": ["第七～八課 生字延伸成語", "第七課 明智的抉擇"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/gexue_1.jpg", "mask": "idiom_art/gexue_1_mask.png", "poem": "隔著厚靴抓癢，始終觸不到核心"}, {"img": "idiom_art/gexue_2.jpg", "mask": "idiom_art/gexue_2_mask.png", "poem": "直探根源，問題迎刃而解"}]}, {"word": "一筆勾銷", "meaning": "用筆一劃全部抹去；比喻把過去的帳目、恩怨、過錯或約定通通取消作廢。", "units": ["第九～十課 生字延伸成語"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/yibi_1.jpg", "mask": "idiom_art/yibi_1_mask.png", "poem": "翻開舊日帳冊，往昔誤會與欠帳令人愁眉"}, {"img": "idiom_art/yibi_2.jpg", "mask": "idiom_art/yibi_2_mask.png", "poem": "提筆一劃全數抹去，前嫌盡釋握手言和"}]}, {"word": "亦步亦趨", "meaning": "比喻處處追隨他人、缺乏主見，只知一味模仿別人的舉動而毫無創新。", "units": ["第九～十課 生字延伸成語", "第十課 戲術"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/yibu_1.jpg", "mask": "idiom_art/yibu_1_mask.png", "poem": "先生漫步疾行，氣度優雅從容"}, {"img": "idiom_art/yibu_2.jpg", "mask": "idiom_art/yibu_2_mask.png", "poem": "弟子毫無主見，只顧一模一樣照抄步伐"}, {"img": "idiom_art/yibu_3.jpg", "mask": "idiom_art/yibu_3_mask.png", "poem": "只顧低頭模仿，連水窪也不辨差點跌跤"}, {"img": "idiom_art/yibu_4.jpg", "mask": "idiom_art/yibu_4_mask.png", "poem": "融會貫通畫出己意，切莫盲目跟隨他人"}]}, {"word": "借花獻佛", "meaning": "比喻拿別人送的或他人的東西，轉贈給第三者以做順水人情。", "units": ["第九～十課 生字延伸成語", "第九課 火燒連環船"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/jiehua_1.jpg", "mask": "idiom_art/jiehua_1_mask.png", "poem": "借來他人芳菲花束，誠心轉贈"}, {"img": "idiom_art/jiehua_2.jpg", "mask": "idiom_art/jiehua_2_mask.png", "poem": "借他人之物作人情，討好送禮"}]}, {"word": "名韁利鎖", "meaning": "比喻人被虛名與財利緊緊束縛，如同牲畜被韁繩與鐵鎖套住般不得自由。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/mingjiang_1.jpg", "mask": "idiom_art/mingjiang_1_mask.png", "poem": "「韁」纏虛名、「鎖」繫財利，束縛不得自由"}, {"img": "idiom_art/mingjiang_2.jpg", "mask": "idiom_art/mingjiang_2_mask.png", "poem": "卸下名利重擔，方能自在坦然過生活"}]}, {"word": "寅吃卯糧", "meaning": "比喻收入入不敷出，提前支用未來的財物或資源來應付眼前的開銷。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/yinchi_1.jpg", "mask": "idiom_art/yinchi_1_mask.png", "poem": "「寅」年剛開春，穀倉竟已空空如也"}, {"img": "idiom_art/yinchi_2.jpg", "mask": "idiom_art/yinchi_2_mask.png", "poem": "忍不住偷開標著「卯」年新芽的預備倉取米"}, {"img": "idiom_art/yinchi_3.jpg", "mask": "idiom_art/yinchi_3_mask.png", "poem": "挨到「卯」年開倉時，裡頭只剩空碗回聲"}, {"img": "idiom_art/yinchi_4.jpg", "mask": "idiom_art/yinchi_4_mask.png", "poem": "預支未來終究捉襟見肘，須懂得量入為出"}]}, {"word": "寡不敵眾", "meaning": "指人數較少的一方抵擋不住人數眾多、聲勢浩大的對方。", "units": ["第九～十課 生字延伸成語", "第九課 火燒連環船"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/guabu_1.jpg", "mask": "idiom_art/guabu_1_mask.png", "poem": "僅剩兩人嚴陣防守，面對五人聯手逼近"}, {"img": "idiom_art/guabu_2.jpg", "mask": "idiom_art/guabu_2_mask.png", "poem": "人數懸殊終難抵擋，體會「寡不敵眾」之勢"}]}, {"word": "斷簡殘篇", "meaning": "零散殘缺、不完整的竹簡、書頁或古籍文獻。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/duanjian_1.jpg", "mask": "idiom_art/duanjian_1_mask.png", "poem": "「簡」為竹簡，繩斷散落只剩零碎殘頁"}, {"img": "idiom_art/duanjian_2.jpg", "mask": "idiom_art/duanjian_2_mask.png", "poem": "古籍殘缺難辨，猶須細心拼湊還原"}]}, {"word": "明鏡高懸", "meaning": "比喻執法者或官員辦事公正嚴明，能洞察是非曲直、毫無私心。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/mingjing_1.jpg", "mask": "idiom_art/mingjing_1_mask.png", "poem": "兩位旅人各執一詞，為了遺失玉佩爭執"}, {"img": "idiom_art/mingjing_2.jpg", "mask": "idiom_art/mingjing_2_mask.png", "poem": "清廉縣官升堂，上方「明鏡」澄澈高懸"}, {"img": "idiom_art/mingjing_3.jpg", "mask": "idiom_art/mingjing_3_mask.png", "poem": "細察玉佩缺角與錦囊，是非曲直頓時分明"}, {"img": "idiom_art/mingjing_4.jpg", "mask": "idiom_art/mingjing_4_mask.png", "poem": "公正審案毫無私心，百姓心服誠懇道謝"}]}, {"word": "暗度陳倉", "meaning": "比喻在正面佯裝吸引敵方注意，私下卻偷偷從另一條路線展開奇襲或秘密行動。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/andu_1.jpg", "mask": "idiom_art/andu_1_mask.png", "poem": "懸崖正面大張旗鼓修棧道，吸引對方目光"}, {"img": "idiom_art/andu_2.jpg", "mask": "idiom_art/andu_2_mask.png", "poem": "另派輕裝隊伍，趁夜悄行隱密山間小徑"}, {"img": "idiom_art/andu_3.jpg", "mask": "idiom_art/andu_3_mask.png", "poem": "翻越險嶺繞至後方，神不知鬼不覺抵「陳倉」"}, {"img": "idiom_art/andu_4.jpg", "mask": "idiom_art/andu_4_mask.png", "poem": "兵臨城下燈火齊明，出奇制勝令人驚嘆"}]}, {"word": "江河日下", "meaning": "比喻事物、情勢、家運或社會風氣像江河往下游流逝一樣，一天不如一天地衰敗下去。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/jianghe_1.jpg", "mask": "idiom_art/jianghe_1_mask.png", "poem": "往昔大江浩蕩寬廣，兩岸商船往來興盛"}, {"img": "idiom_art/jianghe_2.jpg", "mask": "idiom_art/jianghe_2_mask.png", "poem": "如今水量日漸枯竭低落，喻情勢一天不如一天"}]}, {"word": "瀰山遍野", "meaning": "遍布於山谷和田野之間，形容數量極多、隨處可見。", "units": ["第九～十課 生字延伸成語"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/mishan_1.jpg", "mask": "idiom_art/mishan_1_mask.png", "poem": "晨霧初開，野花悄然鋪滿山坡"}, {"img": "idiom_art/mishan_2.jpg", "mask": "idiom_art/mishan_2_mask.png", "poem": "極目所見，漫山遍野隨處皆是"}]}, {"word": "緊鑼密鼓", "meaning": "比喻公開活動、表演或計畫正式展開前，進入緊張密集、加緊籌備的關鍵階段。", "units": ["第九～十課 生字延伸成語"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/jinluo_1.jpg", "mask": "idiom_art/jinluo_1_mask.png", "poem": "後臺鑼聲急敲、鼓點密集，眾人加緊整備"}, {"img": "idiom_art/jinluo_2.jpg", "mask": "idiom_art/jinluo_2_mask.png", "poem": "大幕將啟萬事俱備，迎接盛大登場時刻"}]}, {"word": "群策群力", "meaning": "聚合眾人的智慧出主意，匯集大家的力量共同完成任務。", "units": ["第九～十課 生字延伸成語", "第九課 火燒連環船"], "titlePos": "right", "frameDurationMs": 2100, "frames": [{"img": "idiom_art/qunce_1.jpg", "mask": "idiom_art/qunce_1_mask.png", "poem": "校慶布置重任在肩，一人面對滿桌材料發愁"}, {"img": "idiom_art/qunce_2.jpg", "mask": "idiom_art/qunce_2_mask.png", "poem": "同學齊聚討論點子，共同畫出分工藍圖"}, {"img": "idiom_art/qunce_3.jpg", "mask": "idiom_art/qunce_3_mask.png", "poem": "有人剪貼彩繪、有人搬桌架，各盡一份心力"}, {"img": "idiom_art/qunce_4.jpg", "mask": "idiom_art/qunce_4_mask.png", "poem": "齊心協力大功告成，歡欣迎接熱鬧園遊會"}]}, {"word": "過猶不及", "meaning": "做事做得過頭，就跟做得不夠一樣都不妥當，強調凡事應拿捏分寸、恰到好處。", "units": ["第九～十課 生字延伸成語", "第十課 戲術"], "titlePos": "right", "frameDurationMs": 0, "frames": [{"img": "idiom_art/guoyou_1.jpg", "mask": "idiom_art/guoyou_1_mask.png", "poem": "太滿溢流、太淺未足，兩端皆失衡"}, {"img": "idiom_art/guoyou_2.jpg", "mask": "idiom_art/guoyou_2_mask.png", "poem": "凡事拿捏分寸，恰到好處最合適"}]}, {"word": "鐘鳴鼎食", "meaning": "敲著編鐘、列鼎而食；形容古代豪門顯貴之家排場極盛、生活奢侈豪華。", "units": ["第九～十課 生字延伸成語"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/zhongming_1.jpg", "mask": "idiom_art/zhongming_1_mask.png", "poem": "敲奏華麗「編鐘」、列「鼎」烹珍饈"}, {"img": "idiom_art/zhongming_2.jpg", "mask": "idiom_art/zhongming_2_mask.png", "poem": "昔日豪門顯貴，排場極盛生活奢華"}]}, {"word": "袖手旁觀", "meaning": "把手縮在袖子裡在旁邊冷眼看著，比喻置身事外、冷漠不願意插手幫忙或過問。", "units": ["第十一～十二課 生字延伸成語", "第十一課 紀念照"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/xiushou_1.jpg", "mask": "idiom_art/xiushou_1_mask.png", "poem": "眾人揮汗忙碌，唯獨雙手藏袖站在一旁"}, {"img": "idiom_art/xiushou_2.jpg", "mask": "idiom_art/xiushou_2_mask.png", "poem": "置身事外冷眼看，毫不伸手相助"}]}, {"word": "自怨自艾", "meaning": "原指悔恨過錯而加以改正，現多指自責、抱怨與消極悔恨。", "units": ["第八課 飢渴好「火」伴"], "titlePos": "left", "frameDurationMs": 0, "frames": [{"img": "idiom_art/ziyuan_1.jpg", "mask": "idiom_art/ziyuan_1_mask.png", "poem": "桐宮靜坐省思，原意「艾」（ㄧˋ）指改過"}, {"img": "idiom_art/ziyuan_2.jpg", "mask": "idiom_art/ziyuan_2_mask.png", "poem": "悔恨而自新，亦常指消極自責"}]}];
+        const UNIT_META = [{"name": "第七～八課 生字延伸成語", "count": 12}, {"name": "第九～十課 生字延伸成語", "count": 15}, {"name": "第十一～十二課 生字延伸成語", "count": 1}, {"name": "第七課 明智的抉擇", "count": 4}, {"name": "第八課 飢渴好「火」伴", "count": 3}, {"name": "第九課 火燒連環船", "count": 3}, {"name": "第十課 戲術", "count": 2}, {"name": "第十一課 紀念照", "count": 1}];
+
+        const BASE_ASSET_DIR = (location.pathname.includes('%E5%89%8D%E7%AB%AF%E7%A8%8B%E5%BC%8F%E7%A2%BC') || location.pathname.includes('前端程式碼'))
+            ? '成語水彩插畫/'
+            : 'idiom_art/';
+
+        function resolveAsset(rawPath) {
+            return rawPath.replace(/^idiom_art\//, BASE_ASSET_DIR);
+        }
+
+        let activeUnit = 'ALL';
+        let searchQuery = '';
+        let filteredList = ALL_ANIMATIONS.slice();
+        let currentIndex = -1;
+        let autoPlayNext = false;
+        let playSeq = 0;
+        let timers = [];
+        const bitmapCache = new Map();
+        const promiseCache = new Map();
+
+        function clearTimers() {
+            timers.forEach(t => clearTimeout(t));
+            timers = [];
+        }
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function loadDecodedImage(url) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.decoding = 'async';
+                img.onload = () => {
+                    if (typeof img.decode === 'function') {
+                        img.decode().catch(() => {}).then(() => resolve(img));
+                    } else {
+                        resolve(img);
+                    }
+                };
+                img.onerror = () => {
+                    if (url.startsWith('idiom_art/')) {
+                        const alt = url.replace(/^idiom_art\//, '成語水彩插畫/');
+                        const img2 = new Image();
+                        img2.decoding = 'async';
+                        img2.onload = () => resolve(img2);
+                        img2.onerror = () => reject(new Error('Failed to load ' + url));
+                        img2.src = alt;
+                        return;
+                    }
+                    reject(new Error('Failed to load ' + url));
+                };
+                img.src = url;
+            });
+        }
+
+        function ensureFrameReady(photoUrl, maskUrl) {
+            const key = photoUrl + '|' + maskUrl;
+            if (bitmapCache.has(key)) return Promise.resolve(bitmapCache.get(key));
+            if (promiseCache.has(key)) return promiseCache.get(key);
+            const p = Promise.all([loadDecodedImage(photoUrl), loadDecodedImage(maskUrl)])
+                .then(([photoImg, maskImg]) => {
+                    const pad = 48, coreW = 1024, coreH = 576;
+                    const tmp = document.createElement('canvas');
+                    tmp.width = coreW; tmp.height = coreH;
+                    const tctx = tmp.getContext('2d');
+                    tctx.drawImage(photoImg, 0, 0, coreW, coreH);
+                    tctx.globalCompositeOperation = 'destination-in';
+                    tctx.drawImage(maskImg, 0, 0, coreW, coreH);
+                    tctx.globalCompositeOperation = 'source-over';
+
+                    const out = document.createElement('canvas');
+                    out.width = coreW + pad * 2;
+                    out.height = coreH + pad * 2;
+                    const octx = out.getContext('2d');
+                    octx.save();
+                    octx.globalAlpha = 0.10;
+                    if ('filter' in octx) {
+                        octx.filter = 'blur(18px)';
+                        octx.drawImage(maskImg, pad, pad, coreW, coreH);
+                    } else {
+                        octx.drawImage(maskImg, pad - 16, pad - 9, coreW + 32, coreH + 18);
+                    }
+                    octx.restore();
+                    octx.drawImage(tmp, pad, pad, coreW, coreH);
+
+                    bitmapCache.set(key, out);
+                    promiseCache.delete(key);
+                    return out;
+                })
+                .catch(err => {
+                    promiseCache.delete(key);
+                    throw err;
+                });
+            promiseCache.set(key, p);
+            return p;
+        }
+
+        function getTiming(item) {
+            const n = item.frames.length;
+            if (n >= 3) {
+                const step = Number(item.frameDurationMs) > 0 ? Number(item.frameDurationMs) : 2100;
+                return {
+                    startTimes: item.frames.map((_, i) => i * step),
+                    totalMs: n * step + 400,
+                    poemStartMs: 560
+                };
+            }
+            if (n === 2) {
+                return { startTimes: [0, 3000], totalMs: 6600, poemStartMs: 680 };
+            }
+            return { startTimes: [0], totalMs: 4500, poemStartMs: 560 };
+        }
+
+        function resetCanvases() {
+            const c1 = document.getElementById('wc-canvas-1');
+            const c2 = document.getElementById('wc-canvas-2');
+            const dust = document.getElementById('wc-dust-layer');
+            [c1, c2].forEach(c => {
+                c.style.transition = 'none';
+                c.style.opacity = '0';
+                c.style.visibility = 'hidden';
+                c.style.zIndex = '1';
+                c.classList.remove('anim-kb-push', 'anim-kb-pull');
+                const ctx = c.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+            });
+            if (dust) dust.style.opacity = '0';
+        }
+
+        function setPoem(txt) {
+            const p = document.getElementById('idiom-wc-poem');
+            p.classList.remove('wc-poem-enter', 'wc-poem-hidden');
+            void p.offsetWidth;
+            p.textContent = txt;
+            p.classList.add('wc-poem-enter');
+        }
+
+        function updateAutoPlayBtn() {
+            const btn = document.getElementById('ctrl-autoplay');
+            btn.classList.toggle('is-on', autoPlayNext);
+            btn.setAttribute('aria-pressed', String(autoPlayNext));
+            btn.textContent = autoPlayNext ? '連續播放：開' : '連續播放：關';
+        }
+
+        function closeViewer() {
+            playSeq++;
+            clearTimers();
+            autoPlayNext = false;
+            updateAutoPlayBtn();
+            document.getElementById('idiom-wc-overlay').classList.remove('show');
+            setTimeout(() => {
+                if (!document.getElementById('idiom-wc-overlay').classList.contains('show')) resetCanvases();
+            }, 380);
+        }
+
+        function playByIndex(idx) {
+            if (filteredList.length === 0) return;
+            currentIndex = (idx + filteredList.length) % filteredList.length;
+            const item = filteredList[currentIndex];
+            const timing = getTiming(item);
+
+            const seq = ++playSeq;
+            clearTimers();
+            resetCanvases();
+
+            const ov = document.getElementById('idiom-wc-overlay');
+            const c1 = document.getElementById('wc-canvas-1');
+            const c2 = document.getElementById('wc-canvas-2');
+            const dust = document.getElementById('wc-dust-layer');
+            const titleWrap = document.getElementById('wc-ink-title-wrap');
+            const wordLabel = document.getElementById('wc-word-label');
+            const poem = document.getElementById('idiom-wc-poem');
+            const bar = document.getElementById('idiom-wc-bar');
+            const errBox = document.getElementById('viewer-err');
+
+            errBox.classList.remove('show');
+            document.getElementById('wc-index-pill').textContent = `${currentIndex + 1} / ${filteredList.length}`;
+            document.getElementById('viewer-meaning').textContent = `${item.word}：${item.meaning || '（無釋義資料）'}`;
+            wordLabel.textContent = item.word;
+            titleWrap.classList.toggle('pos-left', item.titlePos === 'left');
+            titleWrap.classList.toggle('pos-right', item.titlePos !== 'left');
+            titleWrap.classList.remove('ink-on', 'text-on');
+            poem.classList.remove('wc-poem-enter');
+            poem.classList.add('wc-poem-hidden');
+            poem.textContent = '';
+            bar.style.animation = 'none';
+            bar.style.transform = 'scaleX(0)';
+            ov.classList.add('show');
+            void ov.offsetWidth;
+
+            const promises = item.frames.map(f => {
+                const pr = ensureFrameReady(resolveAsset(f.img), resolveAsset(f.mask));
+                pr.catch(() => {});
+                return pr;
+            });
+            const buffers = [c1, c2];
+            const lastIdx = item.frames.length - 1;
+
+            promises[0].then(firstBitmap => {
+                if (seq !== playSeq) return;
+                const front0 = buffers[0], back0 = buffers[1];
+                const ctx0 = front0.getContext('2d');
+                ctx0.clearRect(0, 0, front0.width, front0.height);
+                ctx0.drawImage(firstBitmap, 0, 0);
+
+                back0.style.transition = 'none';
+                back0.style.opacity = '0';
+                back0.style.visibility = 'hidden';
+                back0.style.zIndex = '1';
+
+                front0.style.transition = 'none';
+                front0.style.zIndex = '2';
+                front0.style.visibility = 'visible';
+                front0.style.opacity = '1';
+                void front0.offsetWidth;
+                requestAnimationFrame(() => {
+                    if (seq !== playSeq) return;
+                    front0.classList.add('anim-kb-push');
+                });
+
+                timers.push(setTimeout(() => {
+                    if (seq === playSeq) titleWrap.classList.add('ink-on');
+                }, 320));
+                timers.push(setTimeout(() => {
+                    if (seq === playSeq) titleWrap.classList.add('text-on');
+                }, 500));
+                timers.push(setTimeout(() => {
+                    if (seq !== playSeq) return;
+                    if (item.frames[0].poem) setPoem(item.frames[0].poem);
+                    bar.style.transform = '';
+                    void bar.offsetWidth;
+                    bar.style.animation = `wcBarRun ${Math.max(1000, timing.totalMs - timing.poemStartMs)}ms linear forwards`;
+                }, timing.poemStartMs));
+
+                for (let i = 1; i < item.frames.length; i++) {
+                    timers.push(setTimeout(() => {
+                        promises[i].then(nextBitmap => {
+                            if (seq !== playSeq) return;
+                            const inC = buffers[i % 2], outC = buffers[(i - 1) % 2];
+                            const inCtx = inC.getContext('2d');
+                            inCtx.clearRect(0, 0, inC.width, inC.height);
+                            inCtx.drawImage(nextBitmap, 0, 0);
+                            inC.style.transition = 'none';
+                            inC.style.opacity = '0';
+                            inC.style.zIndex = '2';
+                            inC.style.visibility = 'visible';
+                            inC.classList.remove('anim-kb-push', 'anim-kb-pull');
+                            outC.style.zIndex = '1';
+                            void inC.offsetWidth;
+                            inC.style.transition = '';
+
+                            requestAnimationFrame(() => {
+                                if (seq !== playSeq) return;
+                                inC.style.opacity = '1';
+                                inC.classList.add(i % 2 === 0 ? 'anim-kb-push' : 'anim-kb-pull');
+                                if (i === lastIdx) dust.style.opacity = '0.72';
+                                if (item.frames[i].poem) setPoem(item.frames[i].poem);
+                            });
+
+                            timers.push(setTimeout(() => {
+                                if (seq !== playSeq) return;
+                                outC.style.transition = '';
+                                outC.style.opacity = '0';
+                            }, item.frames.length >= 3 ? 220 : 250));
+                        }).catch(() => {});
+                    }, timing.startTimes[i]));
+                }
+
+                timers.push(setTimeout(() => {
+                    if (seq !== playSeq) return;
+                    if (autoPlayNext) {
+                        timers.push(setTimeout(() => {
+                            if (seq !== playSeq || !autoPlayNext) return;
+                            playByIndex(currentIndex + 1);
+                        }, 1200));
+                    }
+                }, timing.totalMs));
+            }).catch(() => {
+                if (seq !== playSeq) return;
+                errBox.classList.add('show');
+            });
+        }
+
+        function renderFilters() {
+            const bar = document.getElementById('filter-bar');
+            const allBtn = `<button type="button" class="filter-pill ${activeUnit === 'ALL' ? 'active' : ''}" data-unit="ALL">全部微動畫 <span class="filter-count">${ALL_ANIMATIONS.length}</span></button>`;
+            const unitBtns = UNIT_META.map(u =>
+                `<button type="button" class="filter-pill ${activeUnit === u.name ? 'active' : ''}" data-unit="${escapeHtml(u.name)}">${escapeHtml(u.name)} <span class="filter-count">${u.count}</span></button>`
+            ).join('');
+            bar.innerHTML = allBtn + unitBtns;
+            bar.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeUnit = btn.dataset.unit;
+                    renderFilters();
+                    renderGrid();
+                });
+            });
+        }
+
+        function renderGrid() {
+            const q = searchQuery.trim().toLowerCase();
+            filteredList = ALL_ANIMATIONS.filter(it => {
+                const matchUnit = activeUnit === 'ALL' || it.units.includes(activeUnit);
+                const matchQ = !q || it.word.includes(q) || (it.meaning && it.meaning.toLowerCase().includes(q));
+                return matchUnit && matchQ;
+            });
+
+            const grid = document.getElementById('card-grid');
+            if (filteredList.length === 0) {
+                grid.innerHTML = '<div class="empty-state">找不到符合條件的成語微動畫，請調整篩選或搜尋關鍵字。</div>';
+                return;
+            }
+
+            grid.innerHTML = filteredList.map((it, idx) => {
+                const n = it.frames.length;
+                const badgeCls = n >= 4 ? 'f4' : (n === 3 ? 'f3' : 'f2');
+                const badgeTxt = n >= 4 ? `${n} 格漫畫` : (n === 3 ? '3 格連貫' : '2 格繪本');
+                const thumbSrc = resolveAsset(it.frames[0].img);
+                const unitTags = it.units.map(u => `<span class="unit-tag">${escapeHtml(u)}</span>`).join('');
+                return `
+                    <article class="card" data-idx="${idx}" tabindex="0" role="button" aria-label="播放「${escapeHtml(it.word)}」微動畫">
+                        <div class="card-thumb-wrap">
+                            <img class="card-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(it.word)}" loading="lazy"
+                                 onerror="if(this.src.includes('idiom_art/')){this.src=this.src.replace('idiom_art/','成語水彩插畫/');}">
+                            <span class="card-play-hint">▶ 播放</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-head">
+                                <h2 class="card-title">${escapeHtml(it.word)}</h2>
+                                <span class="frame-badge ${badgeCls}">${badgeTxt}</span>
+                            </div>
+                            <p class="card-meaning">${escapeHtml(it.meaning)}</p>
+                            <div class="card-tags">${unitTags}</div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.card').forEach(card => {
+                const open = () => {
+                    autoPlayNext = false;
+                    updateAutoPlayBtn();
+                    playByIndex(Number(card.dataset.idx));
+                };
+                card.addEventListener('click', open);
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+                });
+            });
+        }
+
+        document.getElementById('search-input').addEventListener('input', e => {
+            searchQuery = e.target.value;
+            renderGrid();
+        });
+        document.getElementById('play-unit-btn').addEventListener('click', () => {
+            if (filteredList.length === 0) return;
+            autoPlayNext = true;
+            updateAutoPlayBtn();
+            playByIndex(0);
+        });
+        document.getElementById('wc-close-btn').addEventListener('click', closeViewer);
+        document.getElementById('ctrl-prev').addEventListener('click', () => playByIndex(currentIndex - 1));
+        document.getElementById('ctrl-next').addEventListener('click', () => playByIndex(currentIndex + 1));
+        document.getElementById('ctrl-replay').addEventListener('click', () => playByIndex(currentIndex));
+        document.getElementById('ctrl-autoplay').addEventListener('click', () => {
+            autoPlayNext = !autoPlayNext;
+            updateAutoPlayBtn();
+        });
+        document.addEventListener('keydown', e => {
+            if (!document.getElementById('idiom-wc-overlay').classList.contains('show')) return;
+            if (e.key === 'Escape') closeViewer();
+            else if (e.key === 'ArrowLeft') playByIndex(currentIndex - 1);
+            else if (e.key === 'ArrowRight') playByIndex(currentIndex + 1);
+            else if (e.key === ' ') { e.preventDefault(); playByIndex(currentIndex); }
+        });
+
+        renderFilters();
+        renderGrid();
+    </script>
+</body>
+</html>

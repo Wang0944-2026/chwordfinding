@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v14.8</title>
+    <title>國語詞語探索遊戲 v14.9</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -271,12 +271,6 @@
         .wc-fine-bar-track { margin-top: 6px; width: 20cqw; max-width: 152px; min-width: 88px; height: 2px; border-radius: 9999px; background: rgba(203, 181, 143, 0.35); overflow: hidden; }
         @keyframes wcBarRun { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         .wc-fine-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: rgba(184, 146, 89, 0.85); will-change: transform; }
-        /* 4 格無字水彩漫畫專屬進度點（僅 frames.length >= 3 時顯示） */
-        .wc-step-dots { display: none; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
-        .wc-step-dots.show { display: inline-flex; }
-        .wc-step-dot { width: 6px; height: 6px; border-radius: 9999px; background: rgba(184, 146, 89, 0.30); transition: transform 0.3s ease, background-color 0.3s ease; }
-        .wc-step-dot.active { background: rgba(162, 121, 62, 0.92); transform: scale(1.32); }
-        .wc-step-dot.done { background: rgba(184, 146, 89, 0.62); }
         /* 純 CSS 徑向漸層浮塵（零 SVG 負擔，純 GPU translate3d + opacity） */
         .wc-dust-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; transition: opacity 0.8s ease; }
         @keyframes wcDustFloat { 0%, 100% { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.25; } 50% { transform: translate3d(12px, -10px, 0) scale(1.2); opacity: 0.78; } }
@@ -314,9 +308,9 @@
         .word-tag.found:hover { opacity: 1; transform: translateY(-1px); }
         .word-tag.found:active { transform: translateY(1px); box-shadow: none; }
         .crown-icon { position: absolute; top: -0.46em; right: -0.36em; color: #F4D03F; font-size: var(--crown-size, 1.1rem); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); transform: rotate(15deg); z-index: 10; }
-        .admin-anim-badge { position: absolute; top: -0.72em; left: -0.62em; width: calc(var(--crown-size, 16px) * 1.15); height: calc(var(--crown-size, 16px) * 1.15); min-width: 15px; min-height: 15px; border-radius: 9999px; background: linear-gradient(135deg, #fdf6e7, #f3e4c3); border: 1.5px solid rgba(186, 145, 84, 0.72); box-shadow: 0 2px 4px rgba(105, 84, 52, 0.22); display: inline-flex; align-items: center; justify-content: center; font-size: calc(var(--crown-size, 16px) * 0.65); line-height: 1; padding: 0; cursor: pointer; z-index: 12; transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease; }
-        .admin-anim-badge:hover { transform: scale(1.18); background: linear-gradient(135deg, #f7e6c1, #ebd19a); box-shadow: 0 3px 8px rgba(162, 121, 62, 0.36); z-index: 15; }
-        .admin-anim-badge:active { transform: scale(0.96); }
+        .admin-anim-badge { position: absolute; top: -0.60em; left: -0.44em; background: transparent; border: none; box-shadow: none; padding: 0; margin: 0; font-size: calc(var(--crown-size, 16px) * 0.92); line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; z-index: 12; filter: drop-shadow(0 1.5px 2px rgba(0, 0, 0, 0.22)); transition: transform 0.16s ease, filter 0.16s ease; }
+        .admin-anim-badge:hover { transform: scale(1.22); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.34)); z-index: 15; }
+        .admin-anim-badge:active { transform: scale(0.95); }
         .plus-50 { display: inline-block; color: #2E7D32; font-weight: 900; margin-left: 8px; animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
 
         .list-panel-box { display: flex; flex-direction: column; overflow: hidden; }
@@ -702,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 14.8 (v14.8)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 14.9 (v14.9)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -954,13 +948,12 @@
                 <div id="wc-word-label" class="wc-vertical-idiom-text relative z-10 font-bold pt-1"></div>
             </div>
 
-            <!-- 底部極簡宋體詩句＋淡金細進度線（4 格無字漫畫自動顯示進度點） -->
+            <!-- 底部極簡宋體詩句＋淡金細進度線 -->
             <div class="wc-poetic-wrap">
                 <p id="idiom-wc-poem" class="wc-feather-poem-text wc-poem-hidden"></p>
                 <div class="wc-fine-bar-track">
                     <div id="idiom-wc-bar" class="wc-fine-bar-fill"></div>
                 </div>
-                <div id="idiom-wc-step-dots" class="wc-step-dots" aria-hidden="true"></div>
             </div>
         </div>
     </div>
@@ -1180,7 +1173,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v14.8';
+        const FRONTEND_VERSION = 'v14.9';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1645,15 +1638,6 @@
             };
         }
 
-        function updateIdiomWcStepDots(dotsEl, activeIdx) {
-            if (!dotsEl) return;
-            const dots = dotsEl.querySelectorAll('.wc-step-dot');
-            dots.forEach((dot, idx) => {
-                dot.classList.toggle('active', idx === activeIdx);
-                dot.classList.toggle('done', idx < activeIdx);
-            });
-        }
-
         function preloadUnitWatercolorArt() {
             if (!Array.isArray(currentLessonData)) return;
             const list = currentLessonData
@@ -1726,7 +1710,6 @@
             const wordLabel = document.getElementById('wc-word-label');
             const poem = document.getElementById('idiom-wc-poem');
             const bar = document.getElementById('idiom-wc-bar');
-            const stepDots = document.getElementById('idiom-wc-step-dots');
             if (!norm || !ov || !c1 || !c2) return;
 
             const playSeq = ++idiomWcPlaySeq;
@@ -1748,16 +1731,6 @@
             if (bar) {
                 bar.style.animation = 'none';
                 bar.style.transform = 'scaleX(0)';
-            }
-            if (stepDots) {
-                if (norm.isMultiPanel) {
-                    stepDots.innerHTML = norm.frames.map(() => '<span class="wc-step-dot"></span>').join('');
-                    stepDots.classList.add('show');
-                    updateIdiomWcStepDots(stepDots, 0);
-                } else {
-                    stepDots.innerHTML = '';
-                    stepDots.classList.remove('show');
-                }
             }
             void ov.offsetWidth;
 
@@ -1843,7 +1816,6 @@
                                 inCanvas.style.opacity = '1';
                                 inCanvas.classList.add(idx % 2 === 0 ? 'anim-kb-push' : 'anim-kb-pull');
                                 if (idx === lastIdx && dustLayer) dustLayer.style.opacity = '0.72';
-                                if (norm.isMultiPanel) updateIdiomWcStepDots(stepDots, idx);
                                 if (norm.frames[idx].poem) setIdiomWcPoem(norm.frames[idx].poem);
                             });
 
