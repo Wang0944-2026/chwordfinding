@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>各單元成語微動畫與影片總覽檢視器 — v14.10a（影片秒播強化版）</title>
+    <title>各單元成語微動畫與影片總覽檢視器 — v14.10b（影片瘦身秒播版）</title>
     <style>
         :root {
             --bg-base: #F6F1E8;
@@ -286,7 +286,7 @@
 
         <main id="card-grid" class="grid"></main>
 
-        <footer class="footer">大榮老師製作 © 2026 | 成語微動畫與影片檢視器（同步主程式 v14.10 ・ v14.10a 影片秒播強化版）</footer>
+        <footer class="footer">大榮老師製作 © 2026 | 成語微動畫與影片檢視器（同步主程式 v14.10 ・ v14.10b 影片瘦身秒播版）</footer>
     </div>
 
     <div id="idiom-wc-overlay" role="dialog" aria-modal="true" aria-label="成語微動畫與影片播放器">
@@ -309,7 +309,7 @@
                 <div id="wc-video-halo" class="wc-video-halo"></div>
                 <video id="wc-video-player" class="wc-video-player" muted playsinline preload="auto"></video>
             </div>
-            <div id="wc-video-loading" class="wc-video-loading" role="status" aria-live="polite"><span class="wc-spinner" aria-hidden="true"></span><span>影片載入中…</span></div>
+            <div id="wc-video-loading" class="wc-video-loading" role="status" aria-live="polite"><span class="wc-spinner" aria-hidden="true"></span><span id="wc-video-loading-text">影片載入中…</span></div>
             <button id="wc-video-play-prompt" class="wc-video-play-prompt" type="button">▶ 點擊開始播放影片</button>
             <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
                 <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
@@ -380,9 +380,14 @@
             if (back) back.setAttribute('href', './國語找字遊戲_v14.10.html');
         }
 
+        const VIDEO_CACHE_VER = '1410b';
         function resolveAsset(rawPath, dirOverride) {
             let clean = rawPath.replace(/^idiom_art\//, dirOverride || BASE_ASSET_DIR);
-            if (IS_FILE_PROTO) clean = clean.split('?')[0];
+            if (IS_FILE_PROTO) {
+                clean = clean.split('?')[0];
+            } else if (/\.mp4$/i.test(clean) && !clean.includes('?')) {
+                clean = `${clean}?v=${VIDEO_CACHE_VER}`;
+            }
             return clean;
         }
 
@@ -397,8 +402,12 @@
         let timers = [];
         let videoCleanup = null;
         let videoRafId = 0;
-        let activeVideoAbort = null;
+        let manualVideoLoading = false;
+        let bgPreloadTimer = null;
+        let bgPreloadStarted = false;
+        let bgPreloadAbort = null;
         const videoBlobCache = new Map();
+        const videoInflightMap = new Map(); // primaryUrl -> { promise, listeners: Set, abort: AbortController, isBg: boolean }
         const bitmapCache = new Map();
         const promiseCache = new Map();
 
@@ -422,33 +431,141 @@
             if (halo) halo.classList.toggle('no-mask', !useVideoMask);
         }
 
-        async function loadVideoBlobUrl(primaryUrl, altUrl, signal) {
-            if (videoBlobCache.has(primaryUrl)) return videoBlobCache.get(primaryUrl);
-            if (IS_FILE_PROTO) return primaryUrl;
+        function notifyVideoProgress(entry, pct, loadedBytes, totalBytes) {
+            entry.listeners.forEach(fn => {
+                try { fn(pct, loadedBytes, totalBytes); } catch (e) {}
+            });
+        }
 
-            const tryFetch = async (url) => {
-                const resp = await fetch(url, { signal, cache: 'force-cache' });
+        function setLoadingText(txt) {
+            const el = document.getElementById('wc-video-loading-text');
+            if (el) el.textContent = txt;
+        }
+
+        function loadVideoBlobUrl(primaryUrl, altUrl, onProgress, isBackground) {
+            if (videoBlobCache.has(primaryUrl)) return Promise.resolve(videoBlobCache.get(primaryUrl));
+            if (IS_FILE_PROTO) return Promise.resolve(primaryUrl);
+
+            const existing = videoInflightMap.get(primaryUrl);
+            if (existing) {
+                if (!isBackground) existing.isBg = false;
+                if (typeof onProgress === 'function') existing.listeners.add(onProgress);
+                return existing.promise.finally(() => {
+                    if (typeof onProgress === 'function') existing.listeners.delete(onProgress);
+                });
+            }
+
+            const controller = new AbortController();
+            const entry = {
+                promise: null,
+                listeners: new Set(),
+                abort: controller,
+                isBg: Boolean(isBackground),
+            };
+            if (typeof onProgress === 'function') entry.listeners.add(onProgress);
+            if (isBackground) bgPreloadAbort = controller;
+
+            const tryFetchStream = async (url) => {
+                const resp = await fetch(url, { signal: controller.signal, cache: 'default' });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
-                const blob = await resp.blob();
+                const totalBytes = Number(resp.headers.get('content-length')) || 0;
+                let blob;
+                if (resp.body && typeof resp.body.getReader === 'function') {
+                    const reader = resp.body.getReader();
+                    const chunks = [];
+                    let loadedBytes = 0;
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        chunks.push(value);
+                        loadedBytes += value.byteLength;
+                        const pct = totalBytes > 0 ? Math.min(99, Math.round((loadedBytes / totalBytes) * 100)) : null;
+                        notifyVideoProgress(entry, pct, loadedBytes, totalBytes);
+                    }
+                    blob = new Blob(chunks, { type: 'video/mp4' });
+                } else {
+                    blob = await resp.blob();
+                }
                 if (!blob || blob.size === 0) throw new Error(`Empty video blob for ${url}`);
                 const objUrl = URL.createObjectURL(blob);
                 videoBlobCache.set(primaryUrl, objUrl);
+                notifyVideoProgress(entry, 100, blob.size, blob.size);
                 return objUrl;
             };
 
-            try {
-                return await tryFetch(primaryUrl);
-            } catch (err) {
-                if (signal && signal.aborted) throw err;
-                if (altUrl && altUrl !== primaryUrl) {
-                    try {
-                        return await tryFetch(altUrl);
-                    } catch (err2) {
-                        if (signal && signal.aborted) throw err2;
+            entry.promise = (async () => {
+                try {
+                    return await tryFetchStream(primaryUrl);
+                } catch (err) {
+                    if (controller.signal.aborted) throw err;
+                    if (altUrl && altUrl !== primaryUrl) {
+                        try {
+                            return await tryFetchStream(altUrl);
+                        } catch (err2) {
+                            if (controller.signal.aborted) throw err2;
+                        }
+                    }
+                    return primaryUrl;
+                } finally {
+                    videoInflightMap.delete(primaryUrl);
+                    if (bgPreloadAbort === controller) bgPreloadAbort = null;
+                }
+            })();
+
+            videoInflightMap.set(primaryUrl, entry);
+            return entry.promise.finally(() => {
+                if (typeof onProgress === 'function') entry.listeners.delete(onProgress);
+            });
+        }
+
+        function pauseBgPreloadForManual() {
+            if (bgPreloadTimer) {
+                clearTimeout(bgPreloadTimer);
+                bgPreloadTimer = null;
+            }
+            if (bgPreloadAbort) {
+                // Only abort if the inflight request is purely background (not shared with manual)
+                for (const entry of videoInflightMap.values()) {
+                    if (entry.abort === bgPreloadAbort && entry.isBg) {
+                        try { bgPreloadAbort.abort(); } catch (e) {}
+                        break;
                     }
                 }
-                // Non-abort fetch fallback to direct URL
-                return primaryUrl;
+                bgPreloadAbort = null;
+            }
+        }
+
+        function scheduleBgPreload(delayMs) {
+            if (IS_FILE_PROTO) return;
+            if (bgPreloadTimer) clearTimeout(bgPreloadTimer);
+            bgPreloadTimer = setTimeout(() => {
+                bgPreloadTimer = null;
+                startBackgroundVideoPreload();
+            }, delayMs);
+        }
+
+        async function startBackgroundVideoPreload() {
+            if (IS_FILE_PROTO || bgPreloadStarted) return;
+            bgPreloadStarted = true;
+            const list = ALL_ANIMATIONS.filter(it => Boolean(it.video));
+            for (const it of list) {
+                if (manualVideoLoading) {
+                    bgPreloadStarted = false;
+                    return;
+                }
+                const pUrl = resolveAsset(it.video.src);
+                if (videoBlobCache.has(pUrl)) continue;
+                const aUrl = resolveAsset(it.video.src, ALT_ASSET_DIR);
+                try {
+                    await loadVideoBlobUrl(pUrl, aUrl, null, true);
+                } catch (e) {
+                    // Aborted to yield bandwidth to user click; stop loop and resume later
+                    if (manualVideoLoading) {
+                        bgPreloadStarted = false;
+                        return;
+                    }
+                }
+                await new Promise(r => setTimeout(r, 120));
             }
         }
 
@@ -466,10 +583,7 @@
 
         function resetVideoStage() {
             stopVideoRaf();
-            if (activeVideoAbort) {
-                try { activeVideoAbort.abort(); } catch (e) {}
-                activeVideoAbort = null;
-            }
+            manualVideoLoading = false;
             if (typeof videoCleanup === 'function') {
                 const fn = videoCleanup;
                 videoCleanup = null;
@@ -485,6 +599,7 @@
             const barTrack = document.getElementById('idiom-wc-bar-track');
             if (stage) stage.classList.remove('active');
             if (loading) loading.classList.remove('show');
+            setLoadingText('影片載入中…');
             if (prompt) prompt.classList.remove('show');
             if (pauseBtn) { pauseBtn.classList.add('hidden'); pauseBtn.textContent = '⏸ 暫停'; }
             if (timeEl) { timeEl.classList.add('hidden'); timeEl.textContent = '0:00 / 0:10'; }
@@ -637,6 +752,7 @@
             setTimeout(() => {
                 if (!document.getElementById('idiom-wc-overlay').classList.contains('show')) resetCanvases();
             }, 360);
+            scheduleBgPreload(1000);
         }
 
         function scheduleNextIfAuto(seq) {
@@ -881,12 +997,29 @@
 
             const primarySrc = resolveAsset(vcfg.src);
             const altSrc = resolveAsset(vcfg.src, ALT_ASSET_DIR);
-            const controller = new AbortController();
-            activeVideoAbort = controller;
+            const alreadyCached = videoBlobCache.has(primarySrc);
+            if (!alreadyCached) {
+                manualVideoLoading = true;
+                const inflight = videoInflightMap.get(primarySrc);
+                if (!inflight) pauseBgPreloadForManual();
+                setLoadingText('影片載入中 0%…');
+            } else {
+                setLoadingText('影片載入中…');
+            }
 
-            loadVideoBlobUrl(primarySrc, altSrc, controller.signal)
+            const onDlProgress = (pct, loadedBytes) => {
+                if (seq !== playSeq) return;
+                if (pct !== null) {
+                    setLoadingText(`影片載入中 ${pct}%…`);
+                } else {
+                    setLoadingText(`影片載入中 ${Math.round(loadedBytes / 1024)} KB…`);
+                }
+            };
+
+            loadVideoBlobUrl(primarySrc, altSrc, onDlProgress, false)
                 .then(playableUrl => {
                     if (seq !== playSeq) return;
+                    manualVideoLoading = false;
                     if (videoEl.getAttribute('src') !== playableUrl) {
                         videoEl.setAttribute('src', playableUrl);
                         videoEl.load();
@@ -897,12 +1030,15 @@
                         attemptPlay(false);
                     }
                     armWatchdog();
+                    scheduleBgPreload(1000);
                 })
                 .catch(err => {
                     if (seq !== playSeq || (err && err.name === 'AbortError')) return;
+                    manualVideoLoading = false;
                     loading.classList.remove('show');
                     errBox.textContent = `影片「${item.word}」載入失敗，請改用「🎨 水彩微動畫」模式檢視。`;
                     errBox.classList.add('show');
+                    scheduleBgPreload(1000);
                 });
         }
 
@@ -1210,6 +1346,7 @@
 
         renderFilters();
         renderGrid();
+        scheduleBgPreload(1500);
     </script>
 </body>
 </html>
