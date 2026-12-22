@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>各單元成語微動畫與影片總覽檢視器 — v14.10</title>
+    <title>各單元成語微動畫與影片總覽檢視器 — v14.10a（影片秒播強化版）</title>
     <style>
         :root {
             --bg-base: #F6F1E8;
@@ -157,7 +157,28 @@
         .wc-video-stage { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.25s ease; z-index: 4; border-radius: 14px; }
         .wc-video-stage.active { opacity: 1; visibility: visible; }
         .wc-video-halo { position: absolute; inset: -1.6% -2.2%; background: #F7F1E5; opacity: 0.14; filter: blur(10px); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; pointer-events: none; }
-        .wc-video-player { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; background: transparent; border-radius: 12px; pointer-events: auto; }
+        .wc-video-player { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; background: transparent; border-radius: 12px; pointer-events: auto; cursor: pointer; }
+        .wc-video-player.no-mask { -webkit-mask-image: none !important; mask-image: none !important; border-radius: 16px; box-shadow: 0 12px 34px rgba(56, 46, 36, 0.22); }
+        .wc-video-halo.no-mask { display: none; }
+        .wc-video-loading {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            z-index: 34; pointer-events: none; display: none;
+            align-items: center; gap: 9px;
+            padding: 10px 18px; border-radius: 9999px;
+            background: rgba(58, 48, 38, 0.82); color: #FFFDF8;
+            border: 1px solid rgba(255, 253, 248, 0.28);
+            font-size: 0.9rem; font-weight: 700; letter-spacing: 0.04em;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+        }
+        .wc-video-loading.show { display: inline-flex; }
+        .wc-spinner {
+            width: 15px; height: 15px; border-radius: 50%;
+            border: 2.2px solid rgba(255, 253, 248, 0.32);
+            border-top-color: #FFFDF8;
+            animation: wcSpin 0.78s linear infinite;
+        }
+        @keyframes wcSpin { to { transform: rotate(360deg); } }
         .wc-video-play-prompt {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
             z-index: 35; pointer-events: auto; display: none;
@@ -208,7 +229,11 @@
         @keyframes wcPoemFade { 0% { opacity: 0; transform: translate3d(0, 5px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
         .wc-poem-enter { animation: wcPoemFade 0.55s ease-out forwards; }
         .wc-poem-hidden { opacity: 0; }
-        .wc-fine-bar-track { margin-top: 6px; width: 24cqw; max-width: 190px; min-width: 100px; height: 2.5px; border-radius: 9999px; background: rgba(203, 181, 143, 0.35); overflow: hidden; }
+        .wc-fine-bar-track { margin-top: 6px; width: 24cqw; max-width: 190px; min-width: 100px; height: 2.5px; border-radius: 9999px; background: rgba(203, 181, 143, 0.35); overflow: hidden; transition: height 0.15s ease, width 0.15s ease, background-color 0.15s ease; }
+        .wc-fine-bar-track.is-scrubbable { pointer-events: auto; cursor: pointer; width: min(36cqw, 340px); max-width: 340px; height: 7px; background: rgba(203, 181, 143, 0.52); box-shadow: 0 1px 4px rgba(56, 46, 36, 0.16); }
+        .wc-fine-bar-track.is-scrubbable:hover { height: 9px; }
+        .wc-video-time { font-variant-numeric: tabular-nums; font-size: 0.82rem; font-weight: 700; color: #5C4934; background: rgba(255, 253, 248, 0.94); border: 1px solid rgba(184, 146, 89, 0.45); padding: 5px 11px; border-radius: 9999px; }
+        .wc-video-time.hidden { display: none; }
         @keyframes wcBarRun { 0% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
         .wc-fine-bar-fill { height: 100%; width: 100%; transform-origin: left center; background: rgba(184, 146, 89, 0.88); transform: scaleX(0); will-change: transform; }
         .wc-dust-layer { position: absolute; inset: 0; z-index: 15; pointer-events: none; transition: opacity 0.8s ease; }
@@ -261,7 +286,7 @@
 
         <main id="card-grid" class="grid"></main>
 
-        <footer class="footer">大榮老師製作 © 2026 | 成語微動畫與影片檢視器（同步主程式 v14.10）</footer>
+        <footer class="footer">大榮老師製作 © 2026 | 成語微動畫與影片檢視器（同步主程式 v14.10 ・ v14.10a 影片秒播強化版）</footer>
     </div>
 
     <div id="idiom-wc-overlay" role="dialog" aria-modal="true" aria-label="成語微動畫與影片播放器">
@@ -284,7 +309,8 @@
                 <div id="wc-video-halo" class="wc-video-halo"></div>
                 <video id="wc-video-player" class="wc-video-player" muted playsinline preload="auto"></video>
             </div>
-            <button id="wc-video-play-prompt" class="wc-video-play-prompt" type="button">▶ 點擊播放影片</button>
+            <div id="wc-video-loading" class="wc-video-loading" role="status" aria-live="polite"><span class="wc-spinner" aria-hidden="true"></span><span>影片載入中…</span></div>
+            <button id="wc-video-play-prompt" class="wc-video-play-prompt" type="button">▶ 點擊開始播放影片</button>
             <div id="wc-dust-layer" class="wc-dust-layer" style="opacity: 0;">
                 <span class="wc-dust-dot" style="left:32%; top:34%; width:7px; height:7px; animation-delay:0s;"></span>
                 <span class="wc-dust-dot" style="left:65%; top:41%; width:6px; height:6px; animation-delay:0.9s;"></span>
@@ -315,7 +341,7 @@
             </div>
             <div class="wc-poetic-wrap">
                 <p id="idiom-wc-poem" class="wc-feather-poem-text wc-poem-hidden"></p>
-                <div class="wc-fine-bar-track">
+                <div class="wc-fine-bar-track" id="idiom-wc-bar-track" title="影片模式下點擊可跳轉進度">
                     <div id="idiom-wc-bar" class="wc-fine-bar-fill"></div>
                 </div>
             </div>
@@ -330,9 +356,11 @@
                     <button id="mode-tab-vid" class="mode-tab vid" type="button">🎥 動態影片版</button>
                 </div>
                 <button id="ctrl-prev" class="ctrl-btn" type="button">◀ 上一則</button>
+                <span id="wc-video-time" class="wc-video-time hidden">0:00 / 0:10</span>
                 <button id="ctrl-pause" class="ctrl-btn hidden" type="button">⏸ 暫停</button>
                 <button id="ctrl-replay" class="ctrl-btn" type="button">🎬 重播</button>
                 <button id="ctrl-next" class="ctrl-btn" type="button">下一則 ▶</button>
+                <button id="ctrl-mask-toggle" class="ctrl-btn hidden is-on" type="button" aria-pressed="true">🖼️ 羽化邊框：開</button>
                 <button id="ctrl-autoplay" class="ctrl-btn" type="button" aria-pressed="false">連續播放：關</button>
             </div>
         </div>
@@ -364,12 +392,65 @@
         let currentIndex = -1;
         let currentMode = 'watercolor'; // 'watercolor' | 'video'
         let autoPlayNext = false;
+        let useVideoMask = true;
         let playSeq = 0;
         let timers = [];
         let videoCleanup = null;
         let videoRafId = 0;
+        let activeVideoAbort = null;
+        const videoBlobCache = new Map();
         const bitmapCache = new Map();
         const promiseCache = new Map();
+
+        function formatSec(sec) {
+            const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m}:${String(r).padStart(2, '0')}`;
+        }
+
+        function updateMaskToggleUI() {
+            const btn = document.getElementById('ctrl-mask-toggle');
+            const videoEl = document.getElementById('wc-video-player');
+            const halo = document.getElementById('wc-video-halo');
+            if (btn) {
+                btn.classList.toggle('is-on', useVideoMask);
+                btn.setAttribute('aria-pressed', String(useVideoMask));
+                btn.textContent = useVideoMask ? '🖼️ 羽化邊框：開' : '🖼️ 羽化邊框：關';
+            }
+            if (videoEl) videoEl.classList.toggle('no-mask', !useVideoMask);
+            if (halo) halo.classList.toggle('no-mask', !useVideoMask);
+        }
+
+        async function loadVideoBlobUrl(primaryUrl, altUrl, signal) {
+            if (videoBlobCache.has(primaryUrl)) return videoBlobCache.get(primaryUrl);
+            if (IS_FILE_PROTO) return primaryUrl;
+
+            const tryFetch = async (url) => {
+                const resp = await fetch(url, { signal, cache: 'force-cache' });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
+                const blob = await resp.blob();
+                if (!blob || blob.size === 0) throw new Error(`Empty video blob for ${url}`);
+                const objUrl = URL.createObjectURL(blob);
+                videoBlobCache.set(primaryUrl, objUrl);
+                return objUrl;
+            };
+
+            try {
+                return await tryFetch(primaryUrl);
+            } catch (err) {
+                if (signal && signal.aborted) throw err;
+                if (altUrl && altUrl !== primaryUrl) {
+                    try {
+                        return await tryFetch(altUrl);
+                    } catch (err2) {
+                        if (signal && signal.aborted) throw err2;
+                    }
+                }
+                // Non-abort fetch fallback to direct URL
+                return primaryUrl;
+            }
+        }
 
         function clearTimers() {
             timers.forEach(t => clearTimeout(t));
@@ -385,6 +466,10 @@
 
         function resetVideoStage() {
             stopVideoRaf();
+            if (activeVideoAbort) {
+                try { activeVideoAbort.abort(); } catch (e) {}
+                activeVideoAbort = null;
+            }
             if (typeof videoCleanup === 'function') {
                 const fn = videoCleanup;
                 videoCleanup = null;
@@ -392,11 +477,19 @@
             }
             const stage = document.getElementById('wc-video-stage');
             const videoEl = document.getElementById('wc-video-player');
+            const loading = document.getElementById('wc-video-loading');
             const prompt = document.getElementById('wc-video-play-prompt');
             const pauseBtn = document.getElementById('ctrl-pause');
+            const timeEl = document.getElementById('wc-video-time');
+            const maskBtn = document.getElementById('ctrl-mask-toggle');
+            const barTrack = document.getElementById('idiom-wc-bar-track');
             if (stage) stage.classList.remove('active');
+            if (loading) loading.classList.remove('show');
             if (prompt) prompt.classList.remove('show');
             if (pauseBtn) { pauseBtn.classList.add('hidden'); pauseBtn.textContent = '⏸ 暫停'; }
+            if (timeEl) { timeEl.classList.add('hidden'); timeEl.textContent = '0:00 / 0:10'; }
+            if (maskBtn) maskBtn.classList.add('hidden');
+            if (barTrack) barTrack.classList.remove('is-scrubbable');
             if (videoEl) {
                 try { videoEl.pause(); } catch (e) {}
             }
@@ -559,8 +652,12 @@
             const stage = document.getElementById('wc-video-stage');
             const halo = document.getElementById('wc-video-halo');
             const videoEl = document.getElementById('wc-video-player');
+            const loading = document.getElementById('wc-video-loading');
             const prompt = document.getElementById('wc-video-play-prompt');
             const pauseBtn = document.getElementById('ctrl-pause');
+            const timeEl = document.getElementById('wc-video-time');
+            const maskBtn = document.getElementById('ctrl-mask-toggle');
+            const barTrack = document.getElementById('idiom-wc-bar-track');
             const titleWrap = document.getElementById('wc-ink-title-wrap');
             const bar = document.getElementById('idiom-wc-bar');
             const errBox = document.getElementById('viewer-err');
@@ -572,28 +669,39 @@
             halo.style.maskImage = maskVal;
             videoEl.style.webkitMaskImage = maskVal;
             videoEl.style.maskImage = maskVal;
+            updateMaskToggleUI();
 
             videoEl.muted = true;
+            videoEl.defaultMuted = true;
             videoEl.playsInline = true;
             videoEl.setAttribute('muted', '');
             videoEl.setAttribute('playsinline', '');
             videoEl.poster = resolveAsset(vcfg.poster);
 
-            let triedAlt = false;
+            let triedAltDirect = false;
+            let watchdogFired = false;
+            let watchdogTimer = null;
             let activeCueIdx = -1;
             const cues = Array.isArray(vcfg.cues) ? vcfg.cues : [];
 
+            const getDur = () => (Number.isFinite(videoEl.duration) && videoEl.duration > 0.2) ? videoEl.duration : (vcfg.durationSec || 10);
+
             const updateProgress = () => {
                 if (seq !== playSeq) return;
-                const dur = (Number.isFinite(videoEl.duration) && videoEl.duration > 0.2) ? videoEl.duration : vcfg.durationSec;
-                const ratio = Math.max(0, Math.min(1, (videoEl.currentTime || 0) / dur));
+                const dur = getDur();
+                const ct = videoEl.currentTime || 0;
+                const ratio = Math.max(0, Math.min(1, ct / dur));
                 bar.style.animation = 'none';
                 bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+                timeEl.textContent = `${formatSec(ct)} / ${formatSec(dur)}`;
+                if (ct > 0.02) {
+                    loading.classList.remove('show');
+                    prompt.classList.remove('show');
+                }
                 if (cues.length > 0) {
-                    const t = videoEl.currentTime || 0;
                     let idx = 0;
                     for (let i = 0; i < cues.length; i++) {
-                        if (t >= cues[i].at) idx = i;
+                        if (ct >= cues[i].at) idx = i;
                     }
                     if (idx !== activeCueIdx) {
                         activeCueIdx = idx;
@@ -605,8 +713,15 @@
                 }
             };
 
-            const attemptPlay = () => {
-                if (seq !== playSeq) return;
+            const clearWatchdog = () => {
+                if (watchdogTimer) {
+                    clearTimeout(watchdogTimer);
+                    watchdogTimer = null;
+                }
+            };
+
+            const attemptPlay = (fromWatchdog) => {
+                if (seq !== playSeq || videoEl.ended) return;
                 const pr = videoEl.play();
                 if (pr && typeof pr.then === 'function') {
                     pr.then(() => {
@@ -614,24 +729,77 @@
                         prompt.classList.remove('show');
                         pauseBtn.classList.remove('hidden');
                         pauseBtn.textContent = '⏸ 暫停';
+                        if (videoEl.readyState >= 3 || videoEl.currentTime > 0.02) {
+                            loading.classList.remove('show');
+                        }
                         stopVideoRaf();
                         videoRafId = requestAnimationFrame(updateProgress);
-                    }).catch(() => {
+                    }).catch(err => {
                         if (seq !== playSeq) return;
-                        prompt.classList.add('show');
-                        pauseBtn.classList.remove('hidden');
-                        pauseBtn.textContent = '▶ 繼續';
+                        if (err && err.name === 'AbortError') return;
+                        loading.classList.remove('show');
+                        if (fromWatchdog || (err && err.name === 'NotAllowedError')) {
+                            prompt.classList.add('show');
+                            pauseBtn.classList.remove('hidden');
+                            pauseBtn.textContent = '▶ 繼續';
+                        }
                     });
                 }
             };
 
+            const armWatchdog = () => {
+                clearWatchdog();
+                watchdogTimer = setTimeout(() => {
+                    if (seq !== playSeq || videoEl.ended) return;
+                    if (videoEl.readyState >= 2 && (videoEl.currentTime || 0) < 0.02) {
+                        if (!watchdogFired) {
+                            watchdogFired = true;
+                            attemptPlay(true);
+                        } else {
+                            loading.classList.remove('show');
+                            prompt.classList.add('show');
+                            pauseBtn.classList.remove('hidden');
+                            pauseBtn.textContent = '▶ 繼續';
+                        }
+                    }
+                }, 1500);
+            };
+
+            const onLoadedData = () => {
+                if (seq !== playSeq) return;
+                loading.classList.remove('show');
+                timeEl.textContent = `${formatSec(videoEl.currentTime || 0)} / ${formatSec(getDur())}`;
+                if ((videoEl.paused || (videoEl.currentTime || 0) < 0.02) && !videoEl.ended) {
+                    attemptPlay(false);
+                    armWatchdog();
+                }
+            };
             const onCanPlay = () => {
                 if (seq !== playSeq) return;
-                if (videoEl.paused && !videoEl.ended) attemptPlay();
+                loading.classList.remove('show');
+                if ((videoEl.paused || (videoEl.currentTime || 0) < 0.02) && !videoEl.ended) {
+                    attemptPlay(false);
+                    armWatchdog();
+                }
+            };
+            const onWaiting = () => {
+                if (seq !== playSeq || videoEl.ended) return;
+                if (videoEl.readyState < 3) loading.classList.add('show');
+            };
+            const onPlaying = () => {
+                if (seq !== playSeq) return;
+                loading.classList.remove('show');
+                prompt.classList.remove('show');
+                pauseBtn.classList.remove('hidden');
+                pauseBtn.textContent = '⏸ 暫停';
+                stopVideoRaf();
+                videoRafId = requestAnimationFrame(updateProgress);
+                armWatchdog();
             };
             const onPlay = () => {
                 if (seq !== playSeq) return;
                 prompt.classList.remove('show');
+                pauseBtn.classList.remove('hidden');
                 pauseBtn.textContent = '⏸ 暫停';
                 stopVideoRaf();
                 videoRafId = requestAnimationFrame(updateProgress);
@@ -639,29 +807,44 @@
             const onPause = () => {
                 if (seq !== playSeq) return;
                 stopVideoRaf();
-                if (!videoEl.ended) pauseBtn.textContent = '▶ 繼續';
+                if (!videoEl.ended) {
+                    pauseBtn.classList.remove('hidden');
+                    pauseBtn.textContent = '▶ 繼續';
+                }
             };
             const onEnded = () => {
                 if (seq !== playSeq) return;
+                clearWatchdog();
                 stopVideoRaf();
+                loading.classList.remove('show');
+                prompt.classList.remove('show');
                 bar.style.transform = 'scaleX(1)';
-                pauseBtn.textContent = '▶ 重播';
+                const dur = getDur();
+                timeEl.textContent = `${formatSec(dur)} / ${formatSec(dur)}`;
+                // 播畢隱藏暫停／重播鈕，僅保留「🎬 重播」避免按鈕重複
+                pauseBtn.classList.add('hidden');
                 scheduleNextIfAuto(seq);
             };
             const onError = () => {
                 if (seq !== playSeq) return;
-                if (!triedAlt) {
-                    triedAlt = true;
+                if (!triedAltDirect) {
+                    triedAltDirect = true;
                     videoEl.setAttribute('src', resolveAsset(vcfg.src, ALT_ASSET_DIR));
                     videoEl.load();
                     return;
                 }
+                clearWatchdog();
+                loading.classList.remove('show');
                 errBox.textContent = `影片「${item.word}」載入失敗，請改用「🎨 水彩微動畫」模式檢視。`;
                 errBox.classList.add('show');
             };
 
             videoCleanup = () => {
+                clearWatchdog();
+                videoEl.removeEventListener('loadeddata', onLoadedData);
                 videoEl.removeEventListener('canplay', onCanPlay);
+                videoEl.removeEventListener('waiting', onWaiting);
+                videoEl.removeEventListener('playing', onPlaying);
                 videoEl.removeEventListener('play', onPlay);
                 videoEl.removeEventListener('pause', onPause);
                 videoEl.removeEventListener('timeupdate', updateProgress);
@@ -669,30 +852,58 @@
                 videoEl.removeEventListener('error', onError);
             };
 
+            videoEl.addEventListener('loadeddata', onLoadedData);
             videoEl.addEventListener('canplay', onCanPlay);
+            videoEl.addEventListener('waiting', onWaiting);
+            videoEl.addEventListener('playing', onPlaying);
             videoEl.addEventListener('play', onPlay);
             videoEl.addEventListener('pause', onPause);
             videoEl.addEventListener('timeupdate', updateProgress);
             videoEl.addEventListener('ended', onEnded);
             videoEl.addEventListener('error', onError);
 
-            const targetSrc = resolveAsset(vcfg.src);
-            if (videoEl.getAttribute('src') !== targetSrc) {
-                videoEl.setAttribute('src', targetSrc);
-                videoEl.load();
-            } else {
-                try { videoEl.currentTime = 0; } catch (e) {}
-            }
-
             stage.classList.add('active');
+            barTrack.classList.add('is-scrubbable');
+            timeEl.classList.remove('hidden');
+            timeEl.textContent = `0:00 / ${formatSec(vcfg.durationSec || 10)}`;
+            maskBtn.classList.remove('hidden');
             pauseBtn.classList.remove('hidden');
+            pauseBtn.textContent = '⏸ 暫停';
+            loading.classList.add('show');
+            prompt.classList.remove('show');
+
             if (cues.length > 0) {
                 activeCueIdx = 0;
                 setPoem(cues[0].text);
             }
             timers.push(setTimeout(() => { if (seq === playSeq) titleWrap.classList.add('ink-on'); }, 260));
             timers.push(setTimeout(() => { if (seq === playSeq) titleWrap.classList.add('text-on'); }, 440));
-            attemptPlay();
+
+            const primarySrc = resolveAsset(vcfg.src);
+            const altSrc = resolveAsset(vcfg.src, ALT_ASSET_DIR);
+            const controller = new AbortController();
+            activeVideoAbort = controller;
+
+            loadVideoBlobUrl(primarySrc, altSrc, controller.signal)
+                .then(playableUrl => {
+                    if (seq !== playSeq) return;
+                    if (videoEl.getAttribute('src') !== playableUrl) {
+                        videoEl.setAttribute('src', playableUrl);
+                        videoEl.load();
+                    } else {
+                        try { videoEl.currentTime = 0; } catch (e) {}
+                    }
+                    if (videoEl.readyState >= 2) {
+                        attemptPlay(false);
+                    }
+                    armWatchdog();
+                })
+                .catch(err => {
+                    if (seq !== playSeq || (err && err.name === 'AbortError')) return;
+                    loading.classList.remove('show');
+                    errBox.textContent = `影片「${item.word}」載入失敗，請改用「🎨 水彩微動畫」模式檢視。`;
+                    errBox.classList.add('show');
+                });
         }
 
         function playWatercolorTrack(item, seq) {
@@ -940,6 +1151,32 @@
         document.getElementById('wc-video-play-prompt').addEventListener('click', () => {
             const v = document.getElementById('wc-video-player');
             if (v) v.play().catch(() => {});
+        });
+        document.getElementById('wc-video-player').addEventListener('click', () => {
+            const v = document.getElementById('wc-video-player');
+            if (!v || currentMode !== 'video') return;
+            if (v.ended) {
+                playByIndex(currentIndex, 'video');
+            } else if (v.paused) {
+                v.play().catch(() => {});
+            } else {
+                v.pause();
+            }
+        });
+        document.getElementById('idiom-wc-bar-track').addEventListener('click', e => {
+            if (currentMode !== 'video') return;
+            const v = document.getElementById('wc-video-player');
+            if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            try { v.currentTime = ratio * v.duration; } catch (err) {}
+            if (v.paused && !v.ended) {
+                v.play().catch(() => {});
+            }
+        });
+        document.getElementById('ctrl-mask-toggle').addEventListener('click', () => {
+            useVideoMask = !useVideoMask;
+            updateMaskToggleUI();
         });
         document.getElementById('ctrl-pause').addEventListener('click', () => {
             const v = document.getElementById('wc-video-player');
