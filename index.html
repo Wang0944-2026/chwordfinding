@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.2</title>
+    <title>國語詞語探索遊戲 v15.3</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.2 (v15.2)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.3 (v15.3)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.2';
+        const FRONTEND_VERSION = 'v15.3';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1351,31 +1351,34 @@
                 ]
             },
             '枕戈待旦': {
-                titlePos: 'left',
-                img1: 'idiom_art/zhenge_1.jpg',
-                img2: 'idiom_art/zhenge_2.jpg',
-                mask1: 'idiom_art/zhenge_1_mask.png',
-                mask2: 'idiom_art/zhenge_2_mask.png',
-                poem1: '「戈」是古兵器，夜裡枕戈警醒不鬆懈',
-                poem2: '「旦」即天亮，晨光初破仍堅守待命'
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/zhenge_1.jpg?v=15.3', mask: 'idiom_art/zhenge_1_mask.png?v=15.3', poem: '邊境烽煙起，戰士整備戒備' },
+                    { img: 'idiom_art/zhenge_2.jpg?v=15.3', mask: 'idiom_art/zhenge_2_mask.png?v=15.3', poem: '深夜披甲未卸，枕著長戈淺眠' },
+                    { img: 'idiom_art/zhenge_3.jpg?v=15.3', mask: 'idiom_art/zhenge_3_mask.png?v=15.3', poem: '耳聽四周動靜，時刻保持警惕' },
+                    { img: 'idiom_art/zhenge_4.jpg?v=15.3', mask: 'idiom_art/zhenge_4_mask.png?v=15.3', poem: '天邊晨光初破，立刻持戈待命' }
+                ]
             },
             '膝下猶虛': {
                 titlePos: 'right',
-                img1: 'idiom_art/xixia_1.jpg',
-                img2: 'idiom_art/xixia_2.jpg',
-                mask1: 'idiom_art/xixia_1_mask.png',
-                mask2: 'idiom_art/xixia_2_mask.png',
-                poem1: '年歲漸長，膝前卻空蕩無兒女相伴',
-                poem2: '滿院寂靜，望著鄰家孩童倍感孤單'
+                frameDurationMs: 2850,
+                frames: [
+                    { img: 'idiom_art/xixia_1.jpg?v=15.3', mask: 'idiom_art/xixia_1_mask.png?v=15.3', poem: '老夫婦守著小院，靜置空木搖馬' },
+                    { img: 'idiom_art/xixia_2.jpg?v=15.3', mask: 'idiom_art/xixia_2_mask.png?v=15.3', poem: '歲月悄悄流逝，院裡仍舊冷清' },
+                    { img: 'idiom_art/xixia_3.jpg?v=15.3', mask: 'idiom_art/xixia_3_mask.png?v=15.3', poem: '隔門見鄰家孩童，歡笑追逐嬉戲' },
+                    { img: 'idiom_art/xixia_4.jpg?v=15.3', mask: 'idiom_art/xixia_4_mask.png?v=15.3', poem: '回望空蕩木馬，膝前仍無兒女伴' }
+                ]
             },
             '生靈塗炭': {
                 titlePos: 'right',
-                img1: 'idiom_art/shengling_1.jpg',
-                img2: 'idiom_art/shengling_2.jpg?v=14.7',
-                mask1: 'idiom_art/shengling_1_mask.png',
-                mask2: 'idiom_art/shengling_2_mask.png?v=14.7',
-                poem1: '「塗」指泥沼，災禍戰亂使百姓流離失所',
-                poem2: '「炭」喻火熱焦土，戰禍災劫下民不聊生'
+                frameDurationMs: 2750,
+                frames: [
+                    { img: 'idiom_art/shengling_1.jpg?v=15.3', mask: 'idiom_art/shengling_1_mask.png?v=15.3', poem: '昔日村莊和樂，百姓安居耕種' },
+                    { img: 'idiom_art/shengling_2.jpg?v=15.3', mask: 'idiom_art/shengling_2_mask.png?v=15.3', poem: '戰禍災難驟臨，遠處濃煙滾滾' },
+                    { img: 'idiom_art/shengling_3.jpg?v=15.3', mask: 'idiom_art/shengling_3_mask.png?v=15.3', poem: '扶老攜幼奔逃，泥濘路上艱行' },
+                    { img: 'idiom_art/shengling_4.jpg?v=15.3', mask: 'idiom_art/shengling_4_mask.png?v=15.3', poem: '焦土殘屋無依，百姓苦不堪言' }
+                ]
             },
             '權衡輕重': {
                 titlePos: 'right',
@@ -1389,12 +1392,13 @@
             },
             '進退維谷': {
                 titlePos: 'right',
-                img1: 'idiom_art/jintui_1.jpg',
-                img2: 'idiom_art/jintui_2.jpg',
-                mask1: 'idiom_art/jintui_1_mask.png',
-                mask2: 'idiom_art/jintui_2_mask.png',
-                poem1: '前方深谷阻路，回首退路亦遭落石封斷',
-                poem2: '進退皆難、無路可走，陷入兩難困境'
+                frameDurationMs: 2500,
+                frames: [
+                    { img: 'idiom_art/jintui_1.jpg?v=15.3', mask: 'idiom_art/jintui_1_mask.png?v=15.3', poem: '旅人精神抖擻，沿著山徑前行' },
+                    { img: 'idiom_art/jintui_2.jpg?v=15.3', mask: 'idiom_art/jintui_2_mask.png?v=15.3', poem: '前方深谷斷橋，無路可以前進' },
+                    { img: 'idiom_art/jintui_3.jpg?v=15.3', mask: 'idiom_art/jintui_3_mask.png?v=15.3', poem: '轉身巨石崩落，退路瞬間封死' },
+                    { img: 'idiom_art/jintui_4.jpg?v=15.3', mask: 'idiom_art/jintui_4_mask.png?v=15.3', poem: '前後無路可走，陷入兩難困境' }
+                ]
             },
             '天壤之別': {
                 titlePos: 'right',
