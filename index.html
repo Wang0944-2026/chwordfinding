@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.1</title>
+    <title>國語詞語探索遊戲 v15.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.1 (v15.1)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.2 (v15.2)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.1';
+        const FRONTEND_VERSION = 'v15.2';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1291,22 +1291,24 @@
                 poem2: '凡事拿捏分寸，恰到好處最合適'
             },
             '袖手旁觀': {
-                titlePos: 'left',
-                img1: 'idiom_art/xiushou_1.jpg',
-                img2: 'idiom_art/xiushou_2.jpg',
-                mask1: 'idiom_art/xiushou_1_mask.png',
-                mask2: 'idiom_art/xiushou_2_mask.png',
-                poem1: '眾人揮汗忙碌，唯獨雙手藏袖站在一旁',
-                poem2: '置身事外冷眼看，毫不伸手相助'
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/xiushou_1.jpg?v=15.2', mask: 'idiom_art/xiushou_1_mask.png?v=15.2', poem: '學弟走廊跌倒，課本散落一地' },
+                    { img: 'idiom_art/xiushou_2.jpg?v=15.2', mask: 'idiom_art/xiushou_2_mask.png?v=15.2', poem: '旁人雙手藏袖，冷眼站著不幫忙' },
+                    { img: 'idiom_art/xiushou_3.jpg?v=15.2', mask: 'idiom_art/xiushou_3_mask.png?v=15.2', poem: '小翔立刻上前，熱心扶起又收書' },
+                    { img: 'idiom_art/xiushou_4.jpg?v=15.2', mask: 'idiom_art/xiushou_4_mask.png?v=15.2', poem: '見難立刻伸援手，切莫冷眼旁觀' }
+                ]
             },
             '借花獻佛': {
                 titlePos: 'right',
-                img1: 'idiom_art/jiehua_1.jpg',
-                img2: 'idiom_art/jiehua_2.jpg',
-                mask1: 'idiom_art/jiehua_1_mask.png',
-                mask2: 'idiom_art/jiehua_2_mask.png',
-                poem1: '借來他人芳菲花束，誠心轉贈',
-                poem2: '借他人之物作人情，討好送禮'
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/jiehua_1.jpg?v=15.2', mask: 'idiom_art/jiehua_1_mask.png?v=15.2', poem: '阿姨送來鮮果盒，媽媽開心收下' },
+                    { img: 'idiom_art/jiehua_2.jpg?v=15.2', mask: 'idiom_art/jiehua_2_mask.png?v=15.2', poem: '得知伯伯休養中，決定原盒轉送' },
+                    { img: 'idiom_art/jiehua_3.jpg?v=15.2', mask: 'idiom_art/jiehua_3_mask.png?v=15.2', poem: '捧著這份好禮，登門問候做人情' },
+                    { img: 'idiom_art/jiehua_4.jpg?v=15.2', mask: 'idiom_art/jiehua_4_mask.png?v=15.2', poem: '借他人之物贈人，傳遞溫暖心意' }
+                ]
             },
             '削足適履': {
                 titlePos: 'right',
@@ -1320,12 +1322,12 @@
             },
             '巾幗鬚眉': {
                 titlePos: 'right',
-                frameDurationMs: 2100,
+                frameDurationMs: 2750,
                 frames: [
-                    { img: 'idiom_art/jinguo_1.jpg', mask: 'idiom_art/jinguo_1_mask.png', poem: '「巾幗」指女子頭巾，溫婉端莊' },
-                    { img: 'idiom_art/jinguo_2.jpg', mask: 'idiom_art/jinguo_2_mask.png', poem: '「鬚眉」指男子，剛毅豪邁' },
-                    { img: 'idiom_art/jinguo_3.jpg', mask: 'idiom_art/jinguo_3_mask.png', poem: '她卸下羅巾換戎裝，氣宇軒昂' },
-                    { img: 'idiom_art/jinguo_4.jpg', mask: 'idiom_art/jinguo_4_mask.png', poem: '不讓鬚眉之才，英姿颯爽令人敬佩' }
+                    { img: 'idiom_art/jinguo_1.jpg?v=15.2', mask: 'idiom_art/jinguo_1_mask.png?v=15.2', poem: '城外風雲湧動，兩位將軍愁眉不展' },
+                    { img: 'idiom_art/jinguo_2.jpg?v=15.2', mask: 'idiom_art/jinguo_2_mask.png?v=15.2', poem: '女將從容指點沙盤，巧定守城妙策' },
+                    { img: 'idiom_art/jinguo_3.jpg?v=15.2', mask: 'idiom_art/jinguo_3_mask.png?v=15.2', poem: '晨風高舉素旗調度，雲開霧散穩守' },
+                    { img: 'idiom_art/jinguo_4.jpg?v=15.2', mask: 'idiom_art/jinguo_4_mask.png?v=15.2', poem: '智勇雙全解危機，眾將拱拳真敬佩' }
                 ]
             },
             '抽絲剝繭': {
@@ -1396,12 +1398,13 @@
             },
             '天壤之別': {
                 titlePos: 'right',
-                img1: 'idiom_art/tianrang_1.jpg',
-                img2: 'idiom_art/tianrang_2.jpg',
-                mask1: 'idiom_art/tianrang_1_mask.png',
-                mask2: 'idiom_art/tianrang_2_mask.png',
-                poem1: '「壤」即大地，天高雲闊與低塵相隔千里',
-                poem2: '兩者懸殊至極，宛如天與地般不同'
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/tianrang_1.jpg?v=15.2', mask: 'idiom_art/tianrang_1_mask.png?v=15.2', poem: '去年登台朗讀，小傑緊張直冒汗' },
+                    { img: 'idiom_art/tianrang_2.jpg?v=15.2', mask: 'idiom_art/tianrang_2_mask.png?v=15.2', poem: '經過一學期苦練，天天對鏡發聲' },
+                    { img: 'idiom_art/tianrang_3.jpg?v=15.2', mask: 'idiom_art/tianrang_3_mask.png?v=15.2', poem: '今年再度登台，神情自信掌聲響' },
+                    { img: 'idiom_art/tianrang_4.jpg?v=15.2', mask: 'idiom_art/tianrang_4_mask.png?v=15.2', poem: '前後表現差極大，如天與地懸殊' }
+                ]
             },
             // 第九～十課 生字延伸成語（v14.4 新增 12 則｜5 則 4 格＋7 則 2 格｜全站累計 29 則／30 鍵）
             '暗度陳倉': {
