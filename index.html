@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.3</title>
+    <title>國語詞語探索遊戲 v15.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.3 (v15.3)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.4 (v15.4)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.3';
+        const FRONTEND_VERSION = 'v15.4';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1238,57 +1238,63 @@
         const IDIOM_WATERCOLOR_THEATER = {
             '隔靴搔癢': {
                 titlePos: 'right',
-                img1: 'idiom_art/gexue_1.jpg',
-                img2: 'idiom_art/gexue_2.jpg',
-                mask1: 'idiom_art/gexue_1_mask.png',
-                mask2: 'idiom_art/gexue_2_mask.png',
-                poem1: '隔著厚靴抓癢，始終觸不到核心',
-                poem2: '直探根源，問題迎刃而解'
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/gexue_1.jpg?v=15.4', mask: 'idiom_art/gexue_1_mask.png?v=15.4', poem: '屋頂接縫漏水，地上積起水窪' },
+                    { img: 'idiom_art/gexue_2.jpg?v=15.4', mask: 'idiom_art/gexue_2_mask.png?v=15.4', poem: '只顧拖地擺盆，漏源毫未處理' },
+                    { img: 'idiom_art/gexue_3.jpg?v=15.4', mask: 'idiom_art/gexue_3_mask.png?v=15.4', poem: '搬梯細查源頭，補好裂縫止漏' },
+                    { img: 'idiom_art/gexue_4.jpg?v=15.4', mask: 'idiom_art/gexue_4_mask.png?v=15.4', poem: '抓對問題核心，才不白費工夫' }
+                ]
             },
             '瀰山遍野': {
                 titlePos: 'right',
-                img1: 'idiom_art/mishan_1.jpg',
-                img2: 'idiom_art/mishan_2.jpg',
-                mask1: 'idiom_art/mishan_1_mask.png',
-                mask2: 'idiom_art/mishan_2_mask.png',
-                poem1: '晨霧初開，野花悄然鋪滿山坡',
-                poem2: '極目所見，漫山遍野隨處皆是'
+                frameDurationMs: 2750,
+                frames: [
+                    { img: 'idiom_art/mishan_1.jpg?v=15.4', mask: 'idiom_art/mishan_1_mask.png?v=15.4', poem: '春暖四月時節，桐花悄悄初開' },
+                    { img: 'idiom_art/mishan_2.jpg?v=15.4', mask: 'idiom_art/mishan_2_mask.png?v=15.4', poem: '白花鋪滿山徑，落英宛如花毯' },
+                    { img: 'idiom_art/mishan_3.jpg?v=15.4', mask: 'idiom_art/mishan_3_mask.png?v=15.4', poem: '放眼望去群山，處處白花如雪' },
+                    { img: 'idiom_art/mishan_4.jpg?v=15.4', mask: 'idiom_art/mishan_4_mask.png?v=15.4', poem: '遍布山谷田野，數量多得驚人' }
+                ]
             },
             '彌山遍野': {
                 titlePos: 'right',
-                img1: 'idiom_art/mishan_1.jpg',
-                img2: 'idiom_art/mishan_2.jpg',
-                mask1: 'idiom_art/mishan_1_mask.png',
-                mask2: 'idiom_art/mishan_2_mask.png',
-                poem1: '晨霧初開，野花悄然鋪滿山坡',
-                poem2: '極目所見，漫山遍野隨處皆是'
+                frameDurationMs: 2750,
+                frames: [
+                    { img: 'idiom_art/mishan_1.jpg?v=15.4', mask: 'idiom_art/mishan_1_mask.png?v=15.4', poem: '春暖四月時節，桐花悄悄初開' },
+                    { img: 'idiom_art/mishan_2.jpg?v=15.4', mask: 'idiom_art/mishan_2_mask.png?v=15.4', poem: '白花鋪滿山徑，落英宛如花毯' },
+                    { img: 'idiom_art/mishan_3.jpg?v=15.4', mask: 'idiom_art/mishan_3_mask.png?v=15.4', poem: '放眼望去群山，處處白花如雪' },
+                    { img: 'idiom_art/mishan_4.jpg?v=15.4', mask: 'idiom_art/mishan_4_mask.png?v=15.4', poem: '遍布山谷田野，數量多得驚人' }
+                ]
             },
             '生吞活剝': {
-                titlePos: 'left',
-                img1: 'idiom_art/shengtun_1.jpg',
-                img2: 'idiom_art/shengtun_2.jpg',
-                mask1: 'idiom_art/shengtun_1_mask.png',
-                mask2: 'idiom_art/shengtun_2_mask.png',
-                poem1: '生硬剪貼他人佳句，硬塞成篇',
-                poem2: '不求理解只照抄，終讓人失笑'
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/shengtun_1.jpg?v=15.4', mask: 'idiom_art/shengtun_1_mask.png?v=15.4', poem: '寫報告嫌麻煩，懶得讀懂書本' },
+                    { img: 'idiom_art/shengtun_2.jpg?v=15.4', mask: 'idiom_art/shengtun_2_mask.png?v=15.4', poem: '東拼西貼硬塞，提問答不出來' },
+                    { img: 'idiom_art/shengtun_3.jpg?v=15.4', mask: 'idiom_art/shengtun_3_mask.png?v=15.4', poem: '靜心翻書讀懂，理出自己想法' },
+                    { img: 'idiom_art/shengtun_4.jpg?v=15.4', mask: 'idiom_art/shengtun_4_mask.png?v=15.4', poem: '先讀懂再改寫，才不盲目照抄' }
+                ]
             },
             '自怨自艾': {
-                titlePos: 'left',
-                img1: 'idiom_art/ziyuan_1.jpg',
-                img2: 'idiom_art/ziyuan_2.jpg',
-                mask1: 'idiom_art/ziyuan_1_mask.png',
-                mask2: 'idiom_art/ziyuan_2_mask.png',
-                poem1: '桐宮靜坐省思，原意「艾」（ㄧˋ）指改過',
-                poem2: '悔恨而自新，亦常指消極自責'
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/ziyuan_1.jpg?v=15.4', mask: 'idiom_art/ziyuan_1_mask.png?v=15.4', poem: '羽球賽落敗，小宇獨坐長凳' },
+                    { img: 'idiom_art/ziyuan_2.jpg?v=15.4', mask: 'idiom_art/ziyuan_2_mask.png?v=15.4', poem: '抱膝不斷嘆氣，深陷後悔自責' },
+                    { img: 'idiom_art/ziyuan_3.jpg?v=15.4', mask: 'idiom_art/ziyuan_3_mask.png?v=15.4', poem: '越想越沮喪，陷入消極低谷' },
+                    { img: 'idiom_art/ziyuan_4.jpg?v=15.4', mask: 'idiom_art/ziyuan_4_mask.png?v=15.4', poem: '隊友遞巾鼓勵，仍低頭擺手嘆氣' }
+                ]
             },
             '過猶不及': {
                 titlePos: 'right',
-                img1: 'idiom_art/guoyou_1.jpg',
-                img2: 'idiom_art/guoyou_2.jpg',
-                mask1: 'idiom_art/guoyou_1_mask.png',
-                mask2: 'idiom_art/guoyou_2_mask.png',
-                poem1: '太滿溢流、太淺未足，兩端皆失衡',
-                poem2: '凡事拿捏分寸，恰到好處最合適'
+                frameDurationMs: 2850,
+                frames: [
+                    { img: 'idiom_art/guoyou_1.jpg?v=15.4', mask: 'idiom_art/guoyou_1_mask.png?v=15.4', poem: '澆水太少乾枯，花苗沒了精神' },
+                    { img: 'idiom_art/guoyou_2.jpg?v=15.4', mask: 'idiom_art/guoyou_2_mask.png?v=15.4', poem: '倒水太多淹溢，反把花根泡爛' },
+                    { img: 'idiom_art/guoyou_3.jpg?v=15.4', mask: 'idiom_art/guoyou_3_mask.png?v=15.4', poem: '細心觀察土色，拿捏適量清水' },
+                    { img: 'idiom_art/guoyou_4.jpg?v=15.4', mask: 'idiom_art/guoyou_4_mask.png?v=15.4', poem: '多與少皆不妥，剛剛好最合適' }
+                ]
             },
             '袖手旁觀': {
                 titlePos: 'right',
