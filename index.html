@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.6</title>
+    <title>國語詞語探索遊戲 v15.7</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.6 (v15.6)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.7 (v15.7)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.6';
+        const FRONTEND_VERSION = 'v15.7';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1572,6 +1572,46 @@
                     { img: 'idiom_art/hanchang_2.jpg?v=15.6', mask: 'idiom_art/hanchang_2_mask.png?v=15.6', poem: '捋袖提起大羊毫，飽蘸濃墨揮灑' },
                     { img: 'idiom_art/hanchang_3.jpg?v=15.6', mask: 'idiom_art/hanchang_3_mask.png?v=15.6', poem: '筆勢飛揚不間斷，山水氣勢磅礴' },
                     { img: 'idiom_art/hanchang_4.jpg?v=15.6', mask: 'idiom_art/hanchang_4_mask.png?v=15.6', poem: '擲筆仰天爽朗笑，渾身痛快盡興' }
+                ]
+            },
+            '肅然起敬': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/suran_1.jpg?v=15.7', mask: 'idiom_art/suran_1_mask.png?v=15.7', poem: '大雨巷口積水，路人急躁皺眉' },
+                    { img: 'idiom_art/suran_2.jpg?v=15.7', mask: 'idiom_art/suran_2_mask.png?v=15.7', poem: '銀髮伯伯蹲身，冒雨徒手清葉' },
+                    { img: 'idiom_art/suran_3.jpg?v=15.7', mask: 'idiom_art/suran_3_mask.png?v=15.7', poem: '排水孔終暢通，身影令眾動容' },
+                    { img: 'idiom_art/suran_4.jpg?v=15.7', mask: 'idiom_art/suran_4_mask.png?v=15.7', poem: '路人收起煩躁，莊重微躬致敬' }
+                ]
+            },
+            '破涕為笑': {
+                titlePos: 'right',
+                frameDurationMs: 2500,
+                frames: [
+                    { img: 'idiom_art/poti_1.jpg?v=15.7', mask: 'idiom_art/poti_1_mask.png?v=15.7', poem: '氣球意外飛走，小女孩傷心大哭' },
+                    { img: 'idiom_art/poti_2.jpg?v=15.7', mask: 'idiom_art/poti_2_mask.png?v=15.7', poem: '眼淚滾落雙頰，難過抽噎不停' },
+                    { img: 'idiom_art/poti_3.jpg?v=15.7', mask: 'idiom_art/poti_3_mask.png?v=15.7', poem: '阿伯巧手一扭，送上小狗氣球' },
+                    { img: 'idiom_art/poti_4.jpg?v=15.7', mask: 'idiom_art/poti_4_mask.png?v=15.7', poem: '掛著淚珠燦笑，瞬間轉悲為喜' }
+                ]
+            },
+            '今是昨非': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/jinshi_1.jpg?v=15.7', mask: 'idiom_art/jinshi_1_mask.png?v=15.7', poem: '昔日亂用塑膠，餐桌滿是剩菜' },
+                    { img: 'idiom_art/jinshi_2.jpg?v=15.7', mask: 'idiom_art/jinshi_2_mask.png?v=15.7', poem: '驚見溪畔廢袋，猛然覺悟悔改' },
+                    { img: 'idiom_art/jinshi_3.jpg?v=15.7', mask: 'idiom_art/jinshi_3_mask.png?v=15.7', poem: '改帶布袋便當，珍惜食物光盤' },
+                    { img: 'idiom_art/jinshi_4.jpg?v=15.7', mask: 'idiom_art/jinshi_4_mask.png?v=15.7', poem: '領悟今對昨非，踏實邁向正軌' }
+                ]
+            },
+            '悔不當初': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/huibu_1.jpg?v=15.7', mask: 'idiom_art/huibu_1_mask.png?v=15.7', poem: '出門貪快趕路，忘了關緊窗戶' },
+                    { img: 'idiom_art/huibu_2.jpg?v=15.7', mask: 'idiom_art/huibu_2_mask.png?v=15.7', poem: '午後大雨驟降，斜吹潑進書房' },
+                    { img: 'idiom_art/huibu_3.jpg?v=15.7', mask: 'idiom_art/huibu_3_mask.png?v=15.7', poem: '返家見愛畫濕，泡爛再難復原' },
+                    { img: 'idiom_art/huibu_4.jpg?v=15.7', mask: 'idiom_art/huibu_4_mask.png?v=15.7', poem: '想起一時疏忽，抱頭懊悔不已' }
                 ]
             }
         };
