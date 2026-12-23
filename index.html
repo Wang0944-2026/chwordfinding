@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.5</title>
+    <title>國語詞語探索遊戲 v15.6</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.5 (v15.5)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.6 (v15.6)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.5';
+        const FRONTEND_VERSION = 'v15.6';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1532,6 +1532,46 @@
                     { img: 'idiom_art/guabu_1.jpg', mask: 'idiom_art/guabu_1_mask.png?v=15.5', poem: '僅剩兩人嚴陣防守，面對五人聯手逼近' },
                     { img: 'idiom_art/guabu_2.jpg?v=15.5', mask: 'idiom_art/guabu_2_mask.png?v=15.5', poem: '五人包夾快速突破，兩人奮力難擋' },
                     { img: 'idiom_art/guabu_3.jpg?v=15.5', mask: 'idiom_art/guabu_3_mask.png?v=15.5', poem: '人數懸殊難以抵擋，終究失守落敗' }
+                ]
+            },
+            '故弄玄虛': {
+                titlePos: 'right',
+                frameDurationMs: 2500,
+                frames: [
+                    { img: 'idiom_art/gunong_1.jpg?v=15.6', mask: 'idiom_art/gunong_1_mask.png?v=15.6', poem: '術士擺起大陣仗，滿街圍滿觀眾' },
+                    { img: 'idiom_art/gunong_2.jpg?v=15.6', mask: 'idiom_art/gunong_2_mask.png?v=15.6', poem: '揮袍放煙裝神祕，吊足眾人胃口' },
+                    { img: 'idiom_art/gunong_3.jpg?v=15.6', mask: 'idiom_art/gunong_3_mask.png?v=15.6', poem: '大紅布幕一掀開，竟是橘子青蛙' },
+                    { img: 'idiom_art/gunong_4.jpg?v=15.6', mask: 'idiom_art/gunong_4_mask.png?v=15.6', poem: '把簡單事弄複雜，眾人傻眼失笑' }
+                ]
+            },
+            '敷衍塞責': {
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/fuyan_1.jpg?v=15.6', mask: 'idiom_art/fuyan_1_mask.png?v=15.6', poem: '哥哥急著出門玩，懶得整理臥室' },
+                    { img: 'idiom_art/fuyan_2.jpg?v=15.6', mask: 'idiom_art/fuyan_2_mask.png?v=15.6', poem: '雜物全塞進衣櫃，死頂關門交差' },
+                    { img: 'idiom_art/fuyan_3.jpg?v=15.6', mask: 'idiom_art/fuyan_3_mask.png?v=15.6', poem: '房內看似很整齊，媽媽信以為真' },
+                    { img: 'idiom_art/fuyan_4.jpg?v=15.6', mask: 'idiom_art/fuyan_4_mask.png?v=15.6', poem: '開門瞬間全滾出，馬虎應付穿幫' }
+                ]
+            },
+            '瞞天過海': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/mantian_1.jpg?v=15.6', mask: 'idiom_art/mantian_1_mask.png?v=15.6', poem: '媽媽就在客廳裡，姐弟暗打眼色' },
+                    { img: 'idiom_art/mantian_2.jpg?v=15.6', mask: 'idiom_art/mantian_2_mask.png?v=15.6', poem: '假裝打掃做掩護，偷藏氣球蛋糕' },
+                    { img: 'idiom_art/mantian_3.jpg?v=15.6', mask: 'idiom_art/mantian_3_mask.png?v=15.6', poem: '就在眼皮底下忙，媽媽毫無察覺' },
+                    { img: 'idiom_art/mantian_4.jpg?v=15.6', mask: 'idiom_art/mantian_4_mask.png?v=15.6', poem: '驚喜登場笑開懷，巧妙掩人耳目' }
+                ]
+            },
+            '酣暢淋漓': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/hanchang_1.jpg?v=15.6', mask: 'idiom_art/hanchang_1_mask.png?v=15.6', poem: '畫師望著山景，靈感湧滿心頭' },
+                    { img: 'idiom_art/hanchang_2.jpg?v=15.6', mask: 'idiom_art/hanchang_2_mask.png?v=15.6', poem: '捋袖提起大羊毫，飽蘸濃墨揮灑' },
+                    { img: 'idiom_art/hanchang_3.jpg?v=15.6', mask: 'idiom_art/hanchang_3_mask.png?v=15.6', poem: '筆勢飛揚不間斷，山水氣勢磅礴' },
+                    { img: 'idiom_art/hanchang_4.jpg?v=15.6', mask: 'idiom_art/hanchang_4_mask.png?v=15.6', poem: '擲筆仰天爽朗笑，渾身痛快盡興' }
                 ]
             }
         };
