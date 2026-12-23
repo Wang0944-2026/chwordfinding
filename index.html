@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>國語詞語探索遊戲 v15.7</title>
+    <title>國語詞語探索遊戲 v15.8</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -696,7 +696,7 @@
 </head>
 <body>
 
-    <div class="footer-version">大榮老師製作 © 2026 | Version 15.7 (v15.7)</div>
+    <div class="footer-version">大榮老師製作 © 2026 | Version 15.8 (v15.8)</div>
     <div id="toast-container" role="status" aria-live="polite"></div>
     <div id="screenshot-shield-overlay" aria-hidden="true">
         <div class="bg-white rounded-3xl border-4 shadow-xl px-7 py-8 max-w-md w-full flex flex-col items-center gap-3" style="border-color: var(--panel-border);">
@@ -1174,7 +1174,7 @@
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw3aOu9AJzVDdcmWBs9IPrnFClLD_UBnV4NgPlSW5h8PSLxAGkYUFcwnlLpaoYL4466/exec";
 
         // 前端版本識別與自動更新常數
-        const FRONTEND_VERSION = 'v15.7';
+        const FRONTEND_VERSION = 'v15.8';
         const VERSION_RELOAD_GUARD_KEY = 'chword_version_reload_v1';
 
         // localStorage 儲存鍵值（v10.5+：作答進度與故事題庫分離 + 4 小時閒置自動過期）
@@ -1612,6 +1612,46 @@
                     { img: 'idiom_art/huibu_2.jpg?v=15.7', mask: 'idiom_art/huibu_2_mask.png?v=15.7', poem: '午後大雨驟降，斜吹潑進書房' },
                     { img: 'idiom_art/huibu_3.jpg?v=15.7', mask: 'idiom_art/huibu_3_mask.png?v=15.7', poem: '返家見愛畫濕，泡爛再難復原' },
                     { img: 'idiom_art/huibu_4.jpg?v=15.7', mask: 'idiom_art/huibu_4_mask.png?v=15.7', poem: '想起一時疏忽，抱頭懊悔不已' }
+                ]
+            },
+            '大相逕庭': {
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/daxiang_1.jpg?v=15.8', mask: 'idiom_art/daxiang_1_mask.png?v=15.8', poem: '兩人商量郊遊，想法卻完全不同' },
+                    { img: 'idiom_art/daxiang_2.jpg?v=15.8', mask: 'idiom_art/daxiang_2_mask.png?v=15.8', poem: '一個想去暖海灘，一個嚮往雪山' },
+                    { img: 'idiom_art/daxiang_3.jpg?v=15.8', mask: 'idiom_art/daxiang_3_mask.png?v=15.8', poem: '在岔路各走一邊，路線背道而馳' },
+                    { img: 'idiom_art/daxiang_4.jpg?v=15.8', mask: 'idiom_art/daxiang_4_mask.png?v=15.8', poem: '兩端遙望皆驚訝，偏好相差甚遠' }
+                ]
+            },
+            '撫今追昔': {
+                titlePos: 'right',
+                frameDurationMs: 2800,
+                frames: [
+                    { img: 'idiom_art/fujin_1.jpg?v=15.8', mask: 'idiom_art/fujin_1_mask.png?v=15.8', poem: '白髮校友返母校，重回老榕樹下' },
+                    { img: 'idiom_art/fujin_2.jpg?v=15.8', mask: 'idiom_art/fujin_2_mask.png?v=15.8', poem: '輕撫斑駁老樹幹，體察歲月變遷' },
+                    { img: 'idiom_art/fujin_3.jpg?v=15.8', mask: 'idiom_art/fujin_3_mask.png?v=15.8', poem: '腦海浮現舊時光，童年歡笑歷歷' },
+                    { img: 'idiom_art/fujin_4.jpg?v=15.8', mask: 'idiom_art/fujin_4_mask.png?v=15.8', poem: '望見今日新學童，心中感慨萬千' }
+                ]
+            },
+            '牛衣對泣': {
+                titlePos: 'right',
+                frameDurationMs: 2700,
+                frames: [
+                    { img: 'idiom_art/niuyi_1.jpg?v=15.8', mask: 'idiom_art/niuyi_1_mask.png?v=15.8', poem: '寒冬茅屋冷清清，夫妻衣著單薄' },
+                    { img: 'idiom_art/niuyi_2.jpg?v=15.8', mask: 'idiom_art/niuyi_2_mask.png?v=15.8', poem: '共披粗編亂麻被，依偎抵禦風寒' },
+                    { img: 'idiom_art/niuyi_3.jpg?v=15.8', mask: 'idiom_art/niuyi_3_mask.png?v=15.8', poem: '處境貧困忍不住，相對淚流滿面' },
+                    { img: 'idiom_art/niuyi_4.jpg?v=15.8', mask: 'idiom_art/niuyi_4_mask.png?v=15.8', poem: '擦乾眼淚遞竹簡，攜手共度難關' }
+                ]
+            },
+            '泛泛之交': {
+                titlePos: 'right',
+                frameDurationMs: 2600,
+                frames: [
+                    { img: 'idiom_art/fanfan_1.jpg?v=15.8', mask: 'idiom_art/fanfan_1_mask.png?v=15.8', poem: '晴天路過打招呼，彼此微笑點頭' },
+                    { img: 'idiom_art/fanfan_2.jpg?v=15.8', mask: 'idiom_art/fanfan_2_mask.png?v=15.8', poem: '午後驟雨困車站，主角忘了帶傘' },
+                    { img: 'idiom_art/fanfan_3.jpg?v=15.8', mask: 'idiom_art/fanfan_3_mask.png?v=15.8', poem: '熟人客氣揮揮手，獨自撐傘離去' },
+                    { img: 'idiom_art/fanfan_4.jpg?v=15.8', mask: 'idiom_art/fanfan_4_mask.png?v=15.8', poem: '摯友奔來斜撐傘，更顯前者交淺' }
                 ]
             }
         };
